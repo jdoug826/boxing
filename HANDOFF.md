@@ -47,7 +47,7 @@ Intended public site: `https://jdoug826.github.io/boxing-coach/`
 - Pages source: branch `main`, folder `/` (root)
 - Raw log, once published: `https://raw.githubusercontent.com/jdoug826/boxing-coach/main/handoff/LOG.md`
 
-**Pages is not live.** As of this handoff the public repo has not been created and `main` has not been pushed. Do not treat those URLs as working until a push and Pages enable both succeed.
+Pages is live. The public repo is `https://github.com/jdoug826/boxing-coach`. Pages source is `main` / root. The site returned HTTP 200 with the Heavy Bag Coach page, and the raw log URL returned HTTP 200.
 
 Local test, from the folder that contains `index.html`:
 
@@ -61,8 +61,10 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 
 - The class app is restored and the 60:00 / 92-segment structure checks out.
 - John confirmed the web app looks right after the files were copied to his PC and served locally.
-- GitHub Pages is not live.
-- The earlier local commits (`00727be`, `5bfff5e`) are gone with the old machine. This restore starts a new git history.
+- Public repo `jdoug826/boxing-coach` is on GitHub. `main` is pushed. Pages is built from `main` / root.
+- Live site: `https://jdoug826.github.io/boxing-coach/`
+- Raw log: `https://raw.githubusercontent.com/jdoug826/boxing-coach/main/handoff/LOG.md`
+- The earlier local commits (`00727be`, `5bfff5e`) are gone with the old machine. This restore starts a new git history. The first published commit is `d0c1f89`.
 
 ## Known limitations
 
@@ -74,7 +76,5 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 
 ## Next steps, in order
 
-1. Finish the GitHub login for `jdoug826`, create the public repo, push `main`, and enable Pages from `main` / root.
-2. Confirm `https://jdoug826.github.io/boxing-coach/` loads and that the raw `handoff/LOG.md` URL returns this log.
-3. On the iPad, open the HTTPS Pages URL, tap Start, and confirm speech. Then Add to Home Screen and reopen in airplane mode.
-4. Only after that, change workout content if John asks. Do not change the 60:00 total or the punch numbering without an explicit request.
+1. On the iPad, open `https://jdoug826.github.io/boxing-coach/`, tap Start, and confirm speech. Then Add to Home Screen and reopen in airplane mode.
+2. Only after that, change workout content if John asks. Do not change the 60:00 total or the punch numbering without an explicit request.
