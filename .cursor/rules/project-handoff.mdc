@@ -1,0 +1,13 @@
+---
+description: Keep tool-agnostic handoff notes current after meaningful changes
+alwaysApply: true
+---
+After any meaningful change in this repo, before the session ends:
+
+1. Update `HANDOFF.md` in plain language that any person or tool can follow. Do not rely on Cursor, Claude, or Pip-specific commands. Say what the app does, what changed, what is live, what is broken, and the next step.
+2. Keep `handoff/LOG.md`, `handoff/STATUS.md`, and `handoff/FILES.md` in agreement with `HANDOFF.md`. The log may use the Claude template in `.cursor/rules/claude-handoff.mdc`. `HANDOFF.md` and `handoff/STATUS.md` must stay readable without that template.
+3. Cover, and keep accurate: product and UX rules, repo layout, where the source of truth lives, deployment (Pages URL, branch, folder, local test), current status, known bugs, and prioritized next steps.
+4. If GitHub Pages is not live, say so. Do not write a live URL as if it works.
+5. Commit the handoff files with the change. Push to `main` when the remote exists and credentials work.
+6. Never put secrets, tokens, passwords, emails, device codes, or personal data in `HANDOFF.md` or `handoff/`.
+7. If the task is partial, mark it incomplete in both `HANDOFF.md` and `handoff/LOG.md`, and say exactly what is still missing.

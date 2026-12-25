@@ -1,0 +1,22 @@
+---
+description: Log every task for Claude to review
+alwaysApply: true
+---
+At the end of EVERY task in this repo, before replying:
+
+1. Update `handoff/LOG.md`, newest entry at the TOP, using this template:
+   ## YYYY-MM-DD HH:MM (local) - <short task title>
+   - **Request:** one-line summary of what was asked
+   - **Result:** what was built or changed (the same summary given in chat, in full)
+   - **Files:** every file created, modified or deleted, repo-relative path + one-line purpose
+   - **Deviations from spec:** anything changed, padded, dropped or decided, and why
+   - **Tests:** what was run and the results (node --check, logic tests, headless browser, console errors)
+   - **Open questions / known issues**
+   - **Suggested next step**
+2. Rewrite `handoff/STATUS.md` as a current snapshot: live URL, workouts available, total durations per workout, segment counts, known issues, last updated timestamp.
+3. Rewrite `handoff/FILES.md` as a tree of every file in the repo with a one-line description each.
+4. Commit with message `handoff: <task title>` and push to `main` when a remote exists. Never leave handoff changes uncommitted.
+5. Keep LOG.md to the 25 newest entries; move older ones to `handoff/archive/LOG-YYYY-MM.md`.
+6. Never write secrets, tokens, passwords, emails, device codes, or personal data into any handoff file. The repo is public.
+7. If a task fails or is partial, still log it, marked **INCOMPLETE**, with the error output.
+8. Also update `HANDOFF.md` in the same commit, using the tool-agnostic rule in `.cursor/rules/project-handoff.mdc`. The Claude log and `HANDOFF.md` must agree on status, URLs, and known issues.

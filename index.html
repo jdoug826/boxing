@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="theme-color" content="#09090b">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bag Coach">
+<title>Heavy Bag Coach</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #f7f7f5;
+    --muted: #d5d5d0;
+    --orange: #ff9f1c;
+    --idle: #09090b;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--idle);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { user-select: none; -webkit-user-select: none; }
+  button, input, select { font: inherit; touch-action: manipulation; }
+  button { cursor: pointer; }
+  button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+  }
+  button:active { transform: scale(0.985); }
+  #app {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--stage, var(--idle));
+    padding:
+      calc(env(safe-area-inset-top) + clamp(0.35rem, 1vh, 0.8rem))
+      calc(env(safe-area-inset-right) + clamp(0.55rem, 2vw, 1.3rem))
+      calc(env(safe-area-inset-bottom) + clamp(0.35rem, 1vh, 0.8rem))
+      calc(env(safe-area-inset-left) + clamp(0.55rem, 2vw, 1.3rem));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #app { transition: none; }
+  }
+  #app[data-type="warmup"],
+  #app[data-type="stretch"],
+  #app[data-type="cooldown"] { --stage: #1a4f8a; --bar: #9ad2ff; }
+  #app[data-type="rope"] { --stage: #146068; --bar: #67f6ee; }
+  #app[data-type="shadow"] { --stage: #7d342e; --bar: #ffc7b8; }
+  #app[data-type="break"] { --stage: #454b59; --bar: #e6e8ee; }
+  #app[data-type="bag"],
+  #app[data-type="finisher"] { --stage: #a11f32; --bar: #ffc9c9; }
+  #app[data-type="cardio"] { --stage: #a33b12; --bar: #ffd09a; }
+  #app[data-type="core"] { --stage: #5a2a8a; --bar: #ead7ff; }
+  #app > section {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .wrap {
+    width: min(100%, 46rem);
+    margin: 0 auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(0.55rem, 1.8vh, 1.05rem);
+    text-align: center;
+  }
+  .eyebrow {
+    margin: 0;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: var(--orange);
+    font-size: clamp(0.85rem, 2.2vh, 1.15rem);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(3rem, 12vh, 7.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+  }
+  .fine {
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(0.85rem, 2vh, 1.05rem);
+    line-height: 1.35;
+  }
+  .primary, .ghost, .pick, .jump {
+    border-radius: 0.85rem;
+  }
+  .primary {
+    background: #f4f1ea;
+    color: #16130f;
+    border: 0;
+    font-weight: 800;
+    min-height: clamp(3.3rem, 9vh, 5rem);
+    font-size: clamp(1.25rem, 3.1vh, 2rem);
+  }
+  .ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    font-weight: 800;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.75rem;
+  }
+  .pick {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    text-align: left;
+    background: #141418;
+    color: var(--ink);
+    border: 3px solid #303038;
+    padding: 0.85rem 1rem;
+    font-weight: 800;
+    font-size: clamp(1.15rem, 3vh, 1.7rem);
+  }
+  .pick.on { border-color: var(--orange); }
+  .pick-meta {
+    color: #ffd27a;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85em;
+  }
+  #resume {
+    border: 3px solid var(--orange);
+    border-radius: 0.9rem;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    background: rgba(0, 0, 0, 0.28);
+  }
+  #resume-text {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(1.15rem, 3vh, 1.7rem);
+  }
+  .top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+  #block {
+    margin: 0;
+    color: var(--orange);
+    background: #120e0a;
+    display: inline-block;
+    max-width: calc(100% - 6rem);
+    padding: 0.16em 0.45em;
+    border-radius: 0.32em;
+    font-size: clamp(1.25rem, 4vh, 2.8rem);
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  #face {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(0.15rem, 0.8vh, 0.55rem);
+    cursor: pointer;
+  }
+  #paused-flag {
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #ffe7b0;
+    font-size: clamp(1.3rem, 4vh, 2.5rem);
+  }
+  #cue {
+    margin: 0;
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    font-size: var(--cue-size, clamp(2.5rem, 10.5vh, 7rem));
+    overflow-wrap: anywhere;
+  }
+  #subcue {
+    margin: 0;
+    font-weight: 800;
+    color: var(--muted);
+    font-size: clamp(1rem, 3vh, 1.8rem);
+  }
+  #time {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.86;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(5.4rem, 26vh, 16rem);
+  }
+  #time.urgent { color: #fff3c4; }
+  #next {
+    margin: 0;
+    font-weight: 800;
+    color: var(--muted);
+    font-size: clamp(1.05rem, 3.1vh, 1.9rem);
+    overflow-wrap: anywhere;
+  }
+  .meter { display: flex; flex-direction: column; gap: 0.35rem; }
+  #bar {
+    height: clamp(10px, 1.7vh, 18px);
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  #bar-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--bar, var(--orange));
+    border-radius: inherit;
+  }
+  #left {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1rem, 3vh, 1.8rem);
+  }
+  .controls { display: flex; gap: 0.55rem; }
+  .controls button {
+    flex: 1;
+    min-height: clamp(3.1rem, 10vh, 5.2rem);
+    font-size: clamp(1.1rem, 2.8vh, 1.7rem);
+  }
+  .controls .primary { flex: 1.35; }
+  .complete {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(1.6rem, 5vh, 3rem);
+  }
+  .done-time {
+    margin: 0;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    font-size: clamp(4.5rem, 18vh, 11rem);
+  }
+  #drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.62);
+    display: flex;
+    justify-content: center;
+  }
+  .panel {
+    width: min(100%, 42rem);
+    height: 100%;
+    overflow: auto;
+    background: #121214;
+    color: var(--ink);
+    padding:
+      calc(env(safe-area-inset-top) + 0.8rem)
+      calc(env(safe-area-inset-right) + 1rem)
+      calc(env(safe-area-inset-bottom) + 1rem)
+      calc(env(safe-area-inset-left) + 1rem);
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .panel h2 { margin: 0; font-size: clamp(1.6rem, 4vh, 2.4rem); }
+  .field, .check {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.9rem;
+    font-weight: 800;
+    font-size: clamp(1rem, 2.4vh, 1.25rem);
+  }
+  .check {
+    flex-direction: row;
+    align-items: center;
+    min-height: 2.8rem;
+    gap: 0.7rem;
+  }
+  input[type="checkbox"] { width: 1.35rem; height: 1.35rem; accent-color: var(--orange); }
+  input[type="range"] { width: 100%; height: 2.2rem; accent-color: var(--orange); }
+  select {
+    width: 100%;
+    background: #0c0c0e;
+    color: var(--ink);
+    border: 2px solid #3a3a42;
+    border-radius: 0.6rem;
+    padding: 0.7rem;
+  }
+  .jump-label {
+    margin: 1rem 0 0.4rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .jump {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-top: 0.4rem;
+    background: #1c1c22;
+    color: var(--ink);
+    border: 2px solid #3a3a42;
+    min-height: 3rem;
+    padding: 0.55rem 0.8rem;
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #face {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-rows: auto auto 1fr;
+      align-items: center;
+      column-gap: 2vw;
+    }
+    #paused-flag { grid-column: 1 / -1; }
+    #cue, #subcue { grid-column: 1; }
+    #time { grid-column: 2; grid-row: 2 / span 2; font-size: clamp(3.6rem, 32vh, 8rem); justify-self: end; }
+    #next { grid-column: 1; }
+    #cue { font-size: clamp(1.4rem, 9vh, 3rem); }
+    .controls button { min-height: 2.5rem; }
+    h1 { font-size: clamp(2.4rem, 18vh, 4.5rem); }
+  }
+</style>
+</head>
+<body>
+<div id="app" data-type="idle">
+  <section id="start">
+    <div class="wrap">
+      <p class="eyebrow">Solo audio coach</p>
+      <h1>Heavy Bag</h1>
+      <div id="picker"></div>
+      <div id="resume" hidden>
+        <p id="resume-text"></p>
+        <button type="button" id="resume-btn" class="primary">Resume</button>
+      </div>
+      <button type="button" id="start-btn" class="primary">Start</button>
+      <button type="button" id="start-settings" class="ghost">Settings</button>
+      <p class="fine">Tap start so sound can play. Add to your home screen. After the first load it works offline.</p>
+    </div>
+  </section>
+
+  <section id="session" hidden>
+    <header class="top">
+      <h2 id="block">Warm-up</h2>
+      <button type="button" id="open-settings" class="ghost">Settings</button>
+    </header>
+    <div id="face" role="button" tabindex="0" aria-label="Timer. Tap to pause or start.">
+      <p id="paused-flag" hidden>Paused</p>
+      <p id="cue" aria-live="polite"></p>
+      <p id="subcue" hidden></p>
+      <div id="time">0:00</div>
+      <p id="next"></p>
+    </div>
+    <div class="meter">
+      <div id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Segment progress">
+        <span id="bar-fill"></span>
+      </div>
+      <div id="left">Time left 60:00</div>
+    </div>
+    <div class="controls">
+      <button type="button" id="back" class="ghost">Back</button>
+      <button type="button" id="pause" class="primary">Pause</button>
+      <button type="button" id="skip" class="ghost">Skip</button>
+    </div>
+  </section>
+
+  <section id="done" hidden>
+    <div class="wrap">
+      <h1>Great work.</h1>
+      <p class="complete">Class complete.</p>
+      <p id="done-time" class="done-time">60:00</p>
+      <p class="fine">Total time</p>
+      <button type="button" id="again" class="primary">Back to start</button>
+    </div>
+  </section>
+</div>
+
+<div id="drawer" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="panel-head">
+      <h2 id="settings-title">Settings</h2>
+      <button type="button" id="close-settings" class="ghost">Close</button>
+    </div>
+    <label class="field">Voice
+      <select id="voice"></select>
+    </label>
+    <label class="field">Speech rate <span id="rate-val">1.05</span>
+      <input id="rate" type="range" min="0.8" max="1.3" step="0.05" value="1.05">
+    </label>
+    <label class="field">Cue volume <span id="vol-val">100%</span>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="1">
+    </label>
+    <label class="check"><input id="beeps" type="checkbox"> Beeps</label>
+    <label class="check"><input id="shuffle" type="checkbox"> Shuffle cardio</label>
+    <p class="fine">Shuffle applies the next time you start a class. Fixed order still skips any move used in the previous break.</p>
+    <div id="jumps"></div>
+  </div>
+</div>
+
+<!--
+Core plank is 185 seconds (3:05), not 120. Listed core work is 15s + 10×40s + 120s plank = 535s.
+The extra 65s is on the plank so the core block is 10:00 (600s).
+"One minute left" and "thirty seconds" are timed from the end of that 185s plank.
+-->
+<script>
+"use strict";
+/*PURE_START*/
+var NUM_WORDS = {
+  1: "one",
+  2: "two",
+  3: "three",
+  4: "four",
+  5: "five",
+  6: "six",
+  7: "seven",
+  8: "eight",
+  9: "nine",
+  10: "ten"
+};
+
+var PUNCH = {
+  1: "jab",
+  2: "cross",
+  3: "lead hook",
+  4: "lead uppercut",
+  5: "rear uppercut",
+  6: "lead body hook",
+  7: "rear body hook",
+  8: "rear hook",
+  9: "jab to body",
+  10: "cross to body"
+};
+
+var CARDIO_POOL = [
+  "Burpees",
+  "Up-downs",
+  "High plank",
+  "Low plank",
+  "Mountain climbers",
+  "High knees",
+  "Jump squats",
+  "Sumo squats",
+  "Pulse squats",
+  "Push-ups",
+  "Wide-stance half-rep pulse push-ups (fast)"
+];
+
+var BAG_ROTATION = [
+  "combo",
+  "Again!",
+  "combo",
+  "Faster!",
+  "combo",
+  "Power!",
+  "Hands up!",
+  "Move your feet!"
+];
+
+var POWER_CALLS = ["Power one-two!", "Hooks!", "Body!"];
+var CUE_WINDOW_MS = 2200;
+
+function cap(text) {
+  if (!text) return text;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function comboSpeech(nums, seen) {
+  var key = nums.join("-");
+  var words = [];
+  var i;
+  for (i = 0; i < nums.length; i++) {
+    var word = NUM_WORDS[nums[i]];
+    if (!word) throw new Error("Bad punch number " + nums[i]);
+    words.push(word);
+  }
+  var numbers = cap(words.join(", "));
+  if (!seen.has(key)) {
+    seen.add(key);
+    var names = [];
+    for (i = 0; i < nums.length; i++) names.push(PUNCH[nums[i]]);
+    return numbers + ". " + cap(names.join(", ")) + ".";
+  }
+  return numbers + ".";
+}
+
+function phraseSpeech(parts, seen) {
+  var out = [];
+  for (var i = 0; i < parts.length; i++) {
+    var part = parts[i];
+    if (part.nums) out.push(comboSpeech(part.nums, seen));
+    else if (part.text) {
+      var text = String(part.text).trim();
+      out.push(/[.!]$/.test(text) ? text : text + ".");
+    }
+  }
+  return out.join(" ").replace(/\s+/g, " ").trim();
+}
+
+function markSeen(seg, seen) {
+  var parts = seg.parts || [];
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i].nums) seen.add(parts[i].nums.join("-"));
+  }
+}
+
+function spokenLine(seg, seen) {
+  if (seg.parts && seg.parts.length) return phraseSpeech(seg.parts, seen);
+  return seg.speech || seg.label;
+}
+
+function planCardio(breakCount, movesPerBreak, shuffle, rng) {
+  var breaks = [];
+  var prev = [];
+  var cursor = 0;
+  var b;
+  for (b = 0; b < breakCount; b++) {
+    var chosen = [];
+    if (!shuffle) {
+      var guard = 0;
+      while (chosen.length < movesPerBreak) {
+        guard += 1;
+        if (guard > CARDIO_POOL.length * 6) throw new Error("Cardio plan stalled");
+        var move = CARDIO_POOL[cursor % CARDIO_POOL.length];
+        cursor += 1;
+        if (prev.indexOf(move) !== -1 || chosen.indexOf(move) !== -1) continue;
+        chosen.push(move);
+      }
+    } else {
+      var bag = [];
+      var i;
+      for (i = 0; i < CARDIO_POOL.length; i++) {
+        if (prev.indexOf(CARDIO_POOL[i]) === -1) bag.push(CARDIO_POOL[i]);
+      }
+      if (bag.length < movesPerBreak) throw new Error("Not enough cardio moves");
+      for (i = bag.length - 1; i > 0; i--) {
+        var j = Math.floor(rng() * (i + 1));
+        var tmp = bag[i];
+        bag[i] = bag[j];
+        bag[j] = tmp;
+      }
+      for (i = 0; i < movesPerBreak; i++) chosen.push(bag[i]);
+    }
+    breaks.push(chosen);
+    prev = chosen.slice();
+  }
+  return breaks;
+}
+
+function sumSeconds(list) {
+  var total = 0;
+  for (var i = 0; i < list.length; i++) total += list[i].seconds;
+  return total;
+}
+
+function cardioSpeech(move) {
+  if (move.indexOf("(fast)") !== -1) return "Wide-stance half-rep pulse push-ups, fast.";
+  return move + ".";
+}
+
+function materialize(workout, plan) {
+  return workout.segments.map(function (seg) {
+    var copy = {
+      block: seg.block,
+      label: seg.label,
+      seconds: seg.seconds,
+      speech: seg.speech,
+      type: seg.type
+    };
+    if (seg.key) copy.key = seg.key;
+    if (seg.power) copy.power = true;
+    if (seg.parts) {
+      copy.parts = seg.parts.map(function (part) {
+        var next = {};
+        if (part.nums) next.nums = part.nums.slice();
+        if (part.text) next.text = part.text;
+        return next;
+      });
+    }
+    if (seg.milestones) {
+      copy.milestones = seg.milestones.map(function (item) {
+        return { remain: item.remain, text: item.text };
+      });
+    }
+    if (seg.type === "cardio") {
+      var row = (plan && plan[seg.cardioBreak]) || [];
+      var move = row[seg.cardioSlot] || "Cardio";
+      copy.label = move;
+      copy.speech = cardioSpeech(move);
+      copy.cardioBreak = seg.cardioBreak;
+      copy.cardioSlot = seg.cardioSlot;
+    }
+    return copy;
+  });
+}
+
+function parseSpeed(value) {
+  var speed = Number(value);
+  if (Number.isFinite(speed) && speed > 0) return speed;
+  return 1;
+}
+
+function scaledElapsed(anchorElapsed, anchorPerf, now, speed) {
+  return anchorElapsed + (now - anchorPerf) * speed;
+}
+
+function cuesForCross(seg, prevRemainMs, remainMs) {
+  if (!(prevRemainMs > remainMs)) return { speak: null, beep: false };
+  var events = [];
+  var dur = seg.seconds * 1000;
+  if (seg.seconds >= 20 && prevRemainMs > 10000 && remainMs <= 10000) {
+    events.push({ at: 10000, type: "speak", text: "Ten seconds" });
+  }
+  var marks = [3, 2, 1];
+  var i;
+  for (i = 0; i < marks.length; i++) {
+    var atBeep = marks[i] * 1000;
+    if (prevRemainMs > atBeep && remainMs <= atBeep) events.push({ at: atBeep, type: "beep" });
+  }
+  var milestones = seg.milestones || [];
+  for (i = 0; i < milestones.length; i++) {
+    var milestone = milestones[i];
+    var atMark = milestone.remain * 1000;
+    if (prevRemainMs > atMark && remainMs <= atMark) {
+      if (String(milestone.text).toLowerCase() === "ten seconds") continue;
+      events.push({ at: atMark, type: "speak", text: milestone.text });
+    }
+  }
+  if (seg.type === "bag") {
+    var prevElapsed = dur - prevRemainMs;
+    var elapsed = dur - remainMs;
+    var prevBucket = Math.floor(prevElapsed / 10000);
+    var bucket = Math.floor(elapsed / 10000);
+    if (bucket > prevBucket && bucket >= 1) {
+      var atCall = dur - bucket * 10000;
+      if (atCall > 10000) {
+        var rot = BAG_ROTATION[bucket % BAG_ROTATION.length];
+        events.push({ at: atCall, type: "speak", text: rot === "combo" ? "__COMBO__" : rot });
+      }
+    }
+  }
+  if (seg.power) {
+    var prevPower = dur - prevRemainMs;
+    var nowPower = dur - remainMs;
+    var prevPowerBucket = Math.floor(Math.max(0, prevPower) / 12000);
+    var powerBucket = Math.floor(Math.max(0, nowPower) / 12000);
+    if (powerBucket > prevPowerBucket && powerBucket >= 1) {
+      var atPower = dur - powerBucket * 12000;
+      if (atPower > 13000) {
+        events.push({
+          at: atPower,
+          type: "speak",
+          text: POWER_CALLS[(powerBucket - 1) % POWER_CALLS.length]
+        });
+      }
+    }
+  }
+  var fresh = [];
+  for (i = 0; i < events.length; i++) {
+    var event = events[i];
+    if (event.at >= remainMs && event.at - remainMs <= CUE_WINDOW_MS) fresh.push(event);
+  }
+  if (!fresh.length) return { speak: null, beep: false };
+  fresh.sort(function (a, b) { return a.at - b.at; });
+  if (fresh[0].type === "beep") return { speak: null, beep: true };
+  return { speak: fresh[0].text, beep: false };
+}
+
+function segment(block, label, seconds, type, extra) {
+  var item = {
+    block: block,
+    label: label,
+    seconds: seconds,
+    speech: label,
+    type: type
+  };
+  if (!extra) return item;
+  if (extra.speech) item.speech = extra.speech;
+  if (extra.parts) item.parts = extra.parts;
+  if (extra.key) item.key = extra.key;
+  if (extra.milestones) item.milestones = extra.milestones;
+  if (extra.power) item.power = true;
+  if (extra.cardioBreak != null) {
+    item.cardioBreak = extra.cardioBreak;
+    item.cardioSlot = extra.cardioSlot;
+    item.speech = "Cardio";
+  }
+  return item;
+}
+
+function punch(nums) {
+  return { nums: nums };
+}
+
+function line(text) {
+  return { text: text };
+}
+
+function cardioTrio(breakIndex) {
+  return [0, 1, 2].map(function (slot) {
+    return segment("Bag rounds", "Cardio", 25, "cardio", {
+      cardioBreak: breakIndex,
+      cardioSlot: slot
+    });
+  });
+}
+
+var WORKOUTS = {
+  "Heavy Bag Class": {
+    id: "Heavy Bag Class",
+    segments: (function () {
+      var segments = [];
+      function add(block, label, seconds, type, extra) {
+        segments.push(segment(block, label, seconds, type, extra));
+      }
+      function bag(label, seconds, key, parts, speech) {
+        var extra = { key: key, speech: speech || label };
+        if (parts) extra.parts = parts;
+        add("Bag rounds", label, seconds, "bag", extra);
+      }
+      var warm = [
+        ["Easy jog", "Easy jog."],
+        ["High knees", "High knees."],
+        ["Jog", "Jog."],
+        ["Sprint", "Sprint."],
+        ["Side shuffle, face left", "Side shuffle, facing left."],
+        ["Side shuffle, face right", "Side shuffle, facing right."],
+        ["Butt kicks", "Butt kicks."],
+        ["Jog", "Jog."],
+        ["High knees", "High knees."],
+        ["Sprint", "Sprint."]
+      ];
+      var stretch = [
+        ["Neck rolls", "Neck rolls."],
+        ["Arm circles", "Arm circles."],
+        ["Cross-body shoulder", "Cross-body shoulder."],
+        ["Triceps overhead", "Triceps overhead."],
+        ["Wrists and forearms", "Wrists and forearms."],
+        ["Hip circles", "Hip circles."],
+        ["Hip-flexor lunge, left", "Hip-flexor lunge, left."],
+        ["Hip-flexor lunge, right", "Hip-flexor lunge, right."],
+        ["Hamstrings", "Hamstrings."]
+      ];
+      var rope = [
+        [23, "Basic bounce", "Basic bounce. If the rope stops, do ten push-ups."],
+        [22, "Alternate feet", "Alternate feet."],
+        [23, "Side swings", "Side swings."],
+        [22, "Three crossovers", "Three crossovers."],
+        [23, "Alternate feet, fast", "Alternate feet, fast."],
+        [22, "Two heel-toes", "Try two heel-toes."],
+        [23, "One double-under", "Try one double-under."],
+        [22, "Freestyle", "Freestyle."]
+      ];
+      var coreMoves = [
+        ["Sit-ups", "Sit-ups."],
+        ["Scissors", "Scissors."],
+        ["Flutter kicks", "Flutter kicks."],
+        ["Russian twists", "Russian twists."],
+        ["Bicycle crunches", "Bicycle crunches."],
+        ["Leg raises", "Leg raises."],
+        ["V-ups", "V-ups."],
+        ["Dead bugs", "Dead bugs."],
+        ["Side plank, left", "Side plank, left."],
+        ["Side plank, right", "Side plank, right."]
+      ];
+      var cool = [
+        [26, "Child's pose", "Child's pose."],
+        [26, "Cobra", "Cobra."],
+        [26, "Seated hamstring", "Seated hamstring."],
+        [26, "Figure four, left", "Figure four, left."],
+        [26, "Figure four, right", "Figure four, right."],
+        [25, "Chest and shoulders", "Chest and shoulders."],
+        [25, "Deep breaths", "Deep breaths."]
+      ];
+      var i;
+      for (i = 0; i < warm.length; i++) add("Warm-up", warm[i][0], 30, "warmup", { speech: warm[i][1] });
+      for (i = 0; i < stretch.length; i++) add("Stretch", stretch[i][0], 20, "stretch", { speech: stretch[i][1] });
+      for (i = 0; i < rope.length; i++) add("Jump rope", rope[i][1], rope[i][0], "rope", { speech: rope[i][2] });
+      add("Shadowboxing", "Jabs, step in and out", 90, "shadow", { speech: "Jabs. Step forward, small steps back." });
+      add("Shadowboxing", "Hop in, hop out", 75, "shadow", { speech: "Hop in with the jab. Hop out." });
+      add("Shadowboxing", "1-2, forward and back", 90, "shadow", {
+        parts: [punch([1, 2]), line("Stepping forward and back")]
+      });
+      add("Shadowboxing", "1-2-3", 75, "shadow", { parts: [punch([1, 2, 3])] });
+      add("Shadowboxing", "Grab 2 lb dumbbells", 15, "shadow", { speech: "Grab two pound dumbbells." });
+      add("Shadowboxing", "1-2, fast hands", 75, "shadow", {
+        parts: [punch([1, 2]), line("With the weights. Fast hands")]
+      });
+      add("Shadowboxing", "1-2-3, slip", 90, "shadow", {
+        parts: [punch([1, 2, 3]), line("Small slip after")]
+      });
+      add("Shadowboxing", "1-2-3, pivot", 90, "shadow", {
+        parts: [punch([1, 2, 3]), line("Side to side. Pivot out")]
+      });
+      add("Gloves on", "Water. Gloves on.", 120, "break", { speech: "Water. Gloves on." });
+
+      bag("Jab, circle the bag", 40, "jab-circle", null, "Jab. Circle the bag.");
+      bag("1-1-2", 50, "1-1-2", [punch([1, 1, 2])]);
+      bag("1-2, step back, 2", 60, "1-2-step-2", [punch([1, 2]), line("Step back"), punch([2])]);
+      segments.push.apply(segments, cardioTrio(0));
+
+      bag("1-2 light", 30, "1-2-light", [punch([1, 2]), line("Light")]);
+      bag("1-2-3", 40, "1-2-3", [punch([1, 2, 3])]);
+      bag("1-9-2", 40, "1-9-2", [punch([1, 9, 2])]);
+      bag("1-2-3-2", 40, "1-2-3-2", [punch([1, 2, 3, 2])]);
+      segments.push.apply(segments, cardioTrio(1));
+
+      bag("1-2 light", 30, "1-2-light", [punch([1, 2]), line("Light")]);
+      bag("2-3-2", 40, "2-3-2", [punch([2, 3, 2])]);
+      bag("1-2-6-3", 40, "1-2-6-3", [punch([1, 2, 6, 3])]);
+      bag("1-2, slip, 2-3", 40, "1-2-slip-2-3", [punch([1, 2]), line("Slip right"), punch([2, 3])]);
+      segments.push.apply(segments, cardioTrio(2));
+
+      bag("1-2 light", 30, "1-2-light", [punch([1, 2]), line("Light")]);
+      bag("3-8", 40, "3-8", [punch([3, 8])]);
+      bag("1-10-3", 40, "1-10-3", [punch([1, 10, 3])]);
+      bag("1-2-3-8, pivot", 40, "1-2-3-8-pivot", [punch([1, 2, 3, 8]), line("Pivot out")]);
+      segments.push.apply(segments, cardioTrio(3));
+
+      bag("1-2 light", 30, "1-2-light", [punch([1, 2]), line("Light")]);
+      bag("9-3-2", 40, "9-3-2", [punch([9, 3, 2])]);
+      bag("1-2, roll, 3-2", 40, "1-2-roll-3-2", [punch([1, 2]), line("Roll under"), punch([3, 2])]);
+      bag("1-2-5-3-2", 40, "1-2-5-3-2", [punch([1, 2, 5, 3, 2])]);
+      segments.push.apply(segments, cardioTrio(4));
+      add("Bag rounds", "Shake out, breathe", 75, "break", { speech: "Shake out. Breathe." });
+
+      add("Finisher", "Light punches, power on call", 120, "finisher", {
+        speech: "Light punches. Circle the bag. Power on my call.",
+        power: true
+      });
+      add("Finisher", "Freestyle, heavy", 120, "finisher", { speech: "Freestyle. Your combos. Heavy." });
+
+      add("Core", "Gloves off, to the mat", 15, "core", { speech: "Gloves off. To the mat." });
+      for (i = 0; i < coreMoves.length; i++) add("Core", coreMoves[i][0], 40, "core", { speech: coreMoves[i][1] });
+      add("Core", "Plank", 185, "core", {
+        speech: "Plank. Stay tall.",
+        milestones: [
+          { remain: 60, text: "One minute left" },
+          { remain: 30, text: "Thirty seconds" }
+        ]
+      });
+      for (i = 0; i < cool.length; i++) add("Cool-down", cool[i][1], cool[i][0], "cooldown", { speech: cool[i][2] });
+      return segments;
+    })()
+  }
+};
+/*PURE_END*/
+
+var SPEED = parseSpeed(new URLSearchParams(location.search).get("fast"));
+var SETTINGS_KEY = "hbcoach-settings";
+var PROGRESS_KEY = "hbcoach-progress";
+var STAGE = {
+  warmup: "#1a4f8a",
+  stretch: "#1a4f8a",
+  cooldown: "#1a4f8a",
+  rope: "#146068",
+  shadow: "#7d342e",
+  break: "#454b59",
+  bag: "#a11f32",
+  finisher: "#a11f32",
+  cardio: "#a33b12",
+  core: "#5a2a8a"
+};
+var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+var settings = loadSettings();
+var audioCtx = null;
+var audioUnlocked = false;
+var wakeLock = null;
+var speakToken = 0;
+var announceToken = 0;
+var rafId = 0;
+var tickTimer = 0;
+var lastSave = 0;
+var session = null;
+var selectedId = "Heavy Bag Class";
+var state = {
+  screen: "start",
+  running: false,
+  index: -1,
+  anchorElapsed: 0,
+  anchorPerf: 0,
+  cueRemain: 0,
+  seen: new Set(),
+  shout: "",
+  shownType: ""
+};
+
+var el = {
+  app: document.getElementById("app"),
+  theme: document.getElementById("theme-color"),
+  start: document.getElementById("start"),
+  picker: document.getElementById("picker"),
+  resume: document.getElementById("resume"),
+  resumeText: document.getElementById("resume-text"),
+  resumeBtn: document.getElementById("resume-btn"),
+  startBtn: document.getElementById("start-btn"),
+  startSettings: document.getElementById("start-settings"),
+  session: document.getElementById("session"),
+  block: document.getElementById("block"),
+  openSettings: document.getElementById("open-settings"),
+  face: document.getElementById("face"),
+  pausedFlag: document.getElementById("paused-flag"),
+  cue: document.getElementById("cue"),
+  subcue: document.getElementById("subcue"),
+  time: document.getElementById("time"),
+  next: document.getElementById("next"),
+  bar: document.getElementById("bar"),
+  barFill: document.getElementById("bar-fill"),
+  left: document.getElementById("left"),
+  back: document.getElementById("back"),
+  pause: document.getElementById("pause"),
+  skip: document.getElementById("skip"),
+  done: document.getElementById("done"),
+  doneTime: document.getElementById("done-time"),
+  again: document.getElementById("again"),
+  drawer: document.getElementById("drawer"),
+  closeSettings: document.getElementById("close-settings"),
+  voice: document.getElementById("voice"),
+  rate: document.getElementById("rate"),
+  rateVal: document.getElementById("rate-val"),
+  vol: document.getElementById("vol"),
+  volVal: document.getElementById("vol-val"),
+  beeps: document.getElementById("beeps"),
+  shuffle: document.getElementById("shuffle"),
+  jumps: document.getElementById("jumps")
+};
+
+function clampRate(value) {
+  var rate = Number(value);
+  if (!Number.isFinite(rate)) return 1.05;
+  if (rate < 0.8) rate = 0.8;
+  if (rate > 1.3) rate = 1.3;
+  return Math.round(rate * 100) / 100;
+}
+
+function clampVol(value) {
+  var volume = Number(value);
+  if (!Number.isFinite(volume)) return 1;
+  if (volume < 0) return 0;
+  if (volume > 1) return 1;
+  return Math.round(volume * 100) / 100;
+}
+
+function loadSettings() {
+  var stored = {
+    voiceURI: "",
+    rate: 1.05,
+    volume: 1,
+    beeps: true,
+    shuffle: true
+  };
+  try {
+    var raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return stored;
+    var data = JSON.parse(raw);
+    stored.voiceURI = typeof data.voiceURI === "string" ? data.voiceURI : "";
+    stored.rate = clampRate(data.rate);
+    stored.volume = clampVol(data.volume);
+    stored.beeps = data.beeps !== false;
+    stored.shuffle = data.shuffle !== false;
+  } catch (err) {}
+  return stored;
+}
+
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (err) {}
+}
+
+function validPlan(plan) {
+  if (!Array.isArray(plan) || plan.length !== 5) return false;
+  var i;
+  var j;
+  for (i = 0; i < plan.length; i++) {
+    var row = plan[i];
+    if (!Array.isArray(row) || row.length !== 3) return false;
+    var used = {};
+    for (j = 0; j < row.length; j++) {
+      if (CARDIO_POOL.indexOf(row[j]) === -1) return false;
+      if (used[row[j]]) return false;
+      used[row[j]] = true;
+    }
+    if (i > 0) {
+      for (j = 0; j < row.length; j++) {
+        if (plan[i - 1].indexOf(row[j]) !== -1) return false;
+      }
+    }
+  }
+  return true;
+}
+
+function loadProgress() {
+  try {
+    var raw = localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return null;
+    var data = JSON.parse(raw);
+    if (!data || data.v !== 1 || !WORKOUTS[data.workoutId]) return null;
+    if (!validPlan(data.cardio)) return null;
+    if (!(data.offsetMs >= 0) || typeof data.segmentLabel !== "string") return null;
+    var total = sumSeconds(WORKOUTS[data.workoutId].segments) * 1000;
+    if (data.offsetMs >= total - 400) return null;
+    return data;
+  } catch (err) {
+    return null;
+  }
+}
+
+function saveProgress() {
+  if (!session || state.screen !== "session") return;
+  lastSave = Date.now();
+  try {
+    var elapsed = Math.max(0, Math.min(session.totalMs - 1, Math.round(elapsedNow())));
+    var loc = locate(session.segments, elapsed);
+    var seg = session.segments[loc.index];
+    if (!seg) return;
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+      v: 1,
+      workoutId: session.id,
+      offsetMs: elapsed,
+      segmentIndex: loc.index,
+      segmentLabel: seg.label,
+      shuffle: session.shuffle,
+      cardio: session.plan
+    }));
+  } catch (err) {}
+}
+
+function clearProgress() {
+  try { localStorage.removeItem(PROGRESS_KEY); } catch (err) {}
+}
+
+function maybeSave() {
+  if (Date.now() - lastSave < 5000) return;
+  saveProgress();
+}
+
+function formatClock(ms) {
+  var seconds = Math.ceil(ms / 1000);
+  if (!Number.isFinite(seconds) || seconds < 0) seconds = 0;
+  var minutes = Math.floor(seconds / 60);
+  var rest = seconds % 60;
+  return minutes + ":" + (rest < 10 ? "0" : "") + rest;
+}
+
+function cueSize(text) {
+  var length = text.length;
+  if (length > 36) return "clamp(1.45rem, 5.4vh, 3.4rem)";
+  if (length > 24) return "clamp(1.8rem, 6.8vh, 4.4rem)";
+  if (length > 16) return "clamp(2.15rem, 8.2vh, 5.4rem)";
+  return "clamp(2.5rem, 10.5vh, 7rem)";
+}
+
+function cardioBreakCount(workout) {
+  var count = 0;
+  var segments = workout.segments;
+  for (var i = 0; i < segments.length; i++) {
+    if (segments[i].type === "cardio" && segments[i].cardioBreak + 1 > count) {
+      count = segments[i].cardioBreak + 1;
+    }
+  }
+  return count;
+}
+
+function segmentStartMs(segments, index) {
+  var total = 0;
+  for (var i = 0; i < index; i++) total += segments[i].seconds * 1000;
+  return total;
+}
+
+function locate(segments, offsetMs) {
+  var cursor = 0;
+  for (var i = 0; i < segments.length; i++) {
+    var dur = segments[i].seconds * 1000;
+    if (offsetMs < cursor + dur) {
+      return { index: i, segElapsedMs: offsetMs - cursor, segStartMs: cursor };
+    }
+    cursor += dur;
+  }
+  return { index: segments.length, segElapsedMs: 0, segStartMs: cursor, done: true };
+}
+
+function indexOfBlock(segments, name) {
+  for (var i = 0; i < segments.length; i++) {
+    if (segments[i].block === name) return i;
+  }
+  return -1;
+}
+
+function elapsedNow() {
+  if (!state.running) return state.anchorElapsed;
+  return scaledElapsed(state.anchorElapsed, state.anchorPerf, performance.now(), SPEED);
+}
+
+function ensureAudio() {
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === "suspended") {
+    var pending = audioCtx.resume();
+    if (pending && pending.catch) pending.catch(function () {});
+  }
+}
+
+function unlockAudio() {
+  ensureAudio();
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  try {
+    if (audioCtx) {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      gain.gain.value = 0;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      var now = audioCtx.currentTime;
+      osc.start(now);
+      osc.stop(now + 0.03);
+    }
+  } catch (err) {}
+  try {
+    var primer = new SpeechSynthesisUtterance(" ");
+    primer.volume = 0.01;
+    primer.rate = 1.2;
+    primer.lang = "en-GB";
+    window.speechSynthesis.speak(primer);
+  } catch (err) {}
+}
+
+function tone(freq, when, dur, vol) {
+  if (!audioCtx || !(vol > 0)) return;
+  var osc = audioCtx.createOscillator();
+  var gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq, when);
+  gain.gain.setValueAtTime(vol, when);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(when);
+  osc.stop(when + dur + 0.02);
+}
+
+function segmentChime() {
+  if (!audioCtx || !settings.beeps || !(settings.volume > 0)) return;
+  var start = audioCtx.currentTime;
+  var vol = settings.volume * 0.5;
+  tone(988, start, 0.09, vol);
+  tone(1480, start + 0.12, 0.13, vol);
+}
+
+function countBeep() {
+  if (!audioCtx || !settings.beeps || !(settings.volume > 0)) return;
+  tone(740, audioCtx.currentTime, 0.12, settings.volume * 0.42);
+}
+
+function voiceScore(voice) {
+  var name = voice.name || "";
+  var lang = (voice.lang || "").toLowerCase();
+  var score = 0;
+  if (lang.indexOf("en-gb") === 0) score += 100;
+  else if (lang.indexOf("en-us") === 0) score += 80;
+  else if (lang.indexOf("en") === 0) score += 40;
+  if (/enhanced|premium/i.test(name)) score += 60;
+  return score;
+}
+
+function bestVoice(list) {
+  var best = null;
+  var bestScore = -1;
+  for (var i = 0; i < list.length; i++) {
+    var score = voiceScore(list[i]);
+    if (score > bestScore) {
+      bestScore = score;
+      best = list[i];
+    }
+  }
+  return best;
+}
+
+function chosenVoice() {
+  var list = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  if (settings.voiceURI) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].voiceURI === settings.voiceURI) return list[i];
+    }
+  }
+  return bestVoice(list);
+}
+
+function speak(text) {
+  if (!text || !window.speechSynthesis) return;
+  var token = ++speakToken;
+  var synth = window.speechSynthesis;
+  try { synth.cancel(); } catch (err) {}
+  var utter = new SpeechSynthesisUtterance(text);
+  var voice = chosenVoice();
+  utter.rate = clampRate(settings.rate);
+  utter.volume = clampVol(settings.volume);
+  if (voice) {
+    utter.voice = voice;
+    utter.lang = voice.lang || "en-GB";
+  } else {
+    utter.lang = "en-GB";
+  }
+  setTimeout(function () {
+    if (token !== speakToken) return;
+    try {
+      synth.resume();
+      synth.speak(utter);
+    } catch (err) {}
+  }, 40);
+}
+
+function cancelSpeech() {
+  speakToken += 1;
+  try {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  } catch (err) {}
+}
+
+function cancelAnnounce() {
+  announceToken += 1;
+  cancelSpeech();
+}
+
+function announce(seg) {
+  var token = ++announceToken;
+  segmentChime();
+  var text = spokenLine(seg, state.seen);
+  setTimeout(function () {
+    if (token !== announceToken) return;
+    speak(text);
+  }, 170);
+}
+
+function announceIndex(index, alreadyIntroduced) {
+  state.seen = new Set();
+  var i;
+  for (i = 0; i < index; i++) markSeen(session.segments[i], state.seen);
+  if (alreadyIntroduced) markSeen(session.segments[index], state.seen);
+  announce(session.segments[index]);
+}
+
+function requestWakeLock() {
+  if (!navigator.wakeLock || document.visibilityState !== "visible" || state.screen !== "session") return;
+  navigator.wakeLock.request("screen").then(function (lock) {
+    wakeLock = lock;
+  }).catch(function () {});
+}
+
+function releaseWakeLock() {
+  var lock = wakeLock;
+  wakeLock = null;
+  if (!lock) return;
+  try {
+    var pending = lock.release();
+    if (pending && pending.catch) pending.catch(function () {});
+  } catch (err) {}
+}
+
+function showScreen(name) {
+  state.screen = name;
+  el.start.hidden = name !== "start";
+  el.session.hidden = name !== "session";
+  el.done.hidden = name !== "done";
+  if (name !== "session") {
+    state.shownType = "idle";
+    el.app.setAttribute("data-type", "idle");
+    el.theme.setAttribute("content", "#09090b");
+    document.title = name === "done" ? "Class complete" : "Heavy Bag Coach";
+  }
+}
+
+function render(loc, remainMs) {
+  var seg = session.segments[state.index];
+  if (!seg) return;
+  if (state.shownType !== seg.type) {
+    state.shownType = seg.type;
+    el.app.setAttribute("data-type", seg.type);
+    el.theme.setAttribute("content", STAGE[seg.type] || "#09090b");
+    document.title = seg.block + " — Heavy Bag";
+  }
+  el.block.textContent = seg.block;
+  var primary = state.shout || seg.label;
+  el.cue.textContent = primary;
+  el.cue.style.setProperty("--cue-size", cueSize(primary));
+  if (state.shout) {
+    el.subcue.hidden = false;
+    el.subcue.textContent = seg.label;
+  } else {
+    el.subcue.hidden = true;
+    el.subcue.textContent = "";
+  }
+  el.time.textContent = formatClock(remainMs);
+  el.time.classList.toggle("urgent", remainMs <= 10000 && seg.seconds >= 20);
+  var upcoming = session.segments[state.index + 1];
+  el.next.textContent = upcoming ? "Next: " + upcoming.label : "Next: done";
+  var frac = seg.seconds > 0 ? (seg.seconds * 1000 - remainMs) / (seg.seconds * 1000) : 0;
+  if (frac < 0) frac = 0;
+  if (frac > 1) frac = 1;
+  el.barFill.style.width = (frac * 100) + "%";
+  el.bar.setAttribute("aria-valuenow", String(Math.round(frac * 100)));
+  var elapsed = loc.segStartMs + loc.segElapsedMs;
+  el.left.textContent = "Time left " + formatClock(session.totalMs - elapsed);
+  el.pause.textContent = state.running ? "Pause" : "Start";
+  el.pausedFlag.hidden = !!state.running;
+}
+
+function renderNow() {
+  if (!session || state.screen !== "session") return;
+  var elapsed = Math.min(Math.max(0, elapsedNow()), session.totalMs - 1);
+  var loc = locate(session.segments, elapsed);
+  var seg = session.segments[loc.index];
+  render(loc, seg.seconds * 1000 - loc.segElapsedMs);
+}
+
+function stopLoop() {
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = 0;
+  if (tickTimer) clearInterval(tickTimer);
+  tickTimer = 0;
+}
+
+function startLoop() {
+  stopLoop();
+  var step = function () {
+    tick();
+    if (state.running) rafId = requestAnimationFrame(step);
+  };
+  rafId = requestAnimationFrame(step);
+  tickTimer = setInterval(function () {
+    if (state.running) tick();
+  }, 200);
+}
+
+function tick() {
+  if (!session || state.screen !== "session") return;
+  var elapsed = elapsedNow();
+  if (elapsed >= session.totalMs) {
+    finish();
+    return;
+  }
+  var loc = locate(session.segments, elapsed);
+  if (loc.index !== state.index) {
+    state.index = loc.index;
+    state.cueRemain = session.segments[loc.index].seconds * 1000;
+    state.shout = "";
+    announceIndex(loc.index, false);
+    saveProgress();
+  }
+  var seg = session.segments[state.index];
+  var remain = seg.seconds * 1000 - loc.segElapsedMs;
+  if (state.running) {
+    var cue = cuesForCross(seg, state.cueRemain, remain);
+    if (cue.beep) {
+      cancelSpeech();
+      countBeep();
+    } else if (cue.speak === "__COMBO__") {
+      state.shout = "";
+      speak(spokenLine(seg, state.seen));
+    } else if (cue.speak) {
+      state.shout = cue.speak;
+      speak(cue.speak);
+    }
+    maybeSave();
+  }
+  state.cueRemain = remain;
+  render(loc, remain);
+}
+
+function seek(index, announceIt) {
+  if (!session) return;
+  cancelAnnounce();
+  if (index >= session.segments.length) {
+    finish();
+    return;
+  }
+  if (index < 0) index = 0;
+  var start = segmentStartMs(session.segments, index);
+  state.anchorElapsed = start;
+  if (state.running) state.anchorPerf = performance.now();
+  state.index = index;
+  state.shout = "";
+  var seg = session.segments[index];
+  state.cueRemain = seg.seconds * 1000;
+  if (announceIt) announceIndex(index, false);
+  saveProgress();
+  render({ index: index, segElapsedMs: 0, segStartMs: start }, seg.seconds * 1000);
+}
+
+function pauseSession() {
+  if (!state.running) return;
+  state.anchorElapsed = elapsedNow();
+  state.running = false;
+  cancelAnnounce();
+  stopLoop();
+  saveProgress();
+  renderNow();
+}
+
+function resumeSessionClock() {
+  if (state.running || !session || state.screen !== "session") return;
+  ensureAudio();
+  state.running = true;
+  state.anchorPerf = performance.now();
+  startLoop();
+  renderNow();
+}
+
+function toggleRun() {
+  if (state.screen !== "session") return;
+  if (state.running) pauseSession();
+  else resumeSessionClock();
+}
+
+function finish() {
+  if (state.screen === "done") return;
+  state.running = false;
+  stopLoop();
+  cancelAnnounce();
+  clearProgress();
+  releaseWakeLock();
+  if (session) el.doneTime.textContent = formatClock(session.totalMs);
+  showScreen("done");
+  speak("Great work. Class complete.");
+}
+
+function beginFresh(atIndex) {
+  unlockAudio();
+  var workout = WORKOUTS[selectedId];
+  var plan = planCardio(cardioBreakCount(workout), 3, settings.shuffle, Math.random);
+  var segments = materialize(workout, plan);
+  session = {
+    id: selectedId,
+    segments: segments,
+    plan: plan,
+    shuffle: !!settings.shuffle,
+    totalMs: sumSeconds(segments) * 1000
+  };
+  state.running = true;
+  state.anchorElapsed = 0;
+  state.anchorPerf = performance.now();
+  state.index = -1;
+  state.shout = "";
+  state.shownType = "";
+  showScreen("session");
+  seek(atIndex || 0, true);
+  startLoop();
+  requestWakeLock();
+}
+
+function beginResume(saved) {
+  unlockAudio();
+  selectedId = saved.workoutId;
+  var segments = materialize(WORKOUTS[saved.workoutId], saved.cardio);
+  session = {
+    id: saved.workoutId,
+    segments: segments,
+    plan: saved.cardio,
+    shuffle: !!saved.shuffle,
+    totalMs: sumSeconds(segments) * 1000
+  };
+  var offset = Math.min(saved.offsetMs, session.totalMs - 1);
+  var loc = locate(segments, offset);
+  state.running = true;
+  state.anchorElapsed = offset;
+  state.anchorPerf = performance.now();
+  state.index = loc.index;
+  state.shout = "";
+  state.shownType = "";
+  state.cueRemain = segments[loc.index].seconds * 1000 - loc.segElapsedMs;
+  showScreen("session");
+  announceIndex(loc.index, loc.segElapsedMs > 1500);
+  saveProgress();
+  render(loc, state.cueRemain);
+  startLoop();
+  requestWakeLock();
+}
+
+function jumpToBlock(name) {
+  closeDrawer();
+  ensureAudio();
+  if (!session || state.screen !== "session") {
+    var freshIndex = indexOfBlock(WORKOUTS[selectedId].segments, name);
+    beginFresh(freshIndex < 0 ? 0 : freshIndex);
+    return;
+  }
+  var index = indexOfBlock(session.segments, name);
+  if (index < 0) return;
+  seek(index, true);
+}
+
+function renderPicker() {
+  el.picker.textContent = "";
+  var ids = Object.keys(WORKOUTS);
+  for (var i = 0; i < ids.length; i++) {
+    var id = ids[i];
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "pick" + (id === selectedId ? " on" : "");
+    var name = document.createElement("span");
+    name.className = "pick-name";
+    name.textContent = id;
+    var meta = document.createElement("span");
+    meta.className = "pick-meta";
+    meta.textContent = formatClock(sumSeconds(WORKOUTS[id].segments) * 1000);
+    button.appendChild(name);
+    button.appendChild(meta);
+    button.addEventListener("click", function (workoutId) {
+      return function () {
+        selectedId = workoutId;
+        renderPicker();
+        renderResume();
+      };
+    }(id));
+    el.picker.appendChild(button);
+  }
+}
+
+function renderResume() {
+  var saved = loadProgress();
+  if (!saved || saved.workoutId !== selectedId) {
+    el.resume.hidden = true;
+    el.startBtn.textContent = "Start";
+    return;
+  }
+  el.resume.hidden = false;
+  el.resumeText.textContent = "Resume at " + saved.segmentLabel;
+  el.startBtn.textContent = "Start from the top";
+}
+
+function fillVoices() {
+  var voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  var current = settings.voiceURI;
+  el.voice.textContent = "";
+  var auto = document.createElement("option");
+  auto.value = "";
+  auto.textContent = "Auto · English";
+  el.voice.appendChild(auto);
+  var sorted = voices.slice().sort(function (a, b) { return voiceScore(b) - voiceScore(a); });
+  for (var i = 0; i < sorted.length; i++) {
+    var voice = sorted[i];
+    var option = document.createElement("option");
+    option.value = voice.voiceURI;
+    option.textContent = voice.name + " (" + voice.lang + ")";
+    el.voice.appendChild(option);
+  }
+  el.voice.value = current;
+  if (el.voice.value !== current) el.voice.value = "";
+}
+
+function fillJumps() {
+  el.jumps.textContent = "";
+  var segments = session && state.screen === "session" ? session.segments : WORKOUTS[selectedId].segments;
+  var names = [];
+  var i;
+  for (i = 0; i < segments.length; i++) {
+    if (names[names.length - 1] !== segments[i].block) names.push(segments[i].block);
+  }
+  var heading = document.createElement("p");
+  heading.className = "jump-label";
+  heading.textContent = "Jump to block";
+  el.jumps.appendChild(heading);
+  for (i = 0; i < names.length; i++) {
+    var name = names[i];
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "jump";
+    button.textContent = name;
+    button.addEventListener("click", function (blockName) {
+      return function () { jumpToBlock(blockName); };
+    }(name));
+    el.jumps.appendChild(button);
+  }
+}
+
+function syncSettingsForm() {
+  el.rate.value = String(settings.rate);
+  el.rateVal.textContent = settings.rate.toFixed(2);
+  el.vol.value = String(settings.volume);
+  el.volVal.textContent = Math.round(settings.volume * 100) + "%";
+  el.beeps.checked = !!settings.beeps;
+  el.shuffle.checked = !!settings.shuffle;
+  fillVoices();
+  fillJumps();
+}
+
+function openDrawer() {
+  el.drawer.hidden = false;
+  syncSettingsForm();
+}
+
+function closeDrawer() {
+  el.drawer.hidden = true;
+}
+
+function resyncAnchor() {
+  if (!session || !state.running) return;
+  state.anchorElapsed = elapsedNow();
+  state.anchorPerf = performance.now();
+  tick();
+}
+
+el.startBtn.addEventListener("click", function () { beginFresh(0); });
+el.resumeBtn.addEventListener("click", function () {
+  var saved = loadProgress();
+  if (!saved) {
+    renderResume();
+    return;
+  }
+  beginResume(saved);
+});
+el.startSettings.addEventListener("click", openDrawer);
+el.openSettings.addEventListener("click", openDrawer);
+el.closeSettings.addEventListener("click", closeDrawer);
+el.drawer.addEventListener("click", function (event) {
+  if (event.target === el.drawer) closeDrawer();
+});
+el.face.addEventListener("click", function () {
+  ensureAudio();
+  toggleRun();
+});
+el.face.addEventListener("keydown", function (event) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    ensureAudio();
+    toggleRun();
+  }
+});
+el.pause.addEventListener("click", function () {
+  ensureAudio();
+  toggleRun();
+});
+el.back.addEventListener("click", function () {
+  ensureAudio();
+  if (session) seek(state.index - 1, true);
+});
+el.skip.addEventListener("click", function () {
+  ensureAudio();
+  if (session) seek(state.index + 1, true);
+});
+el.again.addEventListener("click", function () {
+  state.running = false;
+  stopLoop();
+  cancelAnnounce();
+  releaseWakeLock();
+  session = null;
+  showScreen("start");
+  renderResume();
+});
+el.rate.addEventListener("input", function () {
+  settings.rate = clampRate(el.rate.value);
+  el.rateVal.textContent = settings.rate.toFixed(2);
+  saveSettings();
+});
+el.vol.addEventListener("input", function () {
+  settings.volume = clampVol(el.vol.value);
+  el.volVal.textContent = Math.round(settings.volume * 100) + "%";
+  saveSettings();
+});
+el.beeps.addEventListener("change", function () {
+  settings.beeps = !!el.beeps.checked;
+  saveSettings();
+});
+el.shuffle.addEventListener("change", function () {
+  settings.shuffle = !!el.shuffle.checked;
+  saveSettings();
+});
+el.voice.addEventListener("change", function () {
+  settings.voiceURI = el.voice.value;
+  saveSettings();
+});
+
+document.addEventListener("keydown", function (event) {
+  var tag = event.target && event.target.tagName;
+  if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+  if (event.key === "Escape") {
+    closeDrawer();
+    return;
+  }
+  if (state.screen !== "session") return;
+  if (event.key === " " || event.key === "Spacebar") {
+    event.preventDefault();
+    ensureAudio();
+    toggleRun();
+  } else if (event.key === "ArrowRight") {
+    event.preventDefault();
+    ensureAudio();
+    seek(state.index + 1, true);
+  } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    ensureAudio();
+    seek(state.index - 1, true);
+  }
+});
+
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible") {
+    resyncAnchor();
+    requestWakeLock();
+  } else if (session && state.screen === "session") {
+    saveProgress();
+  }
+});
+
+window.addEventListener("pageshow", resyncAnchor);
+window.addEventListener("pagehide", function () {
+  if (session && state.screen === "session") saveProgress();
+});
+
+if (window.speechSynthesis) {
+  var onVoices = function () { fillVoices(); };
+  if (window.speechSynthesis.addEventListener) {
+    window.speechSynthesis.addEventListener("voiceschanged", onVoices);
+  }
+  window.speechSynthesis.onvoiceschanged = onVoices;
+}
+
+if (IS_IOS) {
+  setInterval(function () {
+    if (!state.running || !window.speechSynthesis || !window.speechSynthesis.speaking) return;
+    try { window.speechSynthesis.resume(); } catch (err) {}
+  }, 8000);
+}
+
+try {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+} catch (err) {}
+
+renderPicker();
+syncSettingsForm();
+renderResume();
+showScreen("start");
+</script>
+</body>
+</html>

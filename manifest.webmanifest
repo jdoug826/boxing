@@ -1,0 +1,12 @@
+{
+  "name": "Heavy Bag Coach",
+  "short_name": "Bag Coach",
+  "description": "Solo heavy-bag audio boxing coach",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "orientation": "any",
+  "lang": "en"
+}
