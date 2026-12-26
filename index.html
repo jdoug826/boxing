@@ -343,6 +343,48 @@
     .controls button { min-height: 2.5rem; }
     h1 { font-size: clamp(2.4rem, 18vh, 4.5rem); }
   }
+  #capture {
+    overflow: auto;
+  }
+  .capture-wrap {
+    width: min(100%, 46rem);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding-bottom: 1rem;
+  }
+  #capture h2 { margin: 0; font-size: clamp(1.5rem, 4vh, 2.2rem); }
+  #capture textarea, #capture input[type="text"], #capture input[type="url"], #capture input[type="date"], #capture input[type="number"] {
+    width: 100%;
+    background: #0c0c0e;
+    color: var(--ink);
+    border: 2px solid #3a3a42;
+    border-radius: 0.6rem;
+    padding: 0.7rem;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  #capture textarea { min-height: 9rem; resize: vertical; }
+  #capture-msg, #review-msg { margin: 0; font-weight: 800; color: #ffd27a; }
+  #capture-msg.error, #review-msg.error { color: #ffb4b4; }
+  .saved-row, .step-row {
+    display: flex;
+    gap: 0.45rem;
+    align-items: stretch;
+    margin-top: 0.45rem;
+  }
+  .saved-row { justify-content: space-between; background: #141418; border: 2px solid #303038; border-radius: 0.7rem; padding: 0.65rem; }
+  .saved-meta { display: flex; flex-direction: column; gap: 0.2rem; text-align: left; }
+  .saved-meta span, .saved-url { color: var(--muted); font-weight: 700; font-size: 0.92rem; overflow-wrap: anywhere; }
+  .step-row { flex-wrap: wrap; }
+  .step-row input[type="text"] { flex: 1 1 10rem; }
+  .step-row input[type="number"] { width: 5.2rem; flex: 0 0 5.2rem; }
+  .step-row select { width: 7.4rem; flex: 0 0 7.4rem; }
+  .step-tools { display: flex; gap: 0.3rem; }
+  .step-tools .ghost, .saved-row .ghost { min-height: 2.5rem; padding: 0.3rem 0.55rem; }
+  .capture-actions { display: flex; gap: 0.55rem; }
+  .capture-actions button { flex: 1; }
 </style>
 </head>
 <body>
@@ -358,6 +400,7 @@
       </div>
       <button type="button" id="start-btn" class="primary">Start</button>
       <button type="button" id="start-settings" class="ghost">Settings</button>
+      <button type="button" id="open-capture" class="ghost">Capture sub-routine</button>
       <p class="fine">Tap start so sound can play. Add to your home screen. After the first load it works offline.</p>
     </div>
   </section>
@@ -394,6 +437,56 @@
       <p id="done-time" class="done-time">60:00</p>
       <p class="fine">Total time</p>
       <button type="button" id="again" class="primary">Back to start</button>
+    </div>
+  </section>
+
+  <section id="capture" hidden>
+    <div class="capture-wrap">
+      <div class="panel-head">
+        <h2>Capture sub-routine</h2>
+        <button type="button" id="close-capture" class="ghost">Close</button>
+      </div>
+      <div id="capture-entry">
+        <label class="field">Paste combo list
+          <textarea id="capture-text" placeholder="One combo per line, for example:&#10;1-2&#10;1-2-3&#10;1-2, slip, 2"></textarea>
+        </label>
+        <label class="field">YouTube or website URL
+          <input id="capture-url" type="url" inputmode="url" placeholder="Optional source link">
+        </label>
+        <label class="field">Source title
+          <input id="capture-source-title" type="text" placeholder="Optional video or page title">
+        </label>
+        <button type="button" id="capture-parse" class="primary">Review steps</button>
+        <p id="capture-msg" hidden></p>
+        <p class="fine">Paste the list from a video, page, or notes. A URL is saved as the source. This screen does not download the video or the page.</p>
+        <div id="saved-list"></div>
+      </div>
+      <div id="capture-review" hidden>
+        <label class="field">Title
+          <input id="review-title" type="text">
+        </label>
+        <label class="field">Category
+          <select id="review-category"></select>
+        </label>
+        <label class="field">Date
+          <input id="review-date" type="date">
+        </label>
+        <label class="field">Source URL
+          <input id="review-url" type="url" inputmode="url">
+        </label>
+        <label class="field">Source title
+          <input id="review-source-title" type="text">
+        </label>
+        <p id="review-inference" class="fine"></p>
+        <p id="review-total" class="fine"></p>
+        <div id="review-steps"></div>
+        <button type="button" id="review-add" class="ghost">Add step</button>
+        <p id="review-msg" class="error" hidden></p>
+        <div class="capture-actions">
+          <button type="button" id="review-back" class="ghost">Back</button>
+          <button type="button" id="review-save" class="primary">Save sub-routine</button>
+        </div>
+      </div>
     </div>
   </section>
 </div>
@@ -868,6 +961,691 @@ var WORKOUTS = {
 };
 /*PURE_END*/
 
+/*CAPTURE_START*/
+var SUBROUTINES_KEY = "hbcoach-subroutines";
+var CAPTURE_CATEGORIES = ["bag", "shadow", "rope", "core", "stretch", "warmup", "cooldown", "mixed"];
+var SEGMENT_TYPES = ["warmup", "stretch", "rope", "shadow", "break", "bag", "cardio", "finisher", "core", "cooldown"];
+var WORD_NUM = {
+  one: 1, two: 2, three: 3, four: 4, five: 5,
+  six: 6, seven: 7, eight: 8, nine: 9, ten: 10
+};
+var PUNCH_PHRASES = [
+  ["jab to the body", 9],
+  ["jab to body", 9],
+  ["cross to the body", 10],
+  ["cross to body", 10],
+  ["lead body hook", 6],
+  ["left body hook", 6],
+  ["rear body hook", 7],
+  ["right body hook", 7],
+  ["lead uppercut", 4],
+  ["left uppercut", 4],
+  ["rear uppercut", 5],
+  ["right uppercut", 5],
+  ["lead hook", 3],
+  ["left hook", 3],
+  ["rear hook", 8],
+  ["right hook", 8],
+  ["body jab", 9],
+  ["body cross", 10],
+  ["jab", 1],
+  ["cross", 2]
+];
+var CUE_PHRASES = [
+  "wide-stance half-rep pulse push-ups",
+  "side shuffle, face left",
+  "side shuffle, face right",
+  "hip-flexor lunge, left",
+  "hip-flexor lunge, right",
+  "side plank, left",
+  "side plank, right",
+  "figure four, left",
+  "figure four, right",
+  "cross-body shoulder",
+  "triceps overhead",
+  "wrists and forearms",
+  "seated hamstring",
+  "chest and shoulders",
+  "mountain climbers",
+  "flutter kicks",
+  "bicycle crunches",
+  "russian twists",
+  "jump squats",
+  "sumo squats",
+  "pulse squats",
+  "high knees",
+  "butt kicks",
+  "easy jog",
+  "neck rolls",
+  "arm circles",
+  "hip circles",
+  "child's pose",
+  "deep breaths",
+  "step back",
+  "step in",
+  "feint",
+  "circle the bag",
+  "hands up",
+  "move your feet",
+  "roll under",
+  "slip right",
+  "slip left",
+  "pivot out",
+  "shake out",
+  "push-ups",
+  "push ups",
+  "sit-ups",
+  "sit ups",
+  "leg raises",
+  "dead bugs",
+  "up-downs",
+  "up downs",
+  "high plank",
+  "low plank",
+  "basic bounce",
+  "alternate feet",
+  "side swings",
+  "hamstrings",
+  "scissors",
+  "burpees",
+  "cobra",
+  "plank",
+  "v-ups",
+  "v ups",
+  "circle",
+  "pivot",
+  "slip",
+  "roll",
+  "light",
+  "power",
+  "faster",
+  "freestyle",
+  "jog",
+  "sprint"
+];
+
+function captureSlug(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48) || "subroutine";
+}
+
+function localDateValue(iso) {
+  var date = iso ? new Date(iso) : new Date();
+  if (isNaN(date.getTime())) date = new Date();
+  var month = String(date.getMonth() + 1);
+  var day = String(date.getDate());
+  if (month.length < 2) month = "0" + month;
+  if (day.length < 2) day = "0" + day;
+  return date.getFullYear() + "-" + month + "-" + day;
+}
+
+function isoFromDateValue(value, fallbackIso) {
+  var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+  if (!match) return fallbackIso || new Date().toISOString();
+  var date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0);
+  return date.toISOString();
+}
+
+function detectSourceKind(url) {
+  var value = String(url || "").trim();
+  if (!value) return "paste";
+  if (/youtu\.be\/|youtube\.com\/|youtube-nocookie\.com\//i.test(value)) return "youtube";
+  if (/^https?:\/\//i.test(value)) return "website";
+  return "paste";
+}
+
+function extractUrlFromText(text) {
+  var match = String(text || "").match(/https?:\/\/[^\s]+/i);
+  return match ? match[0].replace(/[),.;]+$/, "") : "";
+}
+
+function categoryType(category) {
+  if (category === "warmup") return "warmup";
+  if (category === "stretch") return "stretch";
+  if (category === "rope") return "rope";
+  if (category === "shadow") return "shadow";
+  if (category === "core") return "core";
+  if (category === "cooldown") return "cooldown";
+  return "bag";
+}
+
+function defaultSeconds(category, light) {
+  if (light && (category === "bag" || category === "mixed")) return 30;
+  if (category === "shadow") return 75;
+  if (category === "rope") return 23;
+  if (category === "core") return 40;
+  if (category === "stretch") return 20;
+  if (category === "warmup") return 30;
+  if (category === "cooldown") return 25;
+  return 40;
+}
+
+function detectCategory(text) {
+  var value = String(text || "").toLowerCase();
+  var hits = [];
+  if (/\b(heavy[-\s]?bag|bag work|on the bag|bag combo)/.test(value)) hits.push("bag");
+  if (/\bshadow(\s*box(ing)?)?\b/.test(value)) hits.push("shadow");
+  if (/\b(jump\s*)?rope\b/.test(value)) hits.push("rope");
+  if (/\b(core|sit-?ups|plank|abs)\b/.test(value)) hits.push("core");
+  if (/\bstretch(ing)?\b/.test(value)) hits.push("stretch");
+  if (/\bwarm[-\s]?up\b/.test(value)) hits.push("warmup");
+  if (/\bcool[-\s]?down\b/.test(value)) hits.push("cooldown");
+  if (hits.length > 1) return "mixed";
+  if (hits.length === 1) return hits[0];
+  return "";
+}
+
+function parseClockToken(amount, unit) {
+  var n = Number(amount);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  if (/^m/.test(unit)) return Math.round(n * 60);
+  return Math.round(n);
+}
+
+function scanGlobals(text) {
+  var value = String(text || "");
+  var lower = value.toLowerCase();
+  var globals = {
+    seconds: 0,
+    restSeconds: 0,
+    rounds: 1,
+    eachTwice: false,
+    timingFromSource: false,
+    restFromSource: false,
+    setsFromSource: false
+  };
+  var timed = lower.match(/\b(\d+(?:\.\d+)?)\s*(seconds?|secs?|s|minutes?|mins?)\s*(each|per combo|a combo|apiece)?\b/);
+  if (timed && (timed[3] || /\b(each|every)\s+(combo|round|move)\b/.test(lower))) {
+    globals.seconds = parseClockToken(timed[1], timed[2]);
+    globals.timingFromSource = globals.seconds > 0;
+  }
+  var eachFor = lower.match(/\b(?:each|every)\s+(?:combo|round|move)\s+(?:for\s+)?(\d+(?:\.\d+)?)\s*(seconds?|secs?|s|minutes?|mins?)\b/);
+  if (eachFor) {
+    globals.seconds = parseClockToken(eachFor[1], eachFor[2]);
+    globals.timingFromSource = globals.seconds > 0;
+  }
+  var rest = lower.match(/\brest(?:\s+for)?\s+(\d+(?:\.\d+)?)\s*(seconds?|secs?|s|minutes?|mins?)\b/);
+  if (!rest) rest = lower.match(/\b(\d+(?:\.\d+)?)\s*(seconds?|secs?|s|minutes?|mins?)\s+rest\b/);
+  if (rest) {
+    globals.restSeconds = parseClockToken(rest[1], rest[2]);
+    globals.restFromSource = globals.restSeconds > 0;
+  }
+  if (/\b(each combo twice|twice each|do each twice|repeat each(?: combo)? twice)\b/.test(lower)) {
+    globals.eachTwice = true;
+    globals.setsFromSource = true;
+  }
+  var rounds = lower.match(/\b(\d+)\s*rounds?\b/);
+  if (!rounds) rounds = lower.match(/\brepeat(?:\s+the\s+(?:list|combos|sequence))?\s+(\d+)\s*times\b/);
+  if (!rounds) rounds = lower.match(/\bdo (?:the )?(?:list|combos|sequence) twice\b/) ? ["", "2"] : null;
+  if (rounds) {
+    var count = Number(rounds[1]);
+    if (count >= 2 && count <= 12) {
+      globals.rounds = count;
+      globals.setsFromSource = true;
+    }
+  }
+  return globals;
+}
+
+function stripLinePrefix(line) {
+  return String(line || "")
+    .replace(/^\s*(?:combo|round|move|step)\s*#?\d+\s*[:.)\-–]?\s*/i, "")
+    .replace(/^\s*#?\d+\s*[.):]\s*/, "")
+    .replace(/^\s*[-*•]\s*/, "")
+    .trim();
+}
+
+function extractLineSeconds(line) {
+  var match = String(line || "").match(/\b(\d+(?:\.\d+)?)\s*(seconds?|secs?|s|minutes?|mins?)\b/i);
+  if (!match) return 0;
+  return parseClockToken(match[1], match[2].toLowerCase());
+}
+
+function stripTimingWords(line) {
+  return String(line || "")
+    .replace(/\b(?:for\s+)?\d+(?:\.\d+)?\s*(?:seconds?|secs?|s|minutes?|mins?)\b/ig, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isNoiseLine(line) {
+  var value = String(line || "").trim().toLowerCase();
+  if (!value) return true;
+  if (/^https?:\/\//.test(value)) return true;
+  if (/^(subscribe|like and subscribe|thanks for watching|welcome back)\b/.test(value)) return true;
+  if (/^\d+\s*rounds?$/.test(value)) return true;
+  if (/^(each combo twice|repeat twice)$/.test(value)) return true;
+  if (/^rest\b/.test(value) && extractLineSeconds(value)) return true;
+  return false;
+}
+
+function isRestLine(line) {
+  return /^(rest|shake out|breathe|recover)\b/i.test(String(line || "").trim());
+}
+
+function startsWithPhrase(text, phrase) {
+  if (text.indexOf(phrase) !== 0) return false;
+  var next = text.charAt(phrase.length);
+  return !next || /[\s,.;:!\-\/]/.test(next);
+}
+
+function takePhrase(text, phrases) {
+  var i;
+  for (i = 0; i < phrases.length; i++) {
+    var phrase = typeof phrases[i] === "string" ? phrases[i] : phrases[i][0];
+    if (startsWithPhrase(text, phrase)) {
+      return { phrase: phrase, value: typeof phrases[i] === "string" ? phrase : phrases[i][1], length: phrase.length };
+    }
+  }
+  return null;
+}
+
+function parseComboLine(line) {
+  var raw = stripTimingWords(stripLinePrefix(line)).toLowerCase();
+  raw = raw.replace(/[’']/g, "'");
+  var parts = [];
+  var nums = [];
+  var leftover = [];
+  var guard = 0;
+  function flushNums() {
+    if (!nums.length) return;
+    parts.push({ nums: nums.slice() });
+    nums = [];
+  }
+  function flushText() {
+    if (!leftover.length) return;
+    var text = leftover.join(" ").replace(/\s+/g, " ").trim();
+    leftover = [];
+    if (!text) return;
+    parts.push({ text: text.charAt(0).toUpperCase() + text.slice(1) });
+  }
+  while (raw && guard < 80) {
+    guard += 1;
+    raw = raw.replace(/^[\s,.;:!\-\/]+/, "");
+    if (!raw) break;
+    var punch = takePhrase(raw, PUNCH_PHRASES);
+    if (punch) {
+      flushText();
+      nums.push(punch.value);
+      raw = raw.slice(punch.length);
+      continue;
+    }
+    var word = raw.match(/^(one|two|three|four|five|six|seven|eight|nine|ten)\b/);
+    if (word) {
+      flushText();
+      nums.push(WORD_NUM[word[1]]);
+      raw = raw.slice(word[1].length);
+      continue;
+    }
+    var digit = raw.match(/^([1-9]|10)\b/);
+    if (digit) {
+      flushText();
+      nums.push(Number(digit[1]));
+      raw = raw.slice(digit[1].length);
+      continue;
+    }
+    var cue = takePhrase(raw, CUE_PHRASES);
+    if (cue) {
+      flushNums();
+      flushText();
+      parts.push({ text: cue.phrase.charAt(0).toUpperCase() + cue.phrase.slice(1) });
+      raw = raw.slice(cue.length);
+      continue;
+    }
+    flushNums();
+    var next = raw.match(/^[a-z0-9']+/);
+    if (!next) {
+      raw = raw.slice(1);
+      continue;
+    }
+    leftover.push(next[0]);
+    raw = raw.slice(next[0].length);
+  }
+  flushNums();
+  flushText();
+  return parts;
+}
+
+function partsHavePunch(parts) {
+  var i;
+  for (i = 0; i < parts.length; i++) {
+    if (parts[i].nums && parts[i].nums.length) return true;
+  }
+  return false;
+}
+
+function labelFromParts(parts, fallback) {
+  if (!parts || !parts.length) return fallback;
+  var bits = [];
+  var i;
+  var j;
+  for (i = 0; i < parts.length; i++) {
+    if (parts[i].nums) bits.push(parts[i].nums.join("-"));
+    else if (parts[i].text) bits.push(parts[i].text);
+  }
+  return bits.join(", ") || fallback;
+}
+
+function keyFromLabel(label) {
+  return captureSlug(label);
+}
+
+function speechFromParts(parts, label) {
+  if (!parts || !parts.length) return label;
+  return label;
+}
+
+function makeWorkSegment(block, label, seconds, type, parts) {
+  var item = {
+    block: block,
+    label: label,
+    seconds: seconds,
+    speech: speechFromParts(parts, label),
+    type: type,
+    key: keyFromLabel(label)
+  };
+  if (parts && parts.length) item.parts = parts;
+  return item;
+}
+
+function makeRestSegment(block, seconds) {
+  return {
+    block: block,
+    label: "Rest",
+    seconds: seconds,
+    speech: "Rest.",
+    type: "break",
+    key: "rest"
+  };
+}
+
+function cloneSegment(seg) {
+  var copy = {
+    block: seg.block,
+    label: seg.label,
+    seconds: seg.seconds,
+    speech: seg.speech,
+    type: seg.type
+  };
+  if (seg.key) copy.key = seg.key;
+  if (seg.parts) {
+    copy.parts = seg.parts.map(function (part) {
+      var next = {};
+      if (part.nums) next.nums = part.nums.slice();
+      if (part.text) next.text = part.text;
+      return next;
+    });
+  }
+  return copy;
+}
+
+function rebuildSegmentFromEdit(seg, title) {
+  var label = String(seg.label || "").trim() || "Step";
+  var seconds = Math.round(Number(seg.seconds));
+  if (!Number.isFinite(seconds) || seconds < 1) seconds = 1;
+  var type = SEGMENT_TYPES.indexOf(seg.type) === -1 ? "bag" : seg.type;
+  var block = title || seg.block || "Captured sub-routine";
+  if (type === "break" && /^rest\b/i.test(label)) {
+    return makeRestSegment(block, seconds);
+  }
+  var parts = parseComboLine(label);
+  var item = makeWorkSegment(block, label, seconds, type, partsHavePunch(parts) || parts.length > 1 ? parts : null);
+  if (!item.parts && parts.length === 1 && parts[0].text) item.speech = parts[0].text;
+  return item;
+}
+
+function punchTokenCount(parts) {
+  var count = 0;
+  var i;
+  for (i = 0; i < (parts || []).length; i++) {
+    if (parts[i].nums) count += parts[i].nums.length;
+  }
+  return count;
+}
+
+function leftoverWordCount(parts) {
+  var count = 0;
+  var i;
+  for (i = 0; i < (parts || []).length; i++) {
+    if (parts[i].text && CUE_PHRASES.indexOf(parts[i].text.toLowerCase()) === -1) {
+      count += parts[i].text.split(/\s+/).length;
+    }
+  }
+  return count;
+}
+
+function looksLikeStep(line, parts) {
+  if (isRestLine(line)) return true;
+  if (/^\s*(?:combo|round|move|step)\s*#?\d+/i.test(line)) return true;
+  if (/^\s*#?\d+\s*[.):]\s*/.test(line)) return true;
+  if (partsHavePunch(parts) && leftoverWordCount(parts) === 0) return true;
+  if (partsHavePunch(parts) && punchTokenCount(parts) >= 2 && leftoverWordCount(parts) <= 2) return true;
+  if (parts.length && parts[0].text && CUE_PHRASES.indexOf(parts[0].text.toLowerCase()) !== -1 && leftoverWordCount(parts) <= 1) return true;
+  return false;
+}
+
+function guessTitle(lines, sourceTitle) {
+  if (sourceTitle) return sourceTitle;
+  var i;
+  for (i = 0; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (!line || isNoiseLine(line) || isRestLine(line)) continue;
+    var parts = parseComboLine(line);
+    if (looksLikeStep(line, parts)) continue;
+    if (line.length <= 60) return line.replace(/^#+\s*/, "");
+  }
+  return "Captured sub-routine";
+}
+
+function parseCaptureText(text, options) {
+  options = options || {};
+  var sourceTitle = String(options.sourceTitle || "").trim();
+  var url = String(options.url || "").trim() || extractUrlFromText(text);
+  var lines = String(text || "").replace(/\r/g, "").split("\n");
+  var globals = scanGlobals(text);
+  var category = detectCategory(text) || "";
+  var title = guessTitle(lines, sourceTitle);
+  var workType = categoryType(category || "bag");
+  var steps = [];
+  var inferredTiming = !globals.timingFromSource;
+  var i;
+  for (i = 0; i < lines.length; i++) {
+    var original = lines[i];
+    var line = stripLinePrefix(original);
+    if (isNoiseLine(original) && !isRestLine(line)) continue;
+    if (isRestLine(line) || isRestLine(original)) {
+      var restSecs = extractLineSeconds(original) || globals.restSeconds || 15;
+      globals.restSeconds = restSecs;
+      globals.restFromSource = true;
+      if (/\bbetween\b/i.test(original)) continue;
+      steps.push(makeRestSegment(title, restSecs));
+      continue;
+    }
+    var parts = parseComboLine(original);
+    if (!looksLikeStep(original, parts)) continue;
+    var light = /\blight\b/i.test(original);
+    var lineSeconds = extractLineSeconds(original);
+    var seconds = lineSeconds || globals.seconds || defaultSeconds(category || "bag", light);
+    if (lineSeconds) inferredTiming = false;
+    var label = labelFromParts(parts, stripTimingWords(line) || "Step");
+    var type = workType;
+    if (!partsHavePunch(parts)) {
+      var named = detectCategory(label);
+      if (named) type = categoryType(named);
+    }
+    steps.push(makeWorkSegment(title, label, seconds, type, partsHavePunch(parts) || parts.length > 1 ? parts : null));
+  }
+  if (!category) {
+    var punchCount = 0;
+    for (i = 0; i < steps.length; i++) {
+      if (steps[i].type === "bag" || (steps[i].parts && partsHavePunch(steps[i].parts))) punchCount += 1;
+    }
+    category = punchCount ? "bag" : "mixed";
+  }
+  workType = categoryType(category);
+  for (i = 0; i < steps.length; i++) {
+    if (steps[i].type !== "break") steps[i].type = steps[i].type === "bag" && category !== "bag" && category !== "mixed" ? workType : steps[i].type;
+    if ((category === "bag" || category === "mixed") && steps[i].type !== "break" && partsHavePunch(steps[i].parts || [])) {
+      steps[i].type = "bag";
+    }
+    steps[i].block = title;
+  }
+  var expanded = [];
+  var workOnly = steps.filter(function (seg) { return seg.type !== "break"; });
+  if (globals.eachTwice) {
+    for (i = 0; i < steps.length; i++) {
+      expanded.push(cloneSegment(steps[i]));
+      if (steps[i].type !== "break") expanded.push(cloneSegment(steps[i]));
+    }
+  } else {
+    expanded = steps.map(cloneSegment);
+  }
+  if (globals.restFromSource && globals.restSeconds && !steps.some(function (seg) { return seg.type === "break"; })) {
+    var withRest = [];
+    for (i = 0; i < expanded.length; i++) {
+      withRest.push(expanded[i]);
+      if (i < expanded.length - 1 && expanded[i].type !== "break") withRest.push(makeRestSegment(title, globals.restSeconds));
+    }
+    expanded = withRest;
+  }
+  if (globals.rounds > 1) {
+    var onePass = expanded.map(cloneSegment);
+    expanded = [];
+    var round;
+    for (round = 0; round < globals.rounds; round++) {
+      var prev = expanded[expanded.length - 1];
+      if (round > 0 && (!prev || prev.type !== "break")) {
+        expanded.push(makeRestSegment(title, globals.restSeconds || 15));
+      }
+      expanded = expanded.concat(onePass.map(cloneSegment));
+    }
+  }
+  var restRule = "none";
+  if (globals.restFromSource && globals.restSeconds) restRule = "source-" + globals.restSeconds + "s";
+  else if (globals.rounds > 1) restRule = "between-rounds-15s";
+  var setsRule = "one-pass";
+  if (globals.eachTwice) setsRule = "each-twice";
+  else if (globals.rounds > 1) setsRule = globals.rounds + "-rounds";
+  var timingRule = inferredTiming ? (category === "shadow" ? "default-shadow-75s" : "default-bag-40s") : "source";
+  if (inferredTiming && category !== "bag" && category !== "shadow" && category !== "mixed") {
+    timingRule = "default-" + category;
+  }
+  return {
+    title: title,
+    category: CAPTURE_CATEGORIES.indexOf(category) === -1 ? "bag" : category,
+    source: {
+      kind: detectSourceKind(url),
+      url: url,
+      title: sourceTitle,
+      channel: "",
+      capturedFrom: "paste"
+    },
+    inference: {
+      timing: timingRule,
+      sets: setsRule,
+      rest: restRule,
+      notes: inferredTiming
+        ? "Missing clocks used the capture defaults. Review seconds before save."
+        : "Used clocks found in the pasted text."
+    },
+    segments: expanded,
+    workCount: workOnly.length
+  };
+}
+
+function validParts(parts) {
+  if (parts == null) return true;
+  if (!Array.isArray(parts)) return false;
+  var i;
+  var j;
+  for (i = 0; i < parts.length; i++) {
+    var part = parts[i];
+    if (!part || typeof part !== "object") return false;
+    if (part.nums) {
+      if (!Array.isArray(part.nums) || !part.nums.length) return false;
+      for (j = 0; j < part.nums.length; j++) {
+        if (!(part.nums[j] >= 1 && part.nums[j] <= 10) || part.nums[j] !== Math.round(part.nums[j])) return false;
+      }
+    } else if (typeof part.text !== "string" || !part.text.trim()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function validSubroutine(item) {
+  if (!item || item.v !== 1 || typeof item.id !== "string" || !item.id) return false;
+  if (typeof item.title !== "string" || !item.title.trim()) return false;
+  if (CAPTURE_CATEGORIES.indexOf(item.category) === -1) return false;
+  if (typeof item.createdAt !== "string" || !item.createdAt) return false;
+  if (!item.source || typeof item.source !== "object") return false;
+  if (!Array.isArray(item.segments) || !item.segments.length) return false;
+  var i;
+  for (i = 0; i < item.segments.length; i++) {
+    var seg = item.segments[i];
+    if (!seg || typeof seg.label !== "string" || !seg.label) return false;
+    if (!(seg.seconds >= 1) || seg.seconds !== Math.round(seg.seconds)) return false;
+    if (SEGMENT_TYPES.indexOf(seg.type) === -1) return false;
+    if (!validParts(seg.parts)) return false;
+  }
+  return true;
+}
+
+function loadSubroutines() {
+  try {
+    var raw = localStorage.getItem(SUBROUTINES_KEY);
+    if (!raw) return [];
+    var data = JSON.parse(raw);
+    if (!data || data.v !== 1 || !Array.isArray(data.items)) return [];
+    return data.items.filter(validSubroutine);
+  } catch (err) {
+    return [];
+  }
+}
+
+function saveSubroutines(items) {
+  localStorage.setItem(SUBROUTINES_KEY, JSON.stringify({ v: 1, items: items }));
+}
+
+function buildSavedSubroutine(draft) {
+  var now = new Date().toISOString();
+  var title = String(draft.title || "").trim() || "Captured sub-routine";
+  var createdAt = draft.createdAt || now;
+  var segments = (draft.segments || []).map(function (seg) {
+    return rebuildSegmentFromEdit(seg, title);
+  });
+  var item = {
+    v: 1,
+    id: draft.id || ("sr-" + localDateValue(createdAt) + "-" + captureSlug(title)),
+    title: title,
+    category: CAPTURE_CATEGORIES.indexOf(draft.category) === -1 ? "bag" : draft.category,
+    createdAt: createdAt,
+    updatedAt: now,
+    source: {
+      kind: detectSourceKind(draft.source && draft.source.url),
+      url: String((draft.source && draft.source.url) || "").trim(),
+      title: String((draft.source && draft.source.title) || "").trim(),
+      channel: String((draft.source && draft.source.channel) || "").trim(),
+      capturedFrom: "paste"
+    },
+    inference: draft.inference || {
+      timing: "manual",
+      sets: "manual",
+      rest: "manual",
+      notes: "Edited before save."
+    },
+    segments: segments
+  };
+  if (!item.source.url) item.source.kind = "paste";
+  if (!validSubroutine(item)) throw new Error("Sub-routine is not valid");
+  return item;
+}
+/*CAPTURE_END*/
+
+
 var SPEED = parseSpeed(new URLSearchParams(location.search).get("fast"));
 var SETTINGS_KEY = "hbcoach-settings";
 var PROGRESS_KEY = "hbcoach-progress";
@@ -937,6 +1715,29 @@ var el = {
   done: document.getElementById("done"),
   doneTime: document.getElementById("done-time"),
   again: document.getElementById("again"),
+  openCapture: document.getElementById("open-capture"),
+  capture: document.getElementById("capture"),
+  closeCapture: document.getElementById("close-capture"),
+  captureEntry: document.getElementById("capture-entry"),
+  captureReview: document.getElementById("capture-review"),
+  captureText: document.getElementById("capture-text"),
+  captureUrl: document.getElementById("capture-url"),
+  captureSourceTitle: document.getElementById("capture-source-title"),
+  captureParse: document.getElementById("capture-parse"),
+  captureMsg: document.getElementById("capture-msg"),
+  savedList: document.getElementById("saved-list"),
+  reviewTitle: document.getElementById("review-title"),
+  reviewCategory: document.getElementById("review-category"),
+  reviewDate: document.getElementById("review-date"),
+  reviewUrl: document.getElementById("review-url"),
+  reviewSourceTitle: document.getElementById("review-source-title"),
+  reviewInference: document.getElementById("review-inference"),
+  reviewTotal: document.getElementById("review-total"),
+  reviewSteps: document.getElementById("review-steps"),
+  reviewAdd: document.getElementById("review-add"),
+  reviewMsg: document.getElementById("review-msg"),
+  reviewBack: document.getElementById("review-back"),
+  reviewSave: document.getElementById("review-save"),
   drawer: document.getElementById("drawer"),
   closeSettings: document.getElementById("close-settings"),
   voice: document.getElementById("voice"),
@@ -1286,11 +2087,12 @@ function showScreen(name) {
   el.start.hidden = name !== "start";
   el.session.hidden = name !== "session";
   el.done.hidden = name !== "done";
+  el.capture.hidden = name !== "capture";
   if (name !== "session") {
     state.shownType = "idle";
     el.app.setAttribute("data-type", "idle");
     el.theme.setAttribute("content", "#09090b");
-    document.title = name === "done" ? "Class complete" : "Heavy Bag Coach";
+    document.title = name === "done" ? "Class complete" : name === "capture" ? "Capture sub-routine" : "Heavy Bag Coach";
   }
 }
 
@@ -1624,6 +2426,259 @@ function resyncAnchor() {
   tick();
 }
 
+var captureDraft = null;
+
+function captureTotalSeconds(segments) {
+  var total = 0;
+  var i;
+  for (i = 0; i < (segments || []).length; i++) total += Number(segments[i].seconds) || 0;
+  return total;
+}
+
+function fillCategorySelect(select, value) {
+  select.textContent = "";
+  var i;
+  for (i = 0; i < CAPTURE_CATEGORIES.length; i++) {
+    var option = document.createElement("option");
+    option.value = CAPTURE_CATEGORIES[i];
+    option.textContent = CAPTURE_CATEGORIES[i];
+    select.appendChild(option);
+  }
+  select.value = CAPTURE_CATEGORIES.indexOf(value) === -1 ? "bag" : value;
+}
+
+function fillTypeSelect(select, value) {
+  select.textContent = "";
+  var i;
+  for (i = 0; i < SEGMENT_TYPES.length; i++) {
+    var option = document.createElement("option");
+    option.value = SEGMENT_TYPES[i];
+    option.textContent = SEGMENT_TYPES[i];
+    select.appendChild(option);
+  }
+  select.value = SEGMENT_TYPES.indexOf(value) === -1 ? "bag" : value;
+}
+
+function showCaptureMessage(text, isError) {
+  el.captureMsg.hidden = !text;
+  el.captureMsg.textContent = text || "";
+  el.captureMsg.classList.toggle("error", !!isError);
+}
+
+function renderSavedList() {
+  var items = loadSubroutines();
+  el.savedList.textContent = "";
+  var heading = document.createElement("p");
+  heading.className = "jump-label";
+  heading.textContent = items.length ? "Saved sub-routines" : "No saved sub-routines yet";
+  el.savedList.appendChild(heading);
+  var i;
+  for (i = 0; i < items.length; i++) {
+    (function (item) {
+      var row = document.createElement("div");
+      row.className = "saved-row";
+      var meta = document.createElement("div");
+      meta.className = "saved-meta";
+      var name = document.createElement("strong");
+      name.textContent = item.title;
+      var detail = document.createElement("span");
+      detail.textContent = item.category + " · " + localDateValue(item.createdAt) + " · " + formatClock(captureTotalSeconds(item.segments) * 1000);
+      meta.appendChild(name);
+      meta.appendChild(detail);
+      if (item.source && item.source.url) {
+        var link = document.createElement("span");
+        link.className = "saved-url";
+        link.textContent = item.source.url;
+        meta.appendChild(link);
+      }
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "ghost";
+      del.textContent = "Delete";
+      del.addEventListener("click", function () {
+        var next = loadSubroutines().filter(function (saved) { return saved.id !== item.id; });
+        saveSubroutines(next);
+        renderSavedList();
+      });
+      row.appendChild(meta);
+      row.appendChild(del);
+      el.savedList.appendChild(row);
+    })(items[i]);
+  }
+}
+
+function renderReviewSteps() {
+  el.reviewSteps.textContent = "";
+  if (!captureDraft) return;
+  var i;
+  for (i = 0; i < captureDraft.segments.length; i++) {
+    (function (index) {
+      var seg = captureDraft.segments[index];
+      var row = document.createElement("div");
+      row.className = "step-row";
+      var label = document.createElement("input");
+      label.type = "text";
+      label.value = seg.label;
+      label.setAttribute("aria-label", "Step " + (index + 1) + " label");
+      label.addEventListener("input", function () {
+        captureDraft.segments[index].label = label.value;
+      });
+      var seconds = document.createElement("input");
+      seconds.type = "number";
+      seconds.min = "1";
+      seconds.step = "1";
+      seconds.value = String(seg.seconds);
+      seconds.setAttribute("aria-label", "Step " + (index + 1) + " seconds");
+      seconds.addEventListener("input", function () {
+        captureDraft.segments[index].seconds = Math.max(1, Math.round(Number(seconds.value) || 1));
+        el.reviewTotal.textContent = "Total " + formatClock(captureTotalSeconds(captureDraft.segments) * 1000);
+      });
+      var type = document.createElement("select");
+      fillTypeSelect(type, seg.type);
+      type.setAttribute("aria-label", "Step " + (index + 1) + " type");
+      type.addEventListener("change", function () {
+        captureDraft.segments[index].type = type.value;
+      });
+      var tools = document.createElement("div");
+      tools.className = "step-tools";
+      function tool(text, fn) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "ghost";
+        button.textContent = text;
+        button.addEventListener("click", fn);
+        tools.appendChild(button);
+      }
+      tool("Up", function () {
+        if (index === 0) return;
+        var swap = captureDraft.segments[index - 1];
+        captureDraft.segments[index - 1] = captureDraft.segments[index];
+        captureDraft.segments[index] = swap;
+        renderReviewSteps();
+      });
+      tool("Down", function () {
+        if (index >= captureDraft.segments.length - 1) return;
+        var swap = captureDraft.segments[index + 1];
+        captureDraft.segments[index + 1] = captureDraft.segments[index];
+        captureDraft.segments[index] = swap;
+        renderReviewSteps();
+      });
+      tool("Remove", function () {
+        captureDraft.segments.splice(index, 1);
+        renderReviewSteps();
+        el.reviewTotal.textContent = "Total " + formatClock(captureTotalSeconds(captureDraft.segments) * 1000);
+      });
+      row.appendChild(label);
+      row.appendChild(seconds);
+      row.appendChild(type);
+      row.appendChild(tools);
+      el.reviewSteps.appendChild(row);
+    })(i);
+  }
+  el.reviewTotal.textContent = "Total " + formatClock(captureTotalSeconds(captureDraft.segments) * 1000);
+}
+
+function showCaptureEntry() {
+  el.captureEntry.hidden = false;
+  el.captureReview.hidden = true;
+  renderSavedList();
+}
+
+function showCaptureReview() {
+  el.captureEntry.hidden = true;
+  el.captureReview.hidden = false;
+  el.reviewTitle.value = captureDraft.title;
+  fillCategorySelect(el.reviewCategory, captureDraft.category);
+  el.reviewDate.value = localDateValue(captureDraft.createdAt);
+  el.reviewUrl.value = captureDraft.source.url || "";
+  el.reviewSourceTitle.value = captureDraft.source.title || "";
+  el.reviewInference.textContent = "Timing: " + captureDraft.inference.timing +
+    ". Sets: " + captureDraft.inference.sets +
+    ". Rest: " + captureDraft.inference.rest +
+    ". " + captureDraft.inference.notes;
+  renderReviewSteps();
+}
+
+function openCapture() {
+  closeDrawer();
+  captureDraft = null;
+  el.captureText.value = "";
+  el.captureUrl.value = "";
+  el.captureSourceTitle.value = "";
+  showCaptureMessage("", false);
+  showCaptureEntry();
+  showScreen("capture");
+}
+
+function closeCapture() {
+  captureDraft = null;
+  showScreen("start");
+  renderResume();
+}
+
+function parseCaptureForm() {
+  var text = el.captureText.value;
+  if (!String(text || "").trim()) {
+    showCaptureMessage("Paste a combo list first.", true);
+    return;
+  }
+  var draft = parseCaptureText(text, {
+    url: el.captureUrl.value,
+    sourceTitle: el.captureSourceTitle.value
+  });
+  if (!draft.segments.length) {
+    showCaptureMessage("No combo steps found. Put one combo on each line.", true);
+    return;
+  }
+  draft.createdAt = new Date().toISOString();
+  if (!draft.source.url && el.captureUrl.value.trim()) draft.source.url = el.captureUrl.value.trim();
+  if (el.captureSourceTitle.value.trim()) {
+    draft.source.title = el.captureSourceTitle.value.trim();
+    draft.title = el.captureSourceTitle.value.trim();
+  }
+  captureDraft = draft;
+  showCaptureMessage("", false);
+  showCaptureReview();
+}
+
+function saveCaptureDraft() {
+  if (!captureDraft) return;
+  captureDraft.title = el.reviewTitle.value;
+  captureDraft.category = el.reviewCategory.value;
+  if (el.reviewDate.value !== localDateValue(captureDraft.createdAt)) {
+    captureDraft.createdAt = isoFromDateValue(el.reviewDate.value, captureDraft.createdAt);
+  }
+  captureDraft.source.url = el.reviewUrl.value;
+  captureDraft.source.title = el.reviewSourceTitle.value;
+  captureDraft.source.kind = detectSourceKind(captureDraft.source.url);
+  if (!captureDraft.segments.length) {
+    el.reviewMsg.hidden = false;
+    el.reviewMsg.textContent = "Add at least one step before saving.";
+    return;
+  }
+  try {
+    var item = buildSavedSubroutine(captureDraft);
+    var items = loadSubroutines();
+    var base = item.id;
+    var n = 2;
+    while (items.some(function (saved) { return saved.id === item.id; })) {
+      item.id = base + "-" + n;
+      n += 1;
+    }
+    items.unshift(item);
+    saveSubroutines(items);
+    captureDraft = null;
+    el.captureText.value = "";
+    el.captureUrl.value = "";
+    el.captureSourceTitle.value = "";
+    showCaptureEntry();
+    showCaptureMessage("Saved " + item.title + ".", false);
+  } catch (err) {
+    el.reviewMsg.hidden = false;
+    el.reviewMsg.textContent = "Could not save. Check labels, seconds, and punch numbers 1 to 10.";
+  }
+}
+
 el.startBtn.addEventListener("click", function () { beginFresh(0); });
 el.resumeBtn.addEventListener("click", function () {
   var saved = loadProgress();
@@ -1634,6 +2689,24 @@ el.resumeBtn.addEventListener("click", function () {
   beginResume(saved);
 });
 el.startSettings.addEventListener("click", openDrawer);
+el.openCapture.addEventListener("click", openCapture);
+el.closeCapture.addEventListener("click", closeCapture);
+el.captureParse.addEventListener("click", parseCaptureForm);
+el.reviewBack.addEventListener("click", showCaptureEntry);
+el.reviewSave.addEventListener("click", saveCaptureDraft);
+el.reviewAdd.addEventListener("click", function () {
+  if (!captureDraft) return;
+  captureDraft.segments.push({
+    block: captureDraft.title,
+    label: "1-2",
+    seconds: 40,
+    speech: "1-2",
+    type: "bag",
+    key: "1-2",
+    parts: [{ nums: [1, 2] }]
+  });
+  renderReviewSteps();
+});
 el.openSettings.addEventListener("click", openDrawer);
 el.closeSettings.addEventListener("click", closeDrawer);
 el.drawer.addEventListener("click", function (event) {
@@ -1699,6 +2772,7 @@ document.addEventListener("keydown", function (event) {
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
   if (event.key === "Escape") {
     closeDrawer();
+    if (state.screen === "capture") closeCapture();
     return;
   }
   if (state.screen !== "session") return;

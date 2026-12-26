@@ -3,7 +3,7 @@
 ```
 boxing-coach/
 ├── HANDOFF.md                         Tool-agnostic project handoff: product rules, deploy, status
-├── index.html                         The coach app: inline CSS and JS, no network assets
+├── index.html                         The coach app: class player, settings, and paste-first capture
 ├── manifest.webmanifest               Web app manifest for Add to Home Screen
 ├── sw.js                              Service worker that caches the three app files
 ├── .cursor/rules/
@@ -11,6 +11,6 @@ boxing-coach/
 │   └── project-handoff.mdc            Keep HANDOFF.md and the handoff files current for any tool
 └── handoff/
     ├── LOG.md                         Task log, newest entry first
-    ├── STATUS.md                      Current snapshot: URL, workout, issues
+    ├── STATUS.md                      Current snapshot: URL, workout, capture, issues
     └── FILES.md                       This file
 ```

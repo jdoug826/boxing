@@ -1,3 +1,31 @@
+## 2026-12-26 11:26 (EST) - Capture Tony Jeffries video 3
+
+- **Request:** Finish paste-first capture if needed, then capture only video 3 (`https://www.youtube.com/watch?v=lfNuwnRcVDg`). Do not scrape videos 2 or 1. Do not download the video. Store the combo list, not a transcript. Push capture to `main` if the UI is ready. Stop after video 3 for review.
+- **Result:** Capture UI was already in the working tree and is included in this push. Video 3 description and chapters were read. yt-dlp and the YouTube player API hit a bot check, so captions came from the public watch-page transcript instead. Four combos were mapped to the locked punch numbers and saved as a file for review, not into the public app. Videos 2 and 1 were not opened for capture.
+- **Files:**
+  - `index.html` — paste-first capture screen, parser, review, and `localStorage` save; `feint` added as a cue word
+  - `sw.js` — cache name `heavy-bag-coach-v2`
+  - `HANDOFF.md` — capture notes and video 3 review stop
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — capture status and video 3 review
+  - `handoff/FILES.md` — capture noted on `index.html`
+- **Deviations from spec:** yt-dlp could not pull captions. The combo list was saved as a review file, not into John’s browser library, because `localStorage` is per device. Combo 3’s hook side was left as text. Combo 4’s six straight punches were inferred as `1-2-1-2-1-2`.
+- **Tests:** `node --check` on the inline script. Heavy Bag Class still 92 segments and 3600 seconds. Capture parser produced 4 bag steps at 40 seconds. Browser save of the video 3 list kept the start picker on Heavy Bag Class 60:00.
+- **Open questions / known issues:** John still needs to review combo 3’s hook and combo 4’s 8-punch length. Captions were auto-captions and noisy. The iPad HTTPS check is still open.
+- **Suggested next step:** John reviews the video 3 combos. Do not start video 2 until he says so.
+
+## 2026-12-26 11:24 (EST) - Add paste-first sub-routine capture
+
+- **Request:** Add paste-first capture: paste text, optional YouTube or website URL as metadata, parse combos into current segment fields, infer missing timing, review before save, store date/source/title/category. Leave Heavy Bag Class, 60:00, punch numbering, and the start picker unchanged. Do not build A–G slots.
+- **Result:** The start screen has Capture sub-routine. Paste is parsed into draft segments, missing clocks use 40 seconds (30 if light), one pass, and no rest unless the paste says otherwise. Review can edit title, category, date, source, order, labels, and seconds. Save writes `hbcoach-subroutines`. The picker still lists only Heavy Bag Class.
+- **Files:**
+  - `index.html` — capture screen and save path
+  - `sw.js` — cache bump so the new screen can replace the old cache
+- **Deviations from spec:** Capture does not fetch YouTube captions or web pages. A URL is metadata only.
+- **Tests:** Parser checks for the 8-combo example. Browser flow on localhost: empty paste error, 8×40s review, edit seconds, save, reload, picker still 60:00.
+- **Open questions / known issues:** Saved sub-routines are not playable yet.
+- **Suggested next step:** Use capture on a real combo list.
+
 ## 2026-12-25 16:00 (EST) - Publish public repo and Pages
 
 - **Request:** After GitHub login, create public `jdoug826/boxing-coach`, push `main`, enable Pages from `main` / root, and report the live URL and the raw `handoff/LOG.md` URL.
