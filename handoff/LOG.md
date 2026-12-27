@@ -1,3 +1,19 @@
+## 2026-12-26 23:06 (EST) - Add voice preview and better-voice hint
+
+- **Request:** Add a Settings Preview button and a hint for a clearer Enhanced or Premium English voice. Keep the coach a web app. Do not add recorded audio or a native app. Do not change the 60:00 class, punch numbering, or capture. Push so GitHub Pages updates.
+- **Result:** Settings now has Preview under the voice list. Preview unlocks speech, then speaks “Hands up. Jab, cross. Move your feet.” with the selected voice, rate, and volume. Auto still prefers an English UK or US Enhanced or Premium voice. If none is installed, Settings shows the iPad download path. If one is installed, Settings says a clearer voice is present. Heavy Bag Class is still 60:00 and 92 segments. Capture is unchanged.
+- **Files:**
+  - `index.html` — Preview button, voice hint, and iOS unlock on the Preview tap
+  - `sw.js` — cache name `heavy-bag-coach-v3`
+  - `HANDOFF.md` — Settings preview, hint, cache, and iPad check
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — preview and hint in the snapshot
+  - `handoff/FILES.md` — `index.html` now mentions voice preview
+- **Deviations from spec:** The hint treats a better voice as an English UK or US voice whose name contains Enhanced or Premium, matching the existing Auto preference. The voice list was not filtered to English only.
+- **Tests:** `node --check` on the inline script and `sw.js`. Class still 92 segments and 3600 seconds. Punch map unchanged. Headless Chrome: start screen 60:00, Settings Preview and hint, Preview used rate 1.2 and volume 0.4, fake Enhanced UK voice flipped the hint, capture review still produced 2 steps, Start still opened Easy jog with Time left 60:00. iPhone and iPad viewports showed Preview and the hint without clipping. No JS console errors.
+- **Open questions / known issues:** Compact iOS voices stay robotic until John downloads an Enhanced or Premium voice. The iPad HTTPS check is still open. A home-screen copy may need one reload after the `v3` cache.
+- **Suggested next step:** On the iPad, open the Pages URL, tap Preview, install a better voice if the hint asks, then Start the class.
+
 ## 2026-12-26 11:26 (EST) - Capture Tony Jeffries video 3
 
 - **Request:** Finish paste-first capture if needed, then capture only video 3 (`https://www.youtube.com/watch?v=lfNuwnRcVDg`). Do not scrape videos 2 or 1. Do not download the video. Store the combo list, not a transcript. Push capture to `main` if the UI is ready. Stop after video 3 for review.

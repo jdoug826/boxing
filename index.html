@@ -307,6 +307,14 @@
     border-radius: 0.6rem;
     padding: 0.7rem;
   }
+  #preview-voice {
+    width: 100%;
+    margin-top: 0.7rem;
+  }
+  #voice-hint {
+    margin-top: 0.55rem;
+    text-align: left;
+  }
   .jump-label {
     margin: 1rem 0 0.4rem;
     font-weight: 800;
@@ -500,6 +508,8 @@
     <label class="field">Voice
       <select id="voice"></select>
     </label>
+    <button type="button" id="preview-voice" class="ghost">Preview</button>
+    <p id="voice-hint" class="fine"></p>
     <label class="field">Speech rate <span id="rate-val">1.05</span>
       <input id="rate" type="range" min="0.8" max="1.3" step="0.05" value="1.05">
     </label>
@@ -1741,6 +1751,8 @@ var el = {
   drawer: document.getElementById("drawer"),
   closeSettings: document.getElementById("close-settings"),
   voice: document.getElementById("voice"),
+  previewVoice: document.getElementById("preview-voice"),
+  voiceHint: document.getElementById("voice-hint"),
   rate: document.getElementById("rate"),
   rateVal: document.getElementById("rate-val"),
   vol: document.getElementById("vol"),
@@ -1999,6 +2011,39 @@ function bestVoice(list) {
     }
   }
   return best;
+}
+
+function isBetterVoice(voice) {
+  var lang = String((voice && voice.lang) || "").toLowerCase();
+  var name = String((voice && voice.name) || "");
+  if (lang.indexOf("en-gb") !== 0 && lang.indexOf("en-us") !== 0) return false;
+  return /enhanced|premium/i.test(name);
+}
+
+function betterVoiceInstalled() {
+  var list = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  for (var i = 0; i < list.length; i++) {
+    if (isBetterVoice(list[i])) return true;
+  }
+  return false;
+}
+
+function updateVoiceHint() {
+  if (!el.voiceHint) return;
+  if (betterVoiceInstalled()) {
+    el.voiceHint.textContent = "A clearer Enhanced or Premium English voice is installed.";
+  } else {
+    el.voiceHint.textContent = "On iPad: Settings, Accessibility, Spoken Content, Voices, English. Download an Enhanced or Premium voice, then reopen the coach.";
+  }
+}
+
+function previewVoice() {
+  unlockAudio();
+  settings.voiceURI = el.voice.value;
+  settings.rate = clampRate(el.rate.value);
+  settings.volume = clampVol(el.vol.value);
+  saveSettings();
+  speak("Hands up. Jab, cross. Move your feet.");
 }
 
 function chosenVoice() {
@@ -2372,6 +2417,7 @@ function fillVoices() {
   }
   el.voice.value = current;
   if (el.voice.value !== current) el.voice.value = "";
+  updateVoiceHint();
 }
 
 function fillJumps() {
@@ -2766,6 +2812,7 @@ el.voice.addEventListener("change", function () {
   settings.voiceURI = el.voice.value;
   saveSettings();
 });
+el.previewVoice.addEventListener("click", previewVoice);
 
 document.addEventListener("keydown", function (event) {
   var tag = event.target && event.target.tagName;
@@ -2806,7 +2853,10 @@ window.addEventListener("pagehide", function () {
 });
 
 if (window.speechSynthesis) {
-  var onVoices = function () { fillVoices(); };
+  var onVoices = function () {
+    fillVoices();
+    updateVoiceHint();
+  };
   if (window.speechSynthesis.addEventListener) {
     window.speechSynthesis.addEventListener("voiceschanged", onVoices);
   }
