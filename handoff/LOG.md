@@ -1,3 +1,16 @@
+## 2026-12-27 00:41 (EST) - Record class agenda as merged and live
+
+- **Request:** After merging the session agenda, record whether Pages has it. Keep the 60:00 default, picker, layout fixes, and rollback note. Do not merge PR 4.
+- **Result:** Pull request `#7` merged to `main` as `b31c6fb101cb98d0048d04888fee30595c3cd4c8`. Pages rebuilt from that merge. `https://jdoug826.github.io/boxing-coach/` now serves the session agenda, elapsed class time, bag cycle count, and cache `heavy-bag-coach-v7`. Empty selection still shows 60:00. App files were not changed in this note. Pull request `#4` stayed open. Rollback remains: revert `#7` and restore cache `heavy-bag-coach-v6`.
+- **Files:**
+  - `HANDOFF.md` — agenda marked merged and live; rollback note kept
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — live agenda snapshot
+- **Deviations from spec:** This update is on branch `cursor/handoff-agenda-live-ac39` with a pull request, not pushed straight to `main`.
+- **Tests:** Live Pages HTTP 200, last-modified 2026-12-27 00:40 (EST). Live `sw.js` cache is `heavy-bag-coach-v7`. Live `index.html` contains `#agenda-strip`. Headless Chrome on the live URL: default 60:00, Start showed Elapsed 0:00, Time left 60:00, and a nine-block agenda with Warm-up 5:00 marked current. No JS console errors.
+- **Open questions / known issues:** Physical iPhone and iPad Safari are still unchecked. A home-screen copy may need one HTTPS reload to pick up `heavy-bag-coach-v7`. PR 4 remains unmerged.
+- **Suggested next step:** On the iPad and iPhone, open the live URL, confirm the default class is still 60:00, and check the agenda, elapsed time, and bag cycle.
+
 ## 2026-12-27 00:40 (EST) - Add class agenda, elapsed time, and bag cycle
 
 - **Request:** Implement QC item 3: add a class agenda, elapsed time, and bag cycle on the session screen. Start from current main after PR 3, PR 5, and PR 6. Do not merge or include PR 4. Keep Heavy Bag Class at 60:00 and 92 segments when no sub-routine is selected. Keep gym punch numbers, the picker, and the layout fixes. Stay a web app. Bump the service worker cache. Log the change so it can be rolled back. Open a PR. If the change is clean and the default class is still 60:00, merge it.
