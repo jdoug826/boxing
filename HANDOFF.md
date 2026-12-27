@@ -18,6 +18,7 @@ Target devices: **iPhone 16 and iPad in Safari**, and **desktop Chrome**. The la
 - Cardio breaks draw 3 moves from an 11-move pool. No repeats inside a break, and no move repeats from the previous break. Shuffle is a setting and applies on the next start.
 - Audio is generated in the page: sine beeps (segment chime 988 Hz then 1480 Hz; countdown beep 740 Hz). No audio files, no CDN, no external scripts.
 - Speech uses the browser voice list. Settings shows English voices only and hides other languages and novelty voices. Auto prefers a voice that says “jab” as a word, then English GB, then English US. Settings has a Preview button that speaks a short coach line with the selected voice, rate, and volume. That tap also unlocks speech on iPhone and iPad. Safari voices can still sound robotic, including a downloaded Enhanced or Premium voice. iPhone and iPad still need a tap before sound and speech will play.
+- A Google Chirp 3 HD render of the cue lines was approved for one pass, but it has not started. This machine is not signed in to Google Cloud, so no Charon audio exists yet. Do not put a Google API key in this public page.
 - `?fast=10` runs the clock 10 times faster for a skim test. Any positive number works. Omit it for a real class.
 - Offline: `manifest.webmanifest` plus `sw.js` cache `index.html`, `manifest.webmanifest`, and `sw.js`. The cache name is `heavy-bag-coach-v4`. The service worker ignores the query string, so `?fast=10` still hits the cache. A service worker needs HTTPS or localhost. Plain HTTP on a home Wi-Fi address can run the class, but offline install is not reliable there.
 - Settings and an unfinished class are stored in `localStorage` (`hbcoach-settings`, `hbcoach-progress`). Saved sub-routines use `hbcoach-subroutines`. The screen wake lock is requested during a session when the browser supports it.
@@ -65,6 +66,7 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 
 - The class app still runs Heavy Bag Class at 60:00 / 92 segments. Punch numbering is unchanged.
 - Settings lists English voices only, previews the selected voice, and avoids auto-selecting a voice that spells “jab.” The hint says Safari speech can still sound robotic.
+- The approved Google cue render is blocked. Google Cloud sign-in is required before “Jab. Circle the bag.” can be rendered with `en-GB-Chirp3-HD-Charon`. No paid audio is in the app. Cost so far: US$0.
 - Paste-first capture is in the app. A saved sub-routine stays in that browser’s `localStorage`.
 - Video 3 from Tony Jeffries was captured for review as a combo list only. Videos 2 and 1 were not scraped. The public app does not ship that combo list.
 - Public repo `jdoug826/boxing-coach` is on GitHub. `main` is pushed. Pages is built from `main` / root.
@@ -87,7 +89,8 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 
 ## Next steps, in order
 
-1. On the iPad, open `https://jdoug826.github.io/boxing-coach/`, open Settings, confirm the voice list is English only, tap Preview, and keep a voice that says jab as a word. Then tap Start, confirm the class speaks, Add to Home Screen, and reopen in airplane mode. If Safari still sounds too robotic, the next speech option is recorded cue lines, not a live paid voice.
-2. On the same HTTPS page, open Capture sub-routine, paste a combo list, save it, reload, and confirm the saved item is still there.
-3. John reviews the video 3 combo capture before any work on video 2 or video 1.
-4. Later, if John asks, call saved sub-routines into routines A–G. Do not change the 60:00 total or the punch numbering without an explicit request.
+1. John signs in at `https://console.cloud.google.com/`, creates or selects a project, turns on billing if Text-to-Speech requires it, enables the Cloud Text-to-Speech API, and gives a private way to run the one approved Charon render. Do not paste an API key into chat or this public page. After that, render “Jab. Circle the bag.” first and keep Charon only if jab is a word.
+2. On the iPad, open `https://jdoug826.github.io/boxing-coach/`, open Settings, confirm the voice list is English only, tap Preview, and keep a voice that says jab as a word. Then tap Start, confirm the class speaks, Add to Home Screen, and reopen in airplane mode.
+3. On the same HTTPS page, open Capture sub-routine, paste a combo list, save it, reload, and confirm the saved item is still there.
+4. John reviews the video 3 combo capture before any work on video 2 or video 1.
+5. Later, if John asks, call saved sub-routines into routines A–G. Do not change the 60:00 total or the punch numbering without an explicit request.
