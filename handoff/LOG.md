@@ -1,3 +1,17 @@
+## 2026-12-27 15:58 (EST) - Record chapter and word cues as merged and live
+
+- **Request:** Pages is live with cache `heavy-bag-coach-v10` and 310 cue lines. Open a notes-only pull request that records pull request `#13` as merged and live. Do not change `index.html`, `sw.js`, or cue audio. Do not render audio, spend money, or merge the pull request.
+- **Result:** Pull request `#13` is merged on `main` as `07ef2b0`. Live `https://jdoug826.github.io/boxing-coach/sw.js` now serves `heavy-bag-coach-v10` and lists 310 cue MP3 files. Live `cues/manifest.json` returned HTTP 200 with 310 lines. Sample chapter file `cues/8fb6ab808d69f6b3.mp3` returned HTTP 200 as `audio/mp3`. The handoff on `main` still described pull request `#13` as unmerged before this note. This update records the merge and live Pages status. App files were not changed. No audio was rendered. Nothing was merged.
+- **Files:**
+  - `HANDOFF.md` — chapter and word cues marked merged and live; cache `v10`
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — live chapter-cue snapshot
+  - `handoff/FILES.md` — live cache description
+- **Deviations from spec:** The handoff update is on branch `cursor/handoff-chapter-cues-live-2cc0` with a pull request, not pushed straight to `main`. The pull request is left unmerged.
+- **Tests:** Live `sw.js` cache `heavy-bag-coach-v10`. Live manifest HTTP 200, 310 lines. Sample chapter MP3 HTTP 200. Pages build for `07ef2b0` completed successfully. App files were not changed.
+- **Open questions / known issues:** Not checked on a physical iPhone or iPad. Newly captured lines outside the library still use Safari speech. A home-screen copy may need one HTTPS reload. Pull requests `#4` and `#9` stay unmerged.
+- **Suggested next step:** Leave this notes pull request unmerged unless asked. On the iPad, reload the live URL once, select a chapter, and confirm a saved chapter cue plays.
+
 ## 2026-12-27 15:46 (EST) - Render chapter and word Charon cues
 
 - **Request:** Render every missing 57-combo chapter line and a small reusable Charon word library, keep existing MP3s, update the cue manifest and service worker cache past `heavy-bag-coach-v9`, keep jab as a spoken word, and open a pull request without merging it.
