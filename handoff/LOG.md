@@ -1,3 +1,20 @@
+## 2026-12-27 15:46 (EST) - Render chapter and word Charon cues
+
+- **Request:** Render every missing 57-combo chapter line and a small reusable Charon word library, keep existing MP3s, update the cue manifest and service worker cache past `heavy-bag-coach-v9`, keep jab as a spoken word, and open a pull request without merging it.
+- **Result:** 177 new `en-GB-Chirp3-HD-Charon` files were saved: 119 chapter combo lines and 58 reusable words and short phrases. The library now has 310 lines and 310 MP3 files. The 133 earlier MP3 files were kept and not re-rendered. `Jab.` was rendered first and spoken as a word, not as spelled letters. A beginners chapter line, `One, two, one, one, two. Jab, cross, jab, jab, cross.`, also spoke jab as a word and played from `cues/8fb6ab808d69f6b3.mp3`. The service worker cache on this branch is `heavy-bag-coach-v10`. Default empty selection still plans 60:00. The class still does not call Google. The API key was not written into the repo or the page. This pull request was not merged. Live Pages still serves cache `heavy-bag-coach-v9` until merge.
+- **Files:**
+  - `cues/*.mp3` — 177 new saved Charon cue files; the earlier 133 files stay
+  - `cues/manifest.json` — spoken line to MP3 map, now 310 lines
+  - `sw.js` — cache `heavy-bag-coach-v10` including the 310 cue files
+  - `HANDOFF.md` — chapter cues, word library, branch cache, and not-yet-live status
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — branch snapshot; live cache still `v9`
+  - `handoff/FILES.md` — cue file tree and `v10` cache
+- **Deviations from spec:** Chapter lines include first-time named calls, later numbers-only calls, and mixed lines the class can speak when an earlier combo already named a punch sequence. The word library is saved for later reuse. The class still looks up whole spoken lines and does not stitch the word clips. Round cues `Round one.` through `Round five.` were added even though the current class does not speak those exact lines. No extra accents or languages were added.
+- **Tests:** Secret name present; key not written into the repo. `node --check` on the inline script and `sw.js`. The 133 original MP3 hashes were unchanged. Headless Chrome on `http://127.0.0.1:8080/`: default start showed 60:00; Start played Easy jog from a saved cue; selecting Combination for Beginners and jumping to Bag rounds played a saved chapter combo cue; cache `v10` stored 310 MP3 files; no Google speech requests. iPhone 390×844 start still showed 60:00, and Start was reachable by scrolling. Favicon 404 unchanged. No JS exceptions. Vosk heard `Jab.` as one word. The billing console was not checked. This render sent 6,964 characters. Chirp 3 HD list price is US$30 per million characters after 1 million free characters a month, so the list estimate is about US$0.21 if that free amount is already used.
+- **Open questions / known issues:** Not checked on a physical iPhone or iPad. Live Pages still serves `v9` and the 133-file library until this pull request is merged. Newly captured lines outside the library still use Safari speech. Pull requests `#4` and `#9` stay unmerged.
+- **Suggested next step:** Review the pull request and leave it unmerged unless asked. After merge, reload the HTTPS site once so cache `v10` can replace `v9`.
+
 ## 2026-12-27 12:22 (EST) - Record Charon cue audio as merged and live
 
 - **Request:** Recheck GitHub Pages until it serves cache `heavy-bag-coach-v9` and the cue manifest plus one sample MP3. Do not render more audio, spend money, or merge anything. Note whether the handoff on `main` still describes pull request `#11` as unmerged. Open a handoff pull request only if Pages is confirmed live, and leave it unmerged.
