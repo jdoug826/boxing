@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE = "heavy-bag-coach-v7";
+var CACHE = "heavy-bag-coach-v8";
 var FILES = ["index.html", "manifest.webmanifest", "sw.js"].map(function (name) {
   return new URL(name, self.location).toString();
 });

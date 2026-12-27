@@ -1,3 +1,19 @@
+## 2026-12-27 11:48 (EST) - Add 57-combo chapters and workout time
+
+- **Request:** Continue the interrupted boxing app work: put the reviewed 57-combo Tony Jeffries chapters in the picker, keep chapter groups together, and add a target workout time such as 40 minutes. Leave individual combo clocks, warm-up, stretch, and shadowboxing alone. Ignore the Google cue-library render; that was handed to a new agent.
+- **Result:** The picker now ships 11 chapter sub-routines and 43 reviewed combos from the 57-combo video, including the missed `1-2-1,5,6` combo and Advanced Part 3. Shuffle moves whole chapters. The start screen has a Workout time field from 30 to 90 minutes, default 60. Empty selection still plans 60:00. A 40-minute default class plans 40:16. Combo seconds stay the same. About two thirds of a time change comes from bag groups, and one third from cardio and cool-down. Warm-up, stretch, jump rope, shadowboxing, and gloves-on stay. A combo note shows on the session screen when that combo has one. The service worker cache is `heavy-bag-coach-v8`. This is not live on Pages until the pull request is merged.
+- **Files:**
+  - `index.html` — 11 chapter sub-routines, workout-time fit, combo notes
+  - `sw.js` — cache name `heavy-bag-coach-v8`
+  - `HANDOFF.md` — chapter picker, workout time, and not-yet-live status
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — branch snapshot
+  - `handoff/FILES.md` — cache and picker descriptions
+- **Deviations from spec:** A 40-minute class lands within about 40 seconds of the target, because combo clocks are not shortened. A 30-minute class can drop core so the protected opening still fits. The Google voice render was not part of this change.
+- **Tests:** `node --check` on the inline script and `sw.js`. Logic checks: 11 chapters, 43 combos, corrected labels, default 60:00, shuffled chapter groups stay together. Fitted plans from 30 to 90 minutes stayed within 90 seconds, including all chapters at 40 and 60. Headless Chrome on `http://127.0.0.1:8080/`: start screen showed 60:00 and 11 chapters; Workout time 40 changed the plan to 40:16; one chapter at 40 minutes showed 40:36; Start opened warm-up; Bag rounds showed a combo note; iPhone 390×844 start screen scrolled and Start became visible. No console exceptions.
+- **Open questions / known issues:** Not checked on a physical iPhone or iPad. Pages still serves the previous live app until this pull request is merged. A home-screen copy will need one HTTPS reload after merge to pick up `heavy-bag-coach-v8`.
+- **Suggested next step:** Review the pull request, then on the iPad confirm the default class is still 60:00 and a 40-minute class keeps warm-up, stretch, and shadowboxing.
+
 ## 2026-12-27 00:41 (EST) - Record class agenda as merged and live
 
 - **Request:** After merging the session agenda, record whether Pages has it. Keep the 60:00 default, picker, layout fixes, and rollback note. Do not merge PR 4.
