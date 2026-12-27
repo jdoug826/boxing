@@ -83,6 +83,7 @@
     gap: clamp(0.55rem, 1.8vh, 1.05rem);
     text-align: center;
   }
+  #start .wrap { justify-content: flex-start; padding: 0.35rem 0 0.8rem; }
   .eyebrow {
     margin: 0;
     letter-spacing: 0.16em;
@@ -432,7 +433,45 @@
   .step-tools .ghost, .saved-row .ghost { min-height: 2.5rem; padding: 0.3rem 0.55rem; }
   .capture-actions { display: flex; gap: 0.55rem; }
   .capture-actions button { flex: 1; }
-</style>
+  #subroutine-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    text-align: left;
+  }
+  #subroutine-panel .field { margin-top: 0.15rem; }
+  #subroutine-list { display: flex; flex-direction: column; gap: 0.4rem; }
+  .sub-pick {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.7rem;
+    text-align: left;
+    background: #141418;
+    color: var(--ink);
+    border: 3px solid #303038;
+    border-radius: 0.85rem;
+    padding: 0.7rem 0.85rem;
+    font-weight: 800;
+    font-size: clamp(0.98rem, 2.4vh, 1.25rem);
+  }
+  .sub-pick.on { border-color: var(--orange); }
+  .sub-pick-name { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+  .sub-pick-meta, .sub-pick-url {
+    color: #ffd27a;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.82em;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .sub-pick-url { color: var(--muted); }
+  .sub-order {
+    color: var(--orange);
+    font-variant-numeric: tabular-nums;
+    flex: 0 0 auto;
+  }
+  #subroutine-hint { text-align: left; }</style>
 </head>
 <body>
 <div id="app" data-type="idle">
@@ -441,6 +480,19 @@
       <p class="eyebrow">Solo audio coach</p>
       <h1>Heavy Bag</h1>
       <div id="picker"></div>
+      <div id="subroutine-panel">
+        <label class="field">Sub-routines
+          <select id="subroutine-menu" aria-label="Saved sub-routines"></select>
+        </label>
+        <div id="subroutine-list"></div>
+        <label class="field">Combo order
+          <select id="combo-order">
+            <option value="keep">Keep selected order</option>
+            <option value="shuffle">Shuffle</option>
+          </select>
+        </label>
+        <p id="subroutine-hint" class="fine">Leave every sub-routine unselected to keep Heavy Bag Class at 60:00. Selected combos fill the bag portion of the class you start.</p>
+      </div>
       <div id="resume" hidden>
         <p id="resume-text"></p>
         <button type="button" id="resume-btn" class="primary">Resume</button>
@@ -1696,6 +1748,274 @@ function buildSavedSubroutine(draft) {
 }
 /*CAPTURE_END*/
 
+/*PICKER_START*/
+var BUILTIN_SUBROUTINES = [
+  {
+    v: 1,
+    id: "sr-2026-12-26-tony-jeffries-4-realistic-boxing-combinations",
+    title: "Tony Jeffries: 4 Realistic Boxing Combinations",
+    category: "bag",
+    createdAt: "2026-12-26T16:30:00.000Z",
+    updatedAt: "2026-12-27T03:52:00.000Z",
+    source: {
+      kind: "youtube",
+      url: "https://www.youtube.com/watch?v=lfNuwnRcVDg",
+      title: "4 Realistic Boxing Combinations you Should Master",
+      channel: "Tony Jeffries",
+      capturedFrom: "captions"
+    },
+    inference: {
+      timing: "default-bag-40s",
+      sets: "one-pass",
+      rest: "none",
+      notes: "John corrected combo 3 and combo 4. Combo 3 feint is a jab feint and is not counted as an extra punch. Combo 4 is four fast straight punches, then 6 and 8. Timing, sets, and rest still use capture defaults."
+    },
+    flags: [
+      {
+        combo: 4,
+        reason: "Six counted punches, over the suggested 5-punch limit. Feints and steps are not counted."
+      }
+    ],
+    segments: [
+      {
+        block: "Tony Jeffries: 4 Realistic Boxing Combinations",
+        label: "1-1-2, Step back, Step in, 2",
+        seconds: 40,
+        speech: "1-1-2, Step back, Step in, 2",
+        type: "bag",
+        key: "1-1-2-step-back-step-in-2",
+        parts: [
+          { nums: [1, 1, 2] },
+          { text: "Step back" },
+          { text: "Step in" },
+          { nums: [2] }
+        ]
+      },
+      {
+        block: "Tony Jeffries: 4 Realistic Boxing Combinations",
+        label: "1-2-1-8",
+        seconds: 40,
+        speech: "1-2-1-8",
+        type: "bag",
+        key: "1-2-1-8",
+        parts: [
+          { nums: [1, 2, 1, 8] }
+        ]
+      },
+      {
+        block: "Tony Jeffries: 4 Realistic Boxing Combinations",
+        label: "9-9, Feint 9, 3-2",
+        seconds: 40,
+        speech: "9-9, Feint 9, 3-2",
+        type: "bag",
+        key: "9-9-feint-9-3-2",
+        parts: [
+          { nums: [9, 9] },
+          { text: "Feint 9" },
+          { nums: [3, 2] }
+        ]
+      },
+      {
+        block: "Tony Jeffries: 4 Realistic Boxing Combinations",
+        label: "Up close, 1-2-1-2 fast, 6-8",
+        seconds: 40,
+        speech: "Up close, 1-2-1-2 fast, 6-8",
+        type: "bag",
+        key: "up-close-1-2-1-2-fast-6-8",
+        parts: [
+          { text: "Up close" },
+          { nums: [1, 2, 1, 2] },
+          { text: "Fast" },
+          { nums: [6, 8] }
+        ]
+      }
+    ],
+    notes: "Video 3 corrected by John. Source URL kept on the saved item."
+  }
+];
+
+function cloneWorkoutSegment(seg) {
+  var copy = {
+    block: seg.block,
+    label: seg.label,
+    seconds: seg.seconds,
+    speech: seg.speech,
+    type: seg.type
+  };
+  if (seg.key) copy.key = seg.key;
+  if (seg.power) copy.power = true;
+  if (seg.parts) {
+    copy.parts = seg.parts.map(function (part) {
+      var next = {};
+      if (part.nums) next.nums = part.nums.slice();
+      if (part.text) next.text = part.text;
+      return next;
+    });
+  }
+  if (seg.milestones) {
+    copy.milestones = seg.milestones.map(function (item) {
+      return { remain: item.remain, text: item.text };
+    });
+  }
+  if (seg.cardioBreak != null) {
+    copy.cardioBreak = seg.cardioBreak;
+    copy.cardioSlot = seg.cardioSlot;
+  }
+  return copy;
+}
+
+function librarySubroutines() {
+  var items = [];
+  var seen = {};
+  var i;
+  for (i = 0; i < BUILTIN_SUBROUTINES.length; i++) {
+    if (!validSubroutine(BUILTIN_SUBROUTINES[i])) continue;
+    items.push(BUILTIN_SUBROUTINES[i]);
+    seen[BUILTIN_SUBROUTINES[i].id] = true;
+  }
+  var saved = loadSubroutines();
+  for (i = 0; i < saved.length; i++) {
+    if (seen[saved[i].id]) continue;
+    items.push(saved[i]);
+  }
+  return items;
+}
+
+function subroutineById(id) {
+  var items = librarySubroutines();
+  var i;
+  for (i = 0; i < items.length; i++) {
+    if (items[i].id === id) return items[i];
+  }
+  return null;
+}
+
+function cleanSubroutineIds(ids) {
+  var out = [];
+  var seen = {};
+  var i;
+  if (!Array.isArray(ids)) return out;
+  for (i = 0; i < ids.length; i++) {
+    var id = ids[i];
+    if (typeof id !== "string" || !id || seen[id] || !subroutineById(id)) continue;
+    seen[id] = true;
+    out.push(id);
+  }
+  return out;
+}
+
+function collectBagCombos(ids, shuffle, rng) {
+  var combos = [];
+  var i;
+  var j;
+  var clean = cleanSubroutineIds(ids);
+  for (i = 0; i < clean.length; i++) {
+    var item = subroutineById(clean[i]);
+    if (!item) continue;
+    for (j = 0; j < item.segments.length; j++) {
+      combos.push(cloneWorkoutSegment(item.segments[j]));
+    }
+  }
+  if (shuffle && combos.length > 1) {
+    var random = typeof rng === "function" ? rng : Math.random;
+    for (i = combos.length - 1; i > 0; i--) {
+      j = Math.floor(random() * (i + 1));
+      var tmp = combos[i];
+      combos[i] = combos[j];
+      combos[j] = tmp;
+    }
+  }
+  return combos;
+}
+
+function bagComboRuns(segments) {
+  var runs = [];
+  var current = null;
+  var i;
+  for (i = 0; i < segments.length; i++) {
+    if (segments[i].type === "bag") {
+      if (!current) {
+        current = [];
+        runs.push(current);
+      }
+      current.push(i);
+    } else {
+      current = null;
+    }
+  }
+  return runs;
+}
+
+function splitCombosAcrossRuns(combos, runCount) {
+  var buckets = [];
+  var i;
+  for (i = 0; i < runCount; i++) buckets.push([]);
+  if (!runCount) return buckets;
+  var base = Math.floor(combos.length / runCount);
+  var extra = combos.length % runCount;
+  var cursor = 0;
+  for (i = 0; i < runCount; i++) {
+    var take = base + (i < extra ? 1 : 0);
+    buckets[i] = combos.slice(cursor, cursor + take);
+    cursor += take;
+  }
+  return buckets;
+}
+
+function workoutWithBagCombos(base, combos) {
+  var source = (base && base.segments) || [];
+  var runs = bagComboRuns(source);
+  if (!combos || !combos.length || !runs.length) {
+    return { id: base.id, segments: source.map(cloneWorkoutSegment) };
+  }
+  var buckets = splitCombosAcrossRuns(combos, runs.length);
+  var runAt = {};
+  var skip = {};
+  var r;
+  var k;
+  for (r = 0; r < runs.length; r++) {
+    runAt[runs[r][0]] = r;
+    for (k = 0; k < runs[r].length; k++) skip[runs[r][k]] = true;
+  }
+  var out = [];
+  var i;
+  for (i = 0; i < source.length; i++) {
+    if (runAt[i] != null) {
+      var bucket = buckets[runAt[i]];
+      for (k = 0; k < bucket.length; k++) {
+        var combo = cloneWorkoutSegment(bucket[k]);
+        combo.block = "Bag rounds";
+        out.push(combo);
+      }
+      continue;
+    }
+    if (skip[i]) continue;
+    out.push(cloneWorkoutSegment(source[i]));
+  }
+  return { id: base.id, segments: out };
+}
+
+function validBagCombos(list) {
+  if (!Array.isArray(list)) return false;
+  var i;
+  for (i = 0; i < list.length; i++) {
+    var seg = list[i];
+    if (!seg || typeof seg.label !== "string" || !seg.label) return false;
+    if (!(seg.seconds >= 1) || seg.seconds !== Math.round(seg.seconds)) return false;
+    if (SEGMENT_TYPES.indexOf(seg.type) === -1) return false;
+    if (!validParts(seg.parts)) return false;
+  }
+  return true;
+}
+
+function plannedWorkout(ids, shuffle, rng, frozenCombos) {
+  var base = WORKOUTS[selectedId] || WORKOUTS["Heavy Bag Class"];
+  var combos = frozenCombos && frozenCombos.length ? frozenCombos.map(cloneWorkoutSegment) : collectBagCombos(ids, shuffle, rng);
+  if (!combos.length) return { id: base.id, segments: base.segments };
+  return workoutWithBagCombos(base, combos);
+}
+/*PICKER_END*/
+
 
 var SPEED = parseSpeed(new URLSearchParams(location.search).get("fast"));
 var SETTINGS_KEY = "hbcoach-settings";
@@ -1744,6 +2064,10 @@ var el = {
   theme: document.getElementById("theme-color"),
   start: document.getElementById("start"),
   picker: document.getElementById("picker"),
+  subroutineMenu: document.getElementById("subroutine-menu"),
+  subroutineList: document.getElementById("subroutine-list"),
+  comboOrder: document.getElementById("combo-order"),
+  subroutineHint: document.getElementById("subroutine-hint"),
   resume: document.getElementById("resume"),
   resumeText: document.getElementById("resume-text"),
   resumeBtn: document.getElementById("resume-btn"),
@@ -1828,7 +2152,9 @@ function loadSettings() {
     rate: 1.05,
     volume: 1,
     beeps: true,
-    shuffle: true
+    shuffle: true,
+    subroutineIds: [],
+    comboShuffle: false
   };
   try {
     var raw = localStorage.getItem(SETTINGS_KEY);
@@ -1839,6 +2165,10 @@ function loadSettings() {
     stored.volume = clampVol(data.volume);
     stored.beeps = data.beeps !== false;
     stored.shuffle = data.shuffle !== false;
+    stored.subroutineIds = Array.isArray(data.subroutineIds) ? data.subroutineIds.filter(function (id) {
+      return typeof id === "string" && id;
+    }) : [];
+    stored.comboShuffle = data.comboShuffle === true;
   } catch (err) {}
   return stored;
 }
@@ -1877,7 +2207,11 @@ function loadProgress() {
     if (!data || data.v !== 1 || !WORKOUTS[data.workoutId]) return null;
     if (!validPlan(data.cardio)) return null;
     if (!(data.offsetMs >= 0) || typeof data.segmentLabel !== "string") return null;
-    var total = sumSeconds(WORKOUTS[data.workoutId].segments) * 1000;
+    if (data.bagCombos && !validBagCombos(data.bagCombos)) return null;
+    var workout = data.bagCombos && data.bagCombos.length
+      ? workoutWithBagCombos(WORKOUTS[data.workoutId], data.bagCombos)
+      : WORKOUTS[data.workoutId];
+    var total = sumSeconds(workout.segments) * 1000;
     if (data.offsetMs >= total - 400) return null;
     return data;
   } catch (err) {
@@ -1900,7 +2234,10 @@ function saveProgress() {
       segmentIndex: loc.index,
       segmentLabel: seg.label,
       shuffle: session.shuffle,
-      cardio: session.plan
+      cardio: session.plan,
+      subroutineIds: session.subroutineIds || [],
+      comboShuffle: !!session.comboShuffle,
+      bagCombos: session.bagCombos || []
     }));
   } catch (err) {}
 }
@@ -2478,7 +2815,9 @@ function finish() {
 
 function beginFresh(atIndex) {
   unlockAudio();
-  var workout = WORKOUTS[selectedId];
+  var ids = cleanSubroutineIds(settings.subroutineIds);
+  var bagCombos = collectBagCombos(ids, !!settings.comboShuffle, Math.random);
+  var workout = plannedWorkout(ids, false, Math.random, bagCombos);
   var plan = planCardio(cardioBreakCount(workout), 3, settings.shuffle, Math.random);
   var segments = materialize(workout, plan);
   session = {
@@ -2486,6 +2825,9 @@ function beginFresh(atIndex) {
     segments: segments,
     plan: plan,
     shuffle: !!settings.shuffle,
+    subroutineIds: ids,
+    comboShuffle: !!settings.comboShuffle,
+    bagCombos: bagCombos,
     totalMs: sumSeconds(segments) * 1000
   };
   state.running = true;
@@ -2503,12 +2845,19 @@ function beginFresh(atIndex) {
 function beginResume(saved) {
   unlockAudio();
   selectedId = saved.workoutId;
-  var segments = materialize(WORKOUTS[saved.workoutId], saved.cardio);
+  var frozen = saved.bagCombos && saved.bagCombos.length ? saved.bagCombos : [];
+  var workout = frozen.length
+    ? workoutWithBagCombos(WORKOUTS[saved.workoutId], frozen)
+    : WORKOUTS[saved.workoutId];
+  var segments = materialize(workout, saved.cardio);
   session = {
     id: saved.workoutId,
     segments: segments,
     plan: saved.cardio,
     shuffle: !!saved.shuffle,
+    subroutineIds: Array.isArray(saved.subroutineIds) ? saved.subroutineIds : [],
+    comboShuffle: !!saved.comboShuffle,
+    bagCombos: frozen,
     totalMs: sumSeconds(segments) * 1000
   };
   var offset = Math.min(saved.offsetMs, session.totalMs - 1);
@@ -2532,13 +2881,19 @@ function jumpToBlock(name) {
   closeDrawer();
   ensureAudio();
   if (!session || state.screen !== "session") {
-    var freshIndex = indexOfBlock(WORKOUTS[selectedId].segments, name);
+    var preview = plannedWorkout(settings.subroutineIds, false, Math.random, collectBagCombos(settings.subroutineIds, false, Math.random));
+    var freshIndex = indexOfBlock(preview.segments, name);
     beginFresh(freshIndex < 0 ? 0 : freshIndex);
     return;
   }
   var index = indexOfBlock(session.segments, name);
   if (index < 0) return;
   seek(index, true);
+}
+
+function sessionClockLabel() {
+  var workout = plannedWorkout(settings.subroutineIds, false, Math.random, collectBagCombos(settings.subroutineIds, false, Math.random));
+  return formatClock(sumSeconds(workout.segments) * 1000);
 }
 
 function renderPicker() {
@@ -2554,17 +2909,93 @@ function renderPicker() {
     name.textContent = id;
     var meta = document.createElement("span");
     meta.className = "pick-meta";
-    meta.textContent = formatClock(sumSeconds(WORKOUTS[id].segments) * 1000);
+    meta.textContent = id === selectedId ? sessionClockLabel() : formatClock(sumSeconds(WORKOUTS[id].segments) * 1000);
     button.appendChild(name);
     button.appendChild(meta);
     button.addEventListener("click", function (workoutId) {
       return function () {
         selectedId = workoutId;
         renderPicker();
+        renderSubroutinePicker();
         renderResume();
       };
     }(id));
     el.picker.appendChild(button);
+  }
+}
+
+function toggleSubroutine(id) {
+  var ids = cleanSubroutineIds(settings.subroutineIds);
+  var index = ids.indexOf(id);
+  if (index === -1) ids.push(id);
+  else ids.splice(index, 1);
+  settings.subroutineIds = ids;
+  saveSettings();
+  renderPicker();
+  renderSubroutinePicker();
+  renderResume();
+}
+
+function renderSubroutinePicker() {
+  settings.subroutineIds = cleanSubroutineIds(settings.subroutineIds);
+  var items = librarySubroutines();
+  var selected = settings.subroutineIds;
+  el.subroutineMenu.textContent = "";
+  var none = document.createElement("option");
+  none.value = "";
+  none.textContent = selected.length ? "Add or remove a sub-routine" : "None · Heavy Bag Class combos";
+  el.subroutineMenu.appendChild(none);
+  var i;
+  for (i = 0; i < items.length; i++) {
+    var item = items[i];
+    var option = document.createElement("option");
+    option.value = item.id;
+    var order = selected.indexOf(item.id);
+    option.textContent = (order === -1 ? "" : (order + 1) + ". ") + item.title;
+    el.subroutineMenu.appendChild(option);
+  }
+  el.subroutineMenu.value = "";
+  el.comboOrder.value = settings.comboShuffle ? "shuffle" : "keep";
+  el.subroutineList.textContent = "";
+  for (i = 0; i < items.length; i++) {
+    (function (entry) {
+      var button = document.createElement("button");
+      button.type = "button";
+      var order = selected.indexOf(entry.id);
+      button.className = "sub-pick" + (order === -1 ? "" : " on");
+      button.setAttribute("aria-pressed", order === -1 ? "false" : "true");
+      var name = document.createElement("span");
+      name.className = "sub-pick-name";
+      var title = document.createElement("span");
+      title.textContent = entry.title;
+      name.appendChild(title);
+      var meta = document.createElement("span");
+      meta.className = "sub-pick-meta";
+      meta.textContent = entry.segments.length + " combos · " + formatClock(sumSeconds(entry.segments) * 1000);
+      name.appendChild(meta);
+      if (entry.source && entry.source.url) {
+        var url = document.createElement("span");
+        url.className = "sub-pick-url";
+        url.textContent = entry.source.url;
+        name.appendChild(url);
+      }
+      button.appendChild(name);
+      var mark = document.createElement("span");
+      mark.className = "sub-order";
+      mark.textContent = order === -1 ? "Off" : String(order + 1);
+      button.appendChild(mark);
+      button.addEventListener("click", function () { toggleSubroutine(entry.id); });
+      el.subroutineList.appendChild(button);
+    })(items[i]);
+  }
+  if (!items.length) {
+    el.subroutineHint.textContent = "No saved sub-routines yet. Capture one, or use Heavy Bag Class as it is.";
+  } else if (!selected.length) {
+    el.subroutineHint.textContent = "Leave every sub-routine unselected to keep Heavy Bag Class at 60:00. Selected combos fill the bag portion of the class you start.";
+  } else {
+    el.subroutineHint.textContent = selected.length + " selected. Combos " +
+      (settings.comboShuffle ? "shuffle" : "keep the selected order") +
+      " and fill the bag portion. Warm-up, cardio, core, and cool-down stay.";
   }
 }
 
@@ -2608,7 +3039,9 @@ function fillVoices() {
 
 function fillJumps() {
   el.jumps.textContent = "";
-  var segments = session && state.screen === "session" ? session.segments : WORKOUTS[selectedId].segments;
+  var segments = session && state.screen === "session"
+    ? session.segments
+    : plannedWorkout(settings.subroutineIds, false, Math.random, collectBagCombos(settings.subroutineIds, false, Math.random)).segments;
   var names = [];
   var i;
   for (i = 0; i < segments.length; i++) {
@@ -2710,8 +3143,16 @@ function showCaptureMessage(text, isError) {
   el.captureMsg.classList.toggle("error", !!isError);
 }
 
+function isBuiltinSubroutine(id) {
+  var i;
+  for (i = 0; i < BUILTIN_SUBROUTINES.length; i++) {
+    if (BUILTIN_SUBROUTINES[i].id === id) return true;
+  }
+  return false;
+}
+
 function renderSavedList() {
-  var items = loadSubroutines();
+  var items = librarySubroutines();
   el.savedList.textContent = "";
   var heading = document.createElement("p");
   heading.className = "jump-label";
@@ -2736,17 +3177,23 @@ function renderSavedList() {
         link.textContent = item.source.url;
         meta.appendChild(link);
       }
-      var del = document.createElement("button");
-      del.type = "button";
-      del.className = "ghost";
-      del.textContent = "Delete";
-      del.addEventListener("click", function () {
-        var next = loadSubroutines().filter(function (saved) { return saved.id !== item.id; });
-        saveSubroutines(next);
-        renderSavedList();
-      });
       row.appendChild(meta);
-      row.appendChild(del);
+      if (!isBuiltinSubroutine(item.id)) {
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "ghost";
+        del.textContent = "Delete";
+        del.addEventListener("click", function () {
+          var next = loadSubroutines().filter(function (saved) { return saved.id !== item.id; });
+          saveSubroutines(next);
+          settings.subroutineIds = cleanSubroutineIds(settings.subroutineIds);
+          saveSettings();
+          renderSavedList();
+          renderPicker();
+          renderSubroutinePicker();
+        });
+        row.appendChild(del);
+      }
       el.savedList.appendChild(row);
     })(items[i]);
   }
@@ -2858,6 +3305,8 @@ function openCapture() {
 function closeCapture() {
   captureDraft = null;
   showScreen("start");
+  renderPicker();
+  renderSubroutinePicker();
   renderResume();
 }
 
@@ -2917,6 +3366,8 @@ function saveCaptureDraft() {
     el.captureUrl.value = "";
     el.captureSourceTitle.value = "";
     showCaptureEntry();
+    renderPicker();
+    renderSubroutinePicker();
     showCaptureMessage("Saved " + item.title + ".", false);
   } catch (err) {
     el.reviewMsg.hidden = false;
@@ -2987,6 +3438,8 @@ el.again.addEventListener("click", function () {
   releaseWakeLock();
   session = null;
   showScreen("start");
+  renderPicker();
+  renderSubroutinePicker();
   renderResume();
 });
 el.rate.addEventListener("input", function () {
@@ -3012,6 +3465,16 @@ el.voice.addEventListener("change", function () {
   saveSettings();
 });
 el.previewVoice.addEventListener("click", previewVoice);
+el.subroutineMenu.addEventListener("change", function () {
+  var id = el.subroutineMenu.value;
+  el.subroutineMenu.value = "";
+  if (id) toggleSubroutine(id);
+});
+el.comboOrder.addEventListener("change", function () {
+  settings.comboShuffle = el.comboOrder.value === "shuffle";
+  saveSettings();
+  renderSubroutinePicker();
+});
 
 document.addEventListener("keydown", function (event) {
   var tag = event.target && event.target.tagName;
@@ -3080,6 +3543,7 @@ try {
 } catch (err) {}
 
 renderPicker();
+renderSubroutinePicker();
 syncSettingsForm();
 renderResume();
 showScreen("start");

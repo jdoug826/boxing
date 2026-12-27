@@ -1,3 +1,19 @@
+## 2026-12-27 00:33 (EST) - Rebase sub-routine picker onto current main
+
+- **Request:** PR 6 merged to main and only updates handoff files to say the layout fixes are live. Rebase PR 3 onto current main after that merge. Keep the layout-live wording and add the picker merge. Do not merge PR 4. If the rebase is clean and the default class is still 60:00, merge PR 3.
+- **Result:** The picker branch was rebased onto `main` after pull request `#6`. Handoff notes keep the PR 6 wording that the 2026-12-27 layout fixes are merged to `main` in pull request `#5` and live on Pages, and they add the picker. Layout CSS and behavior stay in `index.html` with the picker. The service worker cache is `heavy-bag-coach-v6`. Empty selection still starts Heavy Bag Class at 60:00 and 92 segments. PR 4 was left open.
+- **Files:**
+  - `index.html` — layout fixes kept; picker markup and bag fill kept
+  - `sw.js` — cache name `heavy-bag-coach-v6`
+  - `HANDOFF.md` — layout-live wording kept; picker status added
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — layout-live snapshot plus picker
+  - `handoff/FILES.md` — `index.html` description
+- **Deviations from spec:** Both the layout-fix build and the earlier picker build used cache name `v5`, so this rebase uses `v6`.
+- **Tests:** `node --check` on the inline script and `sw.js`. Default class still 92 segments and 3600 seconds. Empty picker showed 60:00. Selecting the Tony set showed 50:10 and 77 segments; bag calls used the four corrected combos. Clearing the selection restored 60:00. Headless Chrome iPhone 393×852: countdown `0:30` stayed fully visible; Settings paused the clock; SHADOWBOXING did not overlap Settings. iPhone landscape 852×393: picker visible and Settings reachable after scroll. iPad 820×1180: picker visible and default 60:00. No JS console errors.
+- **Open questions / known issues:** Live Pages has the layout fixes and does not have the picker until PR 3 is merged and Pages rebuilds. PR 4 stays unmerged.
+- **Suggested next step:** Confirm the default class is still 60:00, then merge PR 3 if the rebase is clean.
+
 ## 2026-12-27 00:32 (EST) - Record layout fixes as merged and live
 
 - **Request:** PR 5 is merged and live. Update the handoff files so they say the layout fixes are merged and live. Keep the change discrete. Do not change app behavior. If main cannot be pushed, open a PR and do not merge it.
@@ -27,6 +43,22 @@
 - **Tests:** `node --check` on the inline script and `sw.js`. Class still 92 segments and 3600 seconds. Punch 1 is jab, punch 6 is lead body hook, plank is 185 seconds. Headless Chrome viewports 393×852, 390×844, 375×667, 852×393, 820×1180, and 1180×820: `0:30`, `1:30`, `3:05`, and `10:00` stayed fully visible; Settings paused the clock for 2.5s; closing Settings resumed a running class and left an already paused class paused; SHADOWBOXING did not overlap Settings; landscape Resume kept Settings on screen; skip-out from Cool-down showed 59:35 with Planned 60:00; a clock run-out from Cool-down showed 60:00. Favicon 404s are unchanged. No JS exceptions.
 - **Open questions / known issues:** Not checked on a physical iPhone or iPad, so Safari safe-area insets and on-device fonts are unverified. On iPhone landscape with Resume, Capture can sit below the fold; the start screen scrolls. Live Pages does not have these fixes until merge.
 - **Suggested next step:** Review the pull request. After merge, recheck the same screens on the iPhone and iPad against the Pages URL.
+
+## 2026-12-26 23:22 (EST) - Add sub-routine picker and ship Tony Jeffries short set
+
+- **Request:** Build a start-screen sub-routine picker similar to the voice menu. Ship the corrected Tony Jeffries short set with title `Tony Jeffries: 4 Realistic Boxing Combinations` and keep the source URL. Do not include the 70-combo mitt video or the 57-combo set. Let John select one or more saved sub-routines, keep order or shuffle, and fill the bag portion of a session. Keep Heavy Bag Class and the locked 60:00 default unless he picks sub-routines. Keep punch numbering and speech. Update handoff files. Push and open a PR if `main` cannot be pushed.
+- **Result:** The start screen lists saved sub-routines, including the shipped Tony Jeffries set. John can select one or more, keep the selected order, or shuffle. Chosen combos replace the original bag combo slots and are spread across the five bag cycles so cardio breaks stay. Empty selection still starts Heavy Bag Class at 60:00 and 92 segments. Selecting only the Tony set makes the class 50:10 and 77 segments. Punch numbers and first-time names-plus-numbers speech are unchanged. The 57-combo set and the 70-combo mitt video are not in the app.
+- **Files:**
+  - `index.html` — shipped Tony Jeffries set, start-screen picker, bag-portion fill, resume of a filled session
+  - `sw.js` — cache name `heavy-bag-coach-v5`
+  - `HANDOFF.md` — picker behavior, shipped set, and Pages note
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — picker snapshot
+  - `handoff/FILES.md` — `index.html` description
+- **Deviations from spec:** The four Tony combos are spread across the five existing bag cycles, one combo in each of the first four cycles, so cardio still sits between cycles. Their 40-second clocks replace the original bag combo clocks, so the class is shorter than 60:00 when that set is selected. Combo 4 stays in the set even though it is over the suggested 5-punch limit, because John corrected it. The built-in set cannot be deleted from Capture.
+- **Tests:** `node --check` on the inline script and `sw.js`. Default class still 92 segments and 3600 seconds. Logic tests: shipped title and URL, keep order, shuffle keeps the same four combos, two selected sets concatenate in selection order, first speech says numbers and names, later speech is numbers only. Headless Chrome on localhost: empty picker 60:00 and Easy jog; selecting the Tony set shows 50:10; bag calls used the four corrected combos in order; shuffle changed the first bag combo; capture added a second list item; clearing the selection restored 60:00; Settings still had the voice menu and Preview. iPhone, iPad, and landscape start screens showed the picker. Start screen scrolls so Settings stays reachable. No JS console errors.
+- **Open questions / known issues:** The picker is on this branch and is not on the live Pages site until it is merged to `main`. Combo 4 is six counted punches. The 57-combo set still has open flags.
+- **Suggested next step:** Merge the picker, then on the iPad confirm empty picker still runs 60:00 and the Tony set fills the bag calls.
 
 ## 2026-12-26 23:15 (EST) - Keep English voices and flag spelled jab
 
