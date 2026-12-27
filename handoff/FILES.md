@@ -3,7 +3,7 @@
 ```
 boxing-coach/
 ├── HANDOFF.md                         Tool-agnostic project handoff: product rules, deploy, status
-├── index.html                         The coach app: class player, English voice settings, preview, and paste-first capture
+├── index.html                         The coach app: class player, layout, English voice settings, preview, and paste-first capture
 ├── manifest.webmanifest               Web app manifest for Add to Home Screen
 ├── sw.js                              Service worker that caches the three app files
 ├── .cursor/rules/

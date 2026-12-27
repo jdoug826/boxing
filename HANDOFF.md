@@ -19,10 +19,12 @@ Target devices: **iPhone 16 and iPad in Safari**, and **desktop Chrome**. The la
 - Audio is generated in the page: sine beeps (segment chime 988 Hz then 1480 Hz; countdown beep 740 Hz). No audio files, no CDN, no external scripts.
 - Speech uses the browser voice list. Settings shows English voices only and hides other languages and novelty voices. Auto prefers a voice that says “jab” as a word, then English GB, then English US. Settings has a Preview button that speaks a short coach line with the selected voice, rate, and volume. That tap also unlocks speech on iPhone and iPad. Safari voices can still sound robotic, including a downloaded Enhanced or Premium voice. iPhone and iPad still need a tap before sound and speech will play.
 - `?fast=10` runs the clock 10 times faster for a skim test. Any positive number works. Omit it for a real class.
-- Offline: `manifest.webmanifest` plus `sw.js` cache `index.html`, `manifest.webmanifest`, and `sw.js`. The cache name is `heavy-bag-coach-v4`. The service worker ignores the query string, so `?fast=10` still hits the cache. A service worker needs HTTPS or localhost. Plain HTTP on a home Wi-Fi address can run the class, but offline install is not reliable there.
+- Offline: `manifest.webmanifest` plus `sw.js` cache `index.html`, `manifest.webmanifest`, and `sw.js`. The cache name is `heavy-bag-coach-v5`. The service worker ignores the query string, so `?fast=10` still hits the cache. A service worker needs HTTPS or localhost. Plain HTTP on a home Wi-Fi address can run the class, but offline install is not reliable there.
 - Settings and an unfinished class are stored in `localStorage` (`hbcoach-settings`, `hbcoach-progress`). Saved sub-routines use `hbcoach-subroutines`. The screen wake lock is requested during a session when the browser supports it.
 - Capture defaults, used only when the paste does not state them: 40 seconds for a bag combo, 30 seconds for a light bag combo, one pass, and no rest between combos. If the paste says 3 rounds and gives no rest, capture inserts 15 seconds between rounds. Review can change title, category, date, source, order, labels, seconds, and type before save.
 - The start picker still lists only **Heavy Bag Class**. Routines A–G are not built yet.
+- Opening Settings during a class pauses the clock and says so. Closing Settings resumes the class if it was running. If the class was already paused, it stays paused.
+- The Done screen shows the class-clock time that actually ran. A full class still reads 60:00. Skipping out early shows the shorter elapsed time, with Planned 60:00 under it.
 
 ## Where the source of truth lives
 
@@ -53,6 +55,8 @@ Intended public site: `https://jdoug826.github.io/boxing-coach/`
 
 Pages is live. The public repo is `https://github.com/jdoug826/boxing-coach`. Pages source is `main` / root. The site returned HTTP 200 with the Heavy Bag Coach page, and the raw log URL returned HTTP 200.
 
+The layout fixes from 2026-12-27 are on branch `cursor/layout-fixes-1445` and are not on live Pages until that change is merged to `main`.
+
 Local test, from the folder that contains `index.html`:
 
 ```text
@@ -71,6 +75,7 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 - Live site: `https://jdoug826.github.io/boxing-coach/`
 - Raw log: `https://raw.githubusercontent.com/jdoug826/boxing-coach/main/handoff/LOG.md`
 - The earlier local commits (`00727be`, `5bfff5e`) are gone with the old machine. This restore starts a new git history. The first published commit is `d0c1f89`.
+- Layout fixes waiting on the pull request: the tall-iPhone countdown keeps the last digit, iPhone landscape with Resume still shows Settings, Settings pauses the class, SHADOWBOXING stays clear of Settings, and Done shows elapsed class time.
 
 ## Known limitations
 
@@ -81,13 +86,17 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 - `file://` is not a supported way to run the app. Use HTTP or HTTPS so the manifest and service worker can load.
 - Capture needs a pasted list. A URL is stored as metadata only. YouTube captions and website text are not fetched.
 - Saved sub-routines stay on one browser and one device. They are not in the start picker, and A–G slots are not built.
-- After a Pages update, a home-screen copy may keep the old cache until the new service worker (`heavy-bag-coach-v4`) activates. Reload once on HTTPS if the English-only voice list is missing.
+- After a Pages update, a home-screen copy may keep the old cache until the new service worker (`heavy-bag-coach-v5`) activates. Reload once on HTTPS if the layout still looks like the previous build.
 - Safari voices can still sound robotic. A downloaded Enhanced or Premium voice is not a guarantee of natural speech. The web app cannot download a voice.
 - The “jab” check uses how long the voice takes to say the word. It can miss a spelling voice, or mark a slow voice by mistake. Preview is the check John can hear.
+- Layout checks used Chrome viewports for iPhone and iPad, including 393×852, 390×844, 375×667, 852×393, 820×1180, and 1180×820. They did not run on a physical iPhone or iPad, so Safari safe-area insets and on-device fonts are still unchecked.
+- On iPhone landscape with Resume showing, Capture sub-routine can sit just below the fold. The start screen scrolls, and Settings stays on screen.
 
 ## Next steps, in order
 
-1. On the iPad, open `https://jdoug826.github.io/boxing-coach/`, open Settings, confirm the voice list is English only, tap Preview, and keep a voice that says jab as a word. Then tap Start, confirm the class speaks, Add to Home Screen, and reopen in airplane mode. If Safari still sounds too robotic, the next speech option is recorded cue lines, not a live paid voice.
-2. On the same HTTPS page, open Capture sub-routine, paste a combo list, save it, reload, and confirm the saved item is still there.
-3. John reviews the video 3 combo capture before any work on video 2 or video 1.
-4. Later, if John asks, call saved sub-routines into routines A–G. Do not change the 60:00 total or the punch numbering without an explicit request.
+1. Review and merge the layout-fix pull request if the screens look right. Do not merge it from an unattended session.
+2. After Pages rebuilds from `main`, open `https://jdoug826.github.io/boxing-coach/` on the iPhone and iPad, in portrait and landscape. Confirm the countdown, SHADOWBOXING, landscape Resume/Settings, Settings pause, and Done elapsed time.
+3. On the iPad, open Settings, confirm the voice list is English only, tap Preview, and keep a voice that says jab as a word. Then tap Start, confirm the class speaks, Add to Home Screen, and reopen in airplane mode. If Safari still sounds too robotic, the next speech option is recorded cue lines, not a live paid voice.
+4. On the same HTTPS page, open Capture sub-routine, paste a combo list, save it, reload, and confirm the saved item is still there.
+5. John reviews the video 3 combo capture before any work on video 2 or video 1.
+6. Later, if John asks, call saved sub-routines into routines A–G. Do not change the 60:00 total or the punch numbering without an explicit request.
