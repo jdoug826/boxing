@@ -790,6 +790,7 @@
     </label>
     <button type="button" id="preview-voice" class="ghost">Preview</button>
     <p id="voice-hint" class="fine"></p>
+    <p class="fine">Class cues play saved Charon audio. Safari speech is the fallback if a file is missing. The voice menu is for that fallback and for Preview when a saved line is missing.</p>
     <label class="field">Speech rate <span id="rate-val">1.05</span>
       <input id="rate" type="range" min="0.8" max="1.3" step="0.05" value="1.05">
     </label>
@@ -4358,6 +4359,7 @@ function ensureAudio() {
 
 function unlockAudio() {
   ensureAudio();
+  preloadCueClips();
   if (audioUnlocked) return;
   audioUnlocked = true;
   try {
@@ -4496,7 +4498,7 @@ function updateVoiceHint() {
     el.voiceHint.textContent = "This voice spells jab. Pick another English voice, then tap Preview.";
     return;
   }
-  el.voiceHint.textContent = "Safari voices can still sound robotic. Preview, and keep a voice that says jab as a word.";
+  el.voiceHint.textContent = "Saved Charon cues play during class. Safari speech is the fallback. Preview uses the saved line when it is present.";
 }
 
 function classifyJabDuration(ms) {
@@ -4579,11 +4581,92 @@ function chosenVoice() {
   return bestVoice(list);
 }
 
-function speak(text) {
+var cueFiles = {};
+var cueBuffers = {};
+var cueLoads = {};
+var cueSource = null;
+var cueManifestReady = loadCueManifest();
+
+function loadCueManifest() {
+  return fetch("cues/manifest.json").then(function (res) {
+    if (!res.ok) throw new Error("Cue manifest missing");
+    return res.json();
+  }).then(function (data) {
+    cueFiles = data && data.lines && typeof data.lines === "object" ? data.lines : {};
+  }).catch(function () {
+    cueFiles = {};
+  });
+}
+
+function stopCueClip() {
+  if (!cueSource) return;
+  try { cueSource.stop(); } catch (err) {}
+  try { cueSource.disconnect(); } catch (err) {}
+  cueSource = null;
+}
+
+function loadCueBuffer(url) {
+  if (cueBuffers[url]) return Promise.resolve(cueBuffers[url]);
+  if (cueLoads[url]) return cueLoads[url];
+  ensureAudio();
+  if (!audioCtx) return Promise.resolve(null);
+  cueLoads[url] = fetch(url).then(function (res) {
+    if (!res.ok) throw new Error("Cue file missing");
+    return res.arrayBuffer();
+  }).then(function (raw) {
+    return audioCtx.decodeAudioData(raw.slice(0));
+  }).then(function (buffer) {
+    cueBuffers[url] = buffer;
+    return buffer;
+  }).catch(function () {
+    delete cueLoads[url];
+    return null;
+  });
+  return cueLoads[url];
+}
+
+function preloadCueClips() {
+  cueManifestReady.then(function () {
+    var urls = [];
+    var seen = {};
+    Object.keys(cueFiles).forEach(function (line) {
+      var url = cueFiles[line];
+      if (!url || seen[url]) return;
+      seen[url] = true;
+      urls.push(url);
+    });
+    urls.forEach(function (url) { loadCueBuffer(url); });
+  });
+}
+
+function playCueBuffer(buffer) {
+  if (!audioCtx || !buffer) return false;
+  var vol = clampVol(settings.volume);
+  if (!(vol > 0)) return true;
+  stopCueClip();
+  var gain = audioCtx.createGain();
+  gain.gain.value = vol;
+  var src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+  src.playbackRate.value = clampRate(settings.rate);
+  src.connect(gain);
+  gain.connect(audioCtx.destination);
+  cueSource = src;
+  src.onended = function () {
+    if (cueSource === src) cueSource = null;
+  };
+  try {
+    src.start();
+    return true;
+  } catch (err) {
+    cueSource = null;
+    return false;
+  }
+}
+
+function speakSafari(text, token) {
   if (!text || !window.speechSynthesis) return;
-  var token = ++speakToken;
   var synth = window.speechSynthesis;
-  try { synth.cancel(); } catch (err) {}
   var utter = new SpeechSynthesisUtterance(text);
   var voice = chosenVoice();
   utter.rate = clampRate(settings.rate);
@@ -4603,8 +4686,30 @@ function speak(text) {
   }, 40);
 }
 
+function speak(text) {
+  if (!text) return;
+  var token = ++speakToken;
+  stopCueClip();
+  try {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  } catch (err) {}
+  cueManifestReady.then(function () {
+    if (token !== speakToken) return;
+    var url = cueFiles[text];
+    if (!url) {
+      speakSafari(text, token);
+      return;
+    }
+    loadCueBuffer(url).then(function (buffer) {
+      if (token !== speakToken) return;
+      if (!playCueBuffer(buffer)) speakSafari(text, token);
+    });
+  });
+}
+
 function cancelSpeech() {
   speakToken += 1;
+  stopCueClip();
   try {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   } catch (err) {}

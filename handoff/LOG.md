@@ -1,3 +1,40 @@
+## 2026-12-27 12:17 (EST) - Rebase Charon cues onto chapters and workout time
+
+- **Request:** After pull request `#10` landed on `main`, rebase pull request `#11` onto current `main`. Keep the 57-combo chapters, Workout time, and the saved Charon cues. Set the service worker cache to `heavy-bag-coach-v9` and include the cue files. Do not call Google again. Do not put the API key in the repo or the page. Do not merge pull request `#4`, `#9`, or `#11`.
+- **Result:** Pull request `#10` is on `main` as `85f8fc2`. Pull request `#11` was rebased onto that `main`. The 11 chapter sets, 43 combos, Workout time, and the 133 saved Charon cue files stay. The class still plays a saved cue when the line is in the library, and Safari speech is the fallback when a file is missing. Many 57-combo chapter lines are not in the earlier 133-file library, so those lines use Safari speech. Google was not called again. The service worker cache is `heavy-bag-coach-v9` and lists the cue files. Default empty selection at 60 minutes still plans 60:00. Pull requests `#4`, `#9`, and `#11` were not merged.
+- **Files:**
+  - `index.html` — chapter picker, workout time, saved-cue playback, and Safari fallback kept together
+  - `cues/manifest.json` — existing spoken line to MP3 map
+  - `cues/*.mp3` — existing 133 saved Charon cue files
+  - `sw.js` — cache `heavy-bag-coach-v9` including cue files
+  - `HANDOFF.md` — rebase status, cache, and fallback note
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — rebased snapshot
+  - `handoff/FILES.md` — cue file tree and `v9` cache
+- **Deviations from spec:** The earlier Charon render happened before the 57-combo chapters were in the app. Those new chapter lines were not rendered, because this pass was told not to call Google again.
+- **Tests:** `node --check` on the inline script and `sw.js`. Default empty selection at 60 minutes still plans 60:00 / 92 segments. The picker still lists 11 chapters and 43 combos. Empty selection at 40 minutes still plans 40:16. Headless Chrome: Start showed 60:00, played a saved cue for Easy jog, a missing line used Safari speech, a 57-combo chapter line with no saved file used Safari speech, no Google requests, and cache `v9` stored 133 MP3 files. Favicon 404s unchanged. No JS exceptions. The API key is not in the repo.
+- **Open questions / known issues:** Not checked on a physical iPhone or iPad. Live Pages still served cache `v7` when this rebase started. Pull request `#11` stays open.
+- **Suggested next step:** Leave pull request `#11` open until John asks to merge it. After merge, reload the HTTPS site once so cache `v9` can replace the previous cache.
+
+## 2026-12-27 11:52 (EST) - Render Charon cue audio and play saved files
+
+- **Request:** Confirm the Google Text-to-Speech secret name is present. Render `Jab. Circle the bag.` first with `en-GB-Chirp3-HD-Charon`. Keep Charon only if jab is spoken as a word. If it passes, render the current class cue lines once, including Tony Jeffries chapter combos, play the saved files during class, keep Safari speech as fallback, and do not call Google during class. Open a pull request. Do not merge.
+- **Result:** The secret name `GOOGLE_TTS_API_KEY` is present. The first line was rendered privately. Whisper heard “jab” as a word, and the isolated first word lasted about half a second. 133 unique cue lines were then saved as MP3 files, including default class cues, bag calls, cardio, finish, Preview, `Rest.`, and Tony Jeffries combo lines. The class plays those files. Safari speech is the fallback if a file is missing. The page does not call Google. Default class is still 60:00 / 92 segments. Tony-only class is still 50:10 / 77 segments. The service worker cache on this branch is `heavy-bag-coach-v8`. Live Pages still serves `v7` until this pull request is merged. Pull request `#4` stayed unmerged.
+- **Files:**
+  - `index.html` — play saved cue files, Safari fallback, Settings hint
+  - `cues/manifest.json` — spoken line to MP3 map
+  - `cues/*.mp3` — 133 saved Charon cue files
+  - `sw.js` — cache `heavy-bag-coach-v8` including cue files
+  - `HANDOFF.md` — saved-cue behavior, cache, and pull-request status
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — cue-audio snapshot
+  - `handoff/FILES.md` — cue file tree
+- **Deviations from spec:** The earlier 111-line list did not include Tony Jeffries lines, mixed jump-ahead combo lines, bag calls `Power!` / `Hands up!` / `Move your feet!`, Preview, or `Rest.`. Those lines are in the current app, so they were rendered too. User-captured lines that are not in the library still use Safari speech. The work is on `cursor/charon-cue-audio-423d` with a pull request, not pushed to `main`.
+- **Tests:** Secret name present; key not written into the repo. `node --check` on the inline script and `sw.js`. Default class 92 segments / 3600 seconds. Tony set 77 segments / 3010 seconds. Headless Chrome: Start played a saved cue for Easy jog; Tony bag jump played a saved combo cue; a missing line used Safari speech; no Google requests; cache `v8` stored 133 MP3 files; offline reload still played a saved cue. iPhone 390×844 start still showed Easy jog. Favicon 404s unchanged. No JS exceptions.
+- **Open questions / known issues:** Not checked on a physical iPhone or iPad. Live Pages does not have the cue files until this pull request is merged. PR 4 stays unmerged.
+- **Suggested next step:** Listen to the jab clip, review the pull request, and merge only if asked. After merge, reload the HTTPS site once and confirm class cues play offline.
+
+
 ## 2026-12-27 11:48 (EST) - Add 57-combo chapters and workout time
 
 - **Request:** Continue the interrupted boxing app work: put the reviewed 57-combo Tony Jeffries chapters in the picker, keep chapter groups together, and add a target workout time such as 40 minutes. Leave individual combo clocks, warm-up, stretch, and shadowboxing alone. Ignore the Google cue-library render; that was handed to a new agent.
