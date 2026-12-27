@@ -1,3 +1,16 @@
+## 2026-12-27 00:36 (EST) - Record sub-routine picker as merged and live
+
+- **Request:** After rebasing and merging PR 3, report the merge commit and whether the live site has the picker. Keep the layout-live wording. Do not merge PR 4.
+- **Result:** Pull request `#3` merged to `main` as `787fb72803617fedf6d563275d1c83d2be40ab1f`. Pages rebuilt from that commit. `https://jdoug826.github.io/boxing-coach/` now serves the sub-routine picker, the Tony Jeffries short set, cache `heavy-bag-coach-v6`, and the layout fixes. Empty selection still shows 60:00. Selecting the Tony set shows 50:10. Pull request `#4` stayed open.
+- **Files:**
+  - `HANDOFF.md` — picker marked merged and live; layout-live wording kept
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — live picker snapshot
+- **Deviations from spec:** App files were not changed in this note. The live cache moved from `v5` to `v6` with the picker merge.
+- **Tests:** Live Pages HTTP 200, last-modified 2026-12-27 00:35 (EST). Live `sw.js` cache is `heavy-bag-coach-v6`. Live `index.html` contains `#subroutine-panel` and the Tony Jeffries title. Headless Chrome on the live URL: picker visible, default 60:00, Tony set 50:10, clearing the selection restored 60:00, Start showed Time left 60:00. Settings pause note still present. No JS console errors.
+- **Open questions / known issues:** Physical iPhone and iPad Safari are still unchecked. A home-screen copy may need one HTTPS reload to pick up `heavy-bag-coach-v6`. PR 4 remains unmerged.
+- **Suggested next step:** On the iPad, open the live URL, confirm empty picker still runs 60:00, then select the Tony set and confirm the bag calls.
+
 ## 2026-12-27 00:33 (EST) - Rebase sub-routine picker onto current main
 
 - **Request:** PR 6 merged to main and only updates handoff files to say the layout fixes are live. Rebase PR 3 onto current main after that merge. Keep the layout-live wording and add the picker merge. Do not merge PR 4. If the rebase is clean and the default class is still 60:00, merge PR 3.
@@ -11,8 +24,8 @@
   - `handoff/FILES.md` — `index.html` description
 - **Deviations from spec:** Both the layout-fix build and the earlier picker build used cache name `v5`, so this rebase uses `v6`.
 - **Tests:** `node --check` on the inline script and `sw.js`. Default class still 92 segments and 3600 seconds. Empty picker showed 60:00. Selecting the Tony set showed 50:10 and 77 segments; bag calls used the four corrected combos. Clearing the selection restored 60:00. Headless Chrome iPhone 393×852: countdown `0:30` stayed fully visible; Settings paused the clock; SHADOWBOXING did not overlap Settings. iPhone landscape 852×393: picker visible and Settings reachable after scroll. iPad 820×1180: picker visible and default 60:00. No JS console errors.
-- **Open questions / known issues:** Live Pages has the layout fixes and does not have the picker until PR 3 is merged and Pages rebuilds. PR 4 stays unmerged.
-- **Suggested next step:** Confirm the default class is still 60:00, then merge PR 3 if the rebase is clean.
+- **Open questions / known issues:** At rebase time, live Pages had the layout fixes and did not yet have the picker. PR 4 stayed unmerged.
+- **Suggested next step:** Confirm the default class is still 60:00, then merge PR 3 if the rebase is clean. PR 3 later merged as `787fb72`, and the picker is live.
 
 ## 2026-12-27 00:32 (EST) - Record layout fixes as merged and live
 

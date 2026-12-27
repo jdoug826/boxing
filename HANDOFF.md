@@ -60,7 +60,7 @@ Intended public site: `https://jdoug826.github.io/boxing-coach/`
 
 Pages is live. The public repo is `https://github.com/jdoug826/boxing-coach`. Pages source is `main` / root. The site returned HTTP 200 with the Heavy Bag Coach page, and the raw log URL returned HTTP 200.
 
-The 2026-12-27 layout fixes are merged to `main` in pull request `#5` and are live on Pages. The live service worker cache is `heavy-bag-coach-v5`. The sub-routine picker is on branch `cursor/subroutine-picker-fdfc` until that work is merged to `main`. Until then, live Pages has the layout fixes and does not have the picker.
+The 2026-12-27 layout fixes are merged to `main` in pull request `#5` and are live on Pages. The sub-routine picker is merged to `main` in pull request `#3` and is live on Pages. The live service worker cache is `heavy-bag-coach-v6`.
 
 Local test, from the folder that contains `index.html`:
 
@@ -73,7 +73,7 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 ## Current status
 
 - With no sub-routine selected, the class still runs Heavy Bag Class at 60:00 / 92 segments. Punch numbering is unchanged.
-- The start screen lists saved sub-routines, including the shipped Tony Jeffries short set. John can select one or more, keep order or shuffle, and start. Those combos fill the bag portion.
+- The start screen lists saved sub-routines, including the shipped Tony Jeffries short set. John can select one or more, keep order or shuffle, and start. Those combos fill the bag portion. Pull request `#3` merged to `main` on 2026-12-27, and the picker is live on Pages.
 - Layout fixes are merged and live: the tall-iPhone countdown keeps the last digit, iPhone landscape with Resume still shows Settings, Settings pauses the class, SHADOWBOXING stays clear of Settings, and Done shows elapsed class time. Pull request `#5` merged to `main` on 2026-12-27.
 - Settings lists English voices only, previews the selected voice, and avoids auto-selecting a voice that spells “jab.” The hint says Safari speech can still sound robotic.
 - Paste-first capture is in the app. A saved sub-routine stays in that browser’s `localStorage` and then shows in the picker.
@@ -101,7 +101,7 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 
 ## Next steps, in order
 
-1. Merge the sub-routine picker to `main` so Pages can publish it. Then on the iPad, open `https://jdoug826.github.io/boxing-coach/`, leave the picker empty and confirm Heavy Bag Class is still 60:00, then select the Tony Jeffries set, start, and confirm the bag calls use those four combos.
+1. On the iPad, open `https://jdoug826.github.io/boxing-coach/`, leave the picker empty and confirm Heavy Bag Class is still 60:00, then select the Tony Jeffries set, start, and confirm the bag calls use those four combos. Reload once if a home-screen copy still shows the previous build.
 2. Open `https://jdoug826.github.io/boxing-coach/` on the iPhone and iPad, in portrait and landscape. Confirm the countdown, SHADOWBOXING, landscape Resume/Settings, Settings pause, and Done elapsed time. Reload once if a home-screen copy still shows the previous layout.
 3. On the iPad, open Settings, confirm the voice list is English only, tap Preview, and keep a voice that says jab as a word. Then tap Start, confirm the class speaks, Add to Home Screen, and reopen in airplane mode. If Safari still sounds too robotic, the next speech option is recorded cue lines, not a live paid voice.
 4. Do not add the 57-combo set until its open flags are cleared. Leave the 70-combo mitt video out.
