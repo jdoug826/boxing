@@ -1,3 +1,17 @@
+## 2026-12-27 12:22 (EST) - Record Charon cue audio as merged and live
+
+- **Request:** Recheck GitHub Pages until it serves cache `heavy-bag-coach-v9` and the cue manifest plus one sample MP3. Do not render more audio, spend money, or merge anything. Note whether the handoff on `main` still describes pull request `#11` as unmerged. Open a handoff pull request only if Pages is confirmed live, and leave it unmerged.
+- **Result:** Pull request `#11` is merged on `main` as `a62ac10`. Live `https://jdoug826.github.io/boxing-coach/sw.js` now serves `heavy-bag-coach-v9` and lists 133 cue MP3 files. Live `cues/manifest.json` returned HTTP 200 with 133 lines. Sample file `cues/5d97a0d6707f088e.mp3` returned HTTP 200 as `audio/mp3`. Headless Chrome on the live URL showed 60:00, 11 chapters, Workout time 60, played a saved cue for Easy jog, used Safari speech for a missing line, cached 133 MP3 files under `v9`, and made no Google requests. The handoff on `main` still described pull request `#11` as unmerged before this note. This update records the merge and live Pages status. App files were not changed. No audio was rendered. Nothing was merged.
+- **Files:**
+  - `HANDOFF.md` — cue audio marked merged and live; cache `v9`
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — live cue-audio snapshot
+  - `handoff/FILES.md` — live cache description
+- **Deviations from spec:** The handoff update is on branch `cursor/handoff-charon-live-423d` with a pull request, not pushed straight to `main`. The pull request is left unmerged.
+- **Tests:** Live `sw.js` cache `heavy-bag-coach-v9`. Live manifest HTTP 200, 133 lines. Sample MP3 HTTP 200. Pages build for `a62ac10` completed successfully. Headless Chrome on the live URL: default 60:00, Start played Easy jog as a saved cue, missing line used Safari speech, cache `v9` stored 133 MP3 files. Favicon 404s unchanged. No JS exceptions.
+- **Open questions / known issues:** Not checked on a physical iPhone or iPad. Many 57-combo chapter lines still use Safari speech. A home-screen copy may need one HTTPS reload. Pull requests `#4` and `#9` stay unmerged.
+- **Suggested next step:** On the iPad, open the live URL, confirm the default class is still 60:00, tap Start, and listen for a saved cue. Reload once if a home-screen copy still shows an older cache.
+
 ## 2026-12-27 12:17 (EST) - Rebase Charon cues onto chapters and workout time
 
 - **Request:** After pull request `#10` landed on `main`, rebase pull request `#11` onto current `main`. Keep the 57-combo chapters, Workout time, and the saved Charon cues. Set the service worker cache to `heavy-bag-coach-v9` and include the cue files. Do not call Google again. Do not put the API key in the repo or the page. Do not merge pull request `#4`, `#9`, or `#11`.

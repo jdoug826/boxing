@@ -5,7 +5,7 @@ boxing-coach/
 ├── HANDOFF.md                         Tool-agnostic project handoff: product rules, deploy, status
 ├── index.html                         The coach app: class player, saved Charon cues, Safari fallback, chapter picker, workout time, combo notes, agenda, capture
 ├── manifest.webmanifest               Web app manifest for Add to Home Screen
-├── sw.js                              Service worker that caches the app files and saved cue audio; this branch uses cache heavy-bag-coach-v9
+├── sw.js                              Service worker that caches the app files and saved cue audio; live cache is heavy-bag-coach-v9
 ├── cues/
 │   ├── manifest.json                  Map of spoken cue lines to saved Charon MP3 files
 │   ├── 01c19192a2411b52.mp3         Saved Charon cue audio
@@ -146,6 +146,6 @@ boxing-coach/
 │   └── project-handoff.mdc            Keep HANDOFF.md and the handoff files current for any tool
 └── handoff/
     ├── LOG.md                         Task log, newest entry first
-    ├── STATUS.md                      Current snapshot: URL, chapters, workout time, saved cues, cache, issues
+    ├── STATUS.md                      Current snapshot: live URL, chapters, workout time, saved cues, cache v9, issues
     └── FILES.md                       This file
 ```

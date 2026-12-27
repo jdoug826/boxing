@@ -8,7 +8,7 @@ Heavy Bag Coach is a solo, offline audio boxing class. One workout, **Heavy Bag 
 
 The start screen has a **Sub-routines** picker, similar to the Settings voice menu. It lists saved sub-routines. John can select one or more, keep that selected order, or shuffle the combos. The chosen combos fill the bag portion of the class he starts. Warm-up, stretch, jump rope, shadowboxing, and gloves-on stay. Workout time can add or remove bag groups, then cardio and cool-down. If nothing is selected and Workout time is 60, Heavy Bag Class stays the locked 60:00 session.
 
-The app ships 11 built-in chapter sets from the Tony Jeffries 57-combo video, `https://www.youtube.com/watch?v=93r6lz1pbcw`: 4 Realistic Combinations, Combination for Beginners, Speed Punching Combos, Body Punching Combos, Uppercut Combination, Footwork Combo, 3 Realistic Combo for Fights, Impossible Combination, Power Punch Combos, Advanced Combos, and Realistic Combo for Sparring. That is 43 reviewed combos. Shuffle keeps each chapter together, and a class may skip whole chapters. The 70-combo mitt video is not in the app. Pull request `#10` merged those chapters and Workout time to `main`. Saved Charon cue audio is still on pull request `#11` and is not merged.
+The app ships 11 built-in chapter sets from the Tony Jeffries 57-combo video, `https://www.youtube.com/watch?v=93r6lz1pbcw`: 4 Realistic Combinations, Combination for Beginners, Speed Punching Combos, Body Punching Combos, Uppercut Combination, Footwork Combo, 3 Realistic Combo for Fights, Impossible Combination, Power Punch Combos, Advanced Combos, and Realistic Combo for Sparring. That is 43 reviewed combos. Shuffle keeps each chapter together, and a class may skip whole chapters. The 70-combo mitt video is not in the app. Pull request `#10` merged those chapters and Workout time to `main`. Pull request `#11` merged the saved Charon cue audio to `main` as `a62ac10`, and that audio is live on Pages.
 
 The start screen also has **Workout time**, from 30 to 90 minutes, default 60. Combo clocks stay the same. About two thirds of a time change adds or removes bag groups, and one third adjusts cardio and cool-down. Warm-up, stretch, jump rope, shadowboxing, and gloves-on stay. A combo with a review note shows that note on the session screen.
 
@@ -28,7 +28,7 @@ Target devices: **iPhone 16 and iPad in Safari**, and **desktop Chrome**. The la
 - Class speech plays saved MP3 files in `cues/`, rendered once with Google voice `en-GB-Chirp3-HD-Charon`. The class does not call Google during a session. Safari speech is the fallback when a line has no saved file, including new captured combo lines. Settings still shows English Safari voices only, hides novelty voices, and keeps Preview. Preview plays the saved Charon line when that line is in the library. iPhone and iPad still need a tap before sound will play.
 - The saved library has 133 unique lines from the earlier one-time render: default Heavy Bag Class cues, bag rotation calls, cardio pool, finish line, Preview line, `Rest.`, and the earlier 4-combo Tony Jeffries lines. Many spoken lines from the 11 reviewed 57-combo chapters are not in that library. Those lines use Safari speech. Google was not called again after the rebase.
 - `?fast=10` runs the clock 10 times faster for a skim test. Any positive number works. Omit it for a real class.
-- Offline: `manifest.webmanifest` plus `sw.js` cache `index.html`, `manifest.webmanifest`, `sw.js`, `cues/manifest.json`, and the 133 cue MP3 files. The cache name on this branch is `heavy-bag-coach-v9`. Live Pages still served `heavy-bag-coach-v7` when this rebase was checked. The service worker ignores the query string, so `?fast=10` still hits the cache. A service worker needs HTTPS or localhost. Plain HTTP on a home Wi-Fi address can run the class, but offline install is not reliable there.
+- Offline: `manifest.webmanifest` plus `sw.js` cache `index.html`, `manifest.webmanifest`, `sw.js`, `cues/manifest.json`, and the 133 cue MP3 files. The live cache is `heavy-bag-coach-v9`. The service worker ignores the query string, so `?fast=10` still hits the cache. A service worker needs HTTPS or localhost. Plain HTTP on a home Wi-Fi address can run the class, but offline install is not reliable there.
 - Settings and an unfinished class are stored in `localStorage` (`hbcoach-settings`, `hbcoach-progress`). Saved sub-routines use `hbcoach-subroutines`. The picker selection and combo-order choice are stored with settings. The screen wake lock is requested during a session when the browser supports it.
 - Capture defaults, used only when the paste does not state them: 40 seconds for a bag combo, 30 seconds for a light bag combo, one pass, and no rest between combos. If the paste says 3 rounds and gives no rest, capture inserts 15 seconds between rounds. Review can change title, category, date, source, order, labels, seconds, and type before save.
 - The start picker still lists **Heavy Bag Class**. Routines A–G are not built yet. Sub-routines fill the bag portion of that class; they are not separate A–G workouts.
@@ -67,7 +67,9 @@ Intended public site: `https://jdoug826.github.io/boxing-coach/`
 
 Pages is live. The public repo is `https://github.com/jdoug826/boxing-coach`. Pages source is `main` / root. The site returned HTTP 200 with the Heavy Bag Coach page, and the raw log URL returned HTTP 200.
 
-The 2026-12-27 layout fixes are merged to `main` in pull request `#5` and are live on Pages. The sub-routine picker is merged to `main` in pull request `#3` and is live on Pages. The session agenda is merged to `main` in pull request `#7` as `b31c6fb` and is live on Pages. Pull request `#10` merged the 57-combo chapters and Workout time to `main` as `85f8fc2`. When this rebase was checked, live Pages still served cache `heavy-bag-coach-v7`. Saved Charon cue audio is on branch `cursor/charon-cue-audio-423d` and is not live until that pull request is merged.
+The 2026-12-27 layout fixes are merged to `main` in pull request `#5` and are live on Pages. The sub-routine picker is merged to `main` in pull request `#3` and is live on Pages. The session agenda is merged to `main` in pull request `#7` as `b31c6fb` and is live on Pages. Pull request `#10` merged the 57-combo chapters and Workout time to `main` as `85f8fc2`. Pull request `#11` merged the saved Charon cue audio to `main` as `a62ac10`. Live Pages now serves cache `heavy-bag-coach-v9`, `cues/manifest.json`, and the 133 cue MP3 files.
+
+To roll the cue audio back, revert that merge on `main` and restore the service worker cache name to `heavy-bag-coach-v8`. The 60:00 class, chapters, Workout time, picker, punch numbers, and layout fixes stay.
 
 To roll the agenda back, revert that merge on `main` and restore the service worker cache name to `heavy-bag-coach-v6`. The 60:00 class, picker, punch numbers, and layout fixes stay.
 
@@ -85,16 +87,16 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 - The start screen lists saved sub-routines, including the 11 reviewed 57-combo chapters. John can select one or more, keep order or shuffle, and start. Those combos fill the bag portion. Pull request `#10` merged those chapters to `main`.
 - Layout fixes are merged and live: the tall-iPhone countdown keeps the last digit, iPhone landscape with Resume still shows Settings, Settings pauses the class, SHADOWBOXING stays clear of Settings, and Done shows elapsed class time. Pull request `#5` merged to `main` on 2026-12-27.
 - The session agenda, elapsed class time, and bag cycle count are merged and live. Pull request `#7` merged to `main` on 2026-12-27 as `b31c6fb`.
-- Settings lists English voices only, previews the selected voice, and avoids auto-selecting a voice that spells “jab.” On this branch, class cues play saved Charon audio when a file exists, and Safari speech is the fallback.
+- Settings lists English voices only, previews the selected voice, and avoids auto-selecting a voice that spells “jab.” Class cues play saved Charon audio when a file exists, and Safari speech is the fallback.
 - Paste-first capture is in the app. A saved sub-routine stays in that browser’s `localStorage` and then shows in the picker. Captured lines that were not in the one-time render use Safari speech.
 - Charon said “jab” as a word in the first test line `Jab. Circle the bag.` 133 cue lines were then rendered once and saved in `cues/`.
 - Pull request `#10` merged the 11 reviewed 57-combo chapters and Workout time to `main`. Empty selection at 60 minutes still plans 60:00. Empty selection at 40 minutes plans 40:16. The 70-combo mitt video is left out.
-- Pull request `#11` was rebased onto that `main`. It keeps the chapters, Workout time, and the saved Charon cues. The branch cache is `heavy-bag-coach-v9`.
+- Pull request `#11` merged to `main` as `a62ac10`. Live Pages serves the saved Charon cues and cache `heavy-bag-coach-v9`. Empty selection at 60 minutes still shows 60:00. Start played a saved cue for Easy jog. A missing line used Safari speech.
 - Public repo `jdoug826/boxing-coach` is on GitHub. Pages is built from `main` / root.
 - Live site: `https://jdoug826.github.io/boxing-coach/`
 - Raw log: `https://raw.githubusercontent.com/jdoug826/boxing-coach/main/handoff/LOG.md`
 - The earlier local commits (`00727be`, `5bfff5e`) are gone with the old machine. This restore starts a new git history. The first published commit is `d0c1f89`.
-- Pull request `#4` stays open and unmerged. It only records the earlier blocked Google voice render. Pull request `#9` stays unmerged. Pull request `#11` stays open and is not merged.
+- Pull request `#4` stays open and unmerged. It only records the earlier blocked Google voice render. Pull request `#9` stays unmerged.
 
 ## Known limitations
 
@@ -105,7 +107,7 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 - `file://` is not a supported way to run the app. Use HTTP or HTTPS so the manifest and service worker can load.
 - Capture needs a pasted list. A URL is stored as metadata only. YouTube captions and website text are not fetched.
 - Saved sub-routines stay on one browser and one device. The built-in Tony Jeffries chapters are in the app files, so they appear on every device. Captured extras stay local.
-- After a Pages update, a home-screen copy may keep the old cache until the new service worker activates. After pull request `#11` is merged, reload once on HTTPS so cache `heavy-bag-coach-v9` can replace the previous cache.
+- After a Pages update, a home-screen copy may keep the old cache until the new service worker activates. Reload once on HTTPS so cache `heavy-bag-coach-v9` can replace the previous cache.
 - Saved Charon cues cover the default class and the earlier 4-combo lines. Many 57-combo chapter lines, and newly captured combo lines, have no saved file, so those lines use Safari speech.
 - Safari voices can still sound robotic. They remain the fallback. A downloaded Enhanced or Premium voice is not a guarantee of natural speech. The web app cannot download a voice.
 - The “jab” check for Safari voices uses how long the voice takes to say the word. It can miss a spelling voice, or mark a slow voice by mistake. Preview is the check John can hear.
@@ -116,8 +118,8 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 
 ## Next steps, in order
 
-1. Leave pull request `#11` open. Do not merge it unless John asks. Do not merge pull request `#4` or `#9`.
-2. After `#11` is merged, on the iPad open `https://jdoug826.github.io/boxing-coach/`, leave the picker empty, keep Workout time at 60, confirm the class still plans 60:00, tap Start, and confirm a saved cue plays. Reload once if a home-screen copy still shows an older cache.
-3. On the iPhone and iPad, confirm the 11 chapters, Workout time, combo notes, countdown, agenda, Settings pause, and Done elapsed time.
-4. Leave the 70-combo mitt video out. Do not put a speech-service key in the public page or repo. A later Google render would be needed before 57-combo chapter lines can play as saved Charon files.
+1. On the iPad, open `https://jdoug826.github.io/boxing-coach/`, leave the picker empty, keep Workout time at 60, confirm the class still plans 60:00, tap Start, and confirm a saved cue plays. Reload once if a home-screen copy still shows an older cache.
+2. On the iPhone and iPad, confirm the 11 chapters, Workout time, combo notes, countdown, agenda, Settings pause, and Done elapsed time. Add to Home Screen and reopen in airplane mode after one HTTPS load.
+3. Leave pull request `#4` and `#9` unmerged. Leave the 70-combo mitt video out. Do not put a speech-service key in the public page or repo.
+4. A later Google render would be needed before 57-combo chapter lines can play as saved Charon files.
 5. Later, if John asks, call saved sub-routines into routines A–G. Do not change punch numbering without an explicit request.
