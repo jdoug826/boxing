@@ -10,7 +10,7 @@
   - `handoff/STATUS.md` — layout-live snapshot plus picker
   - `handoff/FILES.md` — `index.html` description
 - **Deviations from spec:** Both the layout-fix build and the earlier picker build used cache name `v5`, so this rebase uses `v6`.
-- **Tests:** Pending: `node --check`, default class 60:00 / 92 segments, picker bag fill, layout countdown and Settings pause.
+- **Tests:** `node --check` on the inline script and `sw.js`. Default class still 92 segments and 3600 seconds. Empty picker showed 60:00. Selecting the Tony set showed 50:10 and 77 segments; bag calls used the four corrected combos. Clearing the selection restored 60:00. Headless Chrome iPhone 393×852: countdown `0:30` stayed fully visible; Settings paused the clock; SHADOWBOXING did not overlap Settings. iPhone landscape 852×393: picker visible and Settings reachable after scroll. iPad 820×1180: picker visible and default 60:00. No JS console errors.
 - **Open questions / known issues:** Live Pages has the layout fixes and does not have the picker until PR 3 is merged and Pages rebuilds. PR 4 stays unmerged.
 - **Suggested next step:** Confirm the default class is still 60:00, then merge PR 3 if the rebase is clean.
 
