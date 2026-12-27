@@ -2,7 +2,7 @@
 
 ```
 boxing-coach/
-├── HANDOFF.md                         Tool-agnostic project handoff: product rules, deploy, status
+├── HANDOFF.md                         Tool-agnostic project handoff: product rules, deploy, status, blocked voice render
 ├── index.html                         The coach app: class player, layout, sub-routine picker, session agenda, English voice settings, preview, and paste-first capture
 ├── manifest.webmanifest               Web app manifest for Add to Home Screen
 ├── sw.js                              Service worker that caches the three app files
