@@ -1,3 +1,19 @@
+## 2026-12-27 00:19 (EST) - Fix iPhone and iPad layout bugs
+
+- **Request:** Fix the UI-review layout bugs on current main: tall iPhone countdown clipping, iPhone landscape Resume hiding Settings, Settings not pausing the class, SHADOWBOXING overlapping Settings, and Done always showing 60:00. Check iPhone and iPad portrait and landscape. Do not merge. Do not change punch numbering, locked class content, Google voice, billing, or recorded audio. Do not add the 57-combo or 70-combo sets.
+- **Result:** The countdown now sizes from width as well as height and shrinks if a clock such as 10:00 would overflow. The start screen can scroll, and short landscape tightens the title and buttons so Resume still leaves Settings on screen. Opening Settings during a class pauses the clock and says “Class paused while Settings is open.” Closing Settings resumes only if the class was running. The block chip stays clear of Settings, including SHADOWBOXING. Done shows elapsed class time and Planned 60:00. A full class still finishes at 60:00. Heavy Bag Class is still 60:00 and 92 segments. Punch numbering is unchanged.
+- **Files:**
+  - `index.html` — countdown fit, start-screen scroll, Settings pause, block chip spacing, elapsed Done time
+  - `sw.js` — cache name `heavy-bag-coach-v5`
+  - `HANDOFF.md` — layout behavior, cache, and pull-request status
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — layout-fix snapshot
+  - `handoff/FILES.md` — `index.html` description
+- **Deviations from spec:** Done uses class-clock elapsed time, not wall-clock time that includes pauses. Planned 60:00 stays as a second line. The work is on `cursor/layout-fixes-1445` with a pull request, not pushed to `main`, and the pull request was not merged. Live Pages still serves the previous `main` until merge.
+- **Tests:** `node --check` on the inline script and `sw.js`. Class still 92 segments and 3600 seconds. Punch 1 is jab, punch 6 is lead body hook, plank is 185 seconds. Headless Chrome viewports 393×852, 390×844, 375×667, 852×393, 820×1180, and 1180×820: `0:30`, `1:30`, `3:05`, and `10:00` stayed fully visible; Settings paused the clock for 2.5s; closing Settings resumed a running class and left an already paused class paused; SHADOWBOXING did not overlap Settings; landscape Resume kept Settings on screen; skip-out from Cool-down showed 59:35 with Planned 60:00; a clock run-out from Cool-down showed 60:00. Favicon 404s are unchanged. No JS exceptions.
+- **Open questions / known issues:** Not checked on a physical iPhone or iPad, so Safari safe-area insets and on-device fonts are unverified. On iPhone landscape with Resume, Capture can sit below the fold; the start screen scrolls. Live Pages does not have these fixes until merge.
+- **Suggested next step:** Review the pull request. After merge, recheck the same screens on the iPhone and iPad against the Pages URL.
+
 ## 2026-12-26 23:15 (EST) - Keep English voices and flag spelled jab
 
 - **Request:** After John tried the voices, show only English voices, hide other languages and novelty voices, prefer a voice that says “jab” as a word, and stop claiming a downloaded Enhanced voice will sound natural. Write a note on more natural speech while staying a web app. Do not add a paid service or recorded files. Push if the app changes.
