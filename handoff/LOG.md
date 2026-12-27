@@ -1,3 +1,17 @@
+## 2026-12-27 00:32 (EST) - Record layout fixes as merged and live
+
+- **Request:** PR 5 is merged and live. Update the handoff files so they say the layout fixes are merged and live. Keep the change discrete. Do not change app behavior. If main cannot be pushed, open a PR and do not merge it.
+- **Result:** `HANDOFF.md`, `handoff/STATUS.md`, and `handoff/LOG.md` now say the 2026-12-27 layout fixes are merged to `main` in pull request `#5` and live on Pages. The live site returned HTTP 200 with cache `heavy-bag-coach-v5`, the Settings pause note, the Done planned-time line, and the width-aware countdown. App files were not changed. Heavy Bag Class is still 60:00 and 92 segments.
+- **Files:**
+  - `HANDOFF.md` — layout fixes marked merged and live; next steps no longer ask to merge that pull request
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — live layout-fix snapshot
+  - `handoff/FILES.md` — file tree unchanged; still lists the same repo files
+- **Deviations from spec:** The update is on branch `cursor/handoff-layout-live-1445` with a pull request, not pushed to `main`. The pull request was not merged. The earlier layout-fix log entry still records that the work first landed on a pull request.
+- **Tests:** Confirmed `https://jdoug826.github.io/boxing-coach/` HTTP 200, last-modified 2026-12-27 00:32 (EST). Live `sw.js` cache is `heavy-bag-coach-v5`. Live `index.html` contains the Settings pause note, Done planned-time line, and `min(26vh, 20vw)` countdown size. Raw `handoff/LOG.md` returned HTTP 200. No app code was edited, so no new browser layout run.
+- **Open questions / known issues:** Physical iPhone and iPad Safari are still unchecked. A home-screen copy may need one HTTPS reload to pick up `heavy-bag-coach-v5`.
+- **Suggested next step:** Recheck the live Pages URL on the iPhone and iPad in portrait and landscape.
+
 ## 2026-12-27 00:19 (EST) - Fix iPhone and iPad layout bugs
 
 - **Request:** Fix the UI-review layout bugs on current main: tall iPhone countdown clipping, iPhone landscape Resume hiding Settings, Settings not pausing the class, SHADOWBOXING overlapping Settings, and Done always showing 60:00. Check iPhone and iPad portrait and landscape. Do not merge. Do not change punch numbering, locked class content, Google voice, billing, or recorded audio. Do not add the 57-combo or 70-combo sets.

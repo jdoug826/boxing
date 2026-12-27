@@ -55,7 +55,7 @@ Intended public site: `https://jdoug826.github.io/boxing-coach/`
 
 Pages is live. The public repo is `https://github.com/jdoug826/boxing-coach`. Pages source is `main` / root. The site returned HTTP 200 with the Heavy Bag Coach page, and the raw log URL returned HTTP 200.
 
-The layout fixes from 2026-12-27 are on branch `cursor/layout-fixes-1445` and are not on live Pages until that change is merged to `main`.
+The 2026-12-27 layout fixes are merged to `main` in pull request `#5` and are live on Pages. The live service worker cache is `heavy-bag-coach-v5`.
 
 Local test, from the folder that contains `index.html`:
 
@@ -75,7 +75,7 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 - Live site: `https://jdoug826.github.io/boxing-coach/`
 - Raw log: `https://raw.githubusercontent.com/jdoug826/boxing-coach/main/handoff/LOG.md`
 - The earlier local commits (`00727be`, `5bfff5e`) are gone with the old machine. This restore starts a new git history. The first published commit is `d0c1f89`.
-- Layout fixes waiting on the pull request: the tall-iPhone countdown keeps the last digit, iPhone landscape with Resume still shows Settings, Settings pauses the class, SHADOWBOXING stays clear of Settings, and Done shows elapsed class time.
+- Layout fixes are merged and live: the tall-iPhone countdown keeps the last digit, iPhone landscape with Resume still shows Settings, Settings pauses the class, SHADOWBOXING stays clear of Settings, and Done shows elapsed class time. Pull request `#5` merged to `main` on 2026-12-27.
 
 ## Known limitations
 
@@ -94,9 +94,8 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 
 ## Next steps, in order
 
-1. Review and merge the layout-fix pull request if the screens look right. Do not merge it from an unattended session.
-2. After Pages rebuilds from `main`, open `https://jdoug826.github.io/boxing-coach/` on the iPhone and iPad, in portrait and landscape. Confirm the countdown, SHADOWBOXING, landscape Resume/Settings, Settings pause, and Done elapsed time.
-3. On the iPad, open Settings, confirm the voice list is English only, tap Preview, and keep a voice that says jab as a word. Then tap Start, confirm the class speaks, Add to Home Screen, and reopen in airplane mode. If Safari still sounds too robotic, the next speech option is recorded cue lines, not a live paid voice.
-4. On the same HTTPS page, open Capture sub-routine, paste a combo list, save it, reload, and confirm the saved item is still there.
-5. John reviews the video 3 combo capture before any work on video 2 or video 1.
-6. Later, if John asks, call saved sub-routines into routines A–G. Do not change the 60:00 total or the punch numbering without an explicit request.
+1. Open `https://jdoug826.github.io/boxing-coach/` on the iPhone and iPad, in portrait and landscape. Confirm the countdown, SHADOWBOXING, landscape Resume/Settings, Settings pause, and Done elapsed time. Reload once if a home-screen copy still shows the previous layout.
+2. On the iPad, open Settings, confirm the voice list is English only, tap Preview, and keep a voice that says jab as a word. Then tap Start, confirm the class speaks, Add to Home Screen, and reopen in airplane mode. If Safari still sounds too robotic, the next speech option is recorded cue lines, not a live paid voice.
+3. On the same HTTPS page, open Capture sub-routine, paste a combo list, save it, reload, and confirm the saved item is still there.
+4. John reviews the video 3 combo capture before any work on video 2 or video 1.
+5. Later, if John asks, call saved sub-routines into routines A–G. Do not change the 60:00 total or the punch numbering without an explicit request.
