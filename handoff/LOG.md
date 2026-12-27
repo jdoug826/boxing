@@ -1,3 +1,17 @@
+## 2026-12-26 23:39 (EST) - Google cue render **INCOMPLETE**
+
+- **Request:** John approved one Google Text-to-Speech render of the current cue list. First render “Jab. Circle the bag.” with `en-GB-Chirp3-HD-Charon`. Keep Charon only if jab is a word. If jab passes, render the 111 cue lines once, save the audio, and play those files with Safari speech as fallback. Do not put an API key in the public page. Do not spend beyond this one render. If Google needs John to sign in or enter payment, stop and say what he must do.
+- **Result:** **INCOMPLETE.** No cue was rendered. The Google Cloud console on this machine redirected to a Google sign-in page. An unauthenticated Text-to-Speech request returned HTTP 403, permission denied. No account was created, no payment was entered, and no money was spent. The app was not changed. Safari speech is still the coach voice. Jab was not checked, because no Charon audio was made.
+- **Files:**
+  - `HANDOFF.md` — recorded that the Google render is blocked on John’s sign-in
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — same blocked status
+  - `handoff/FILES.md` — no app file change
+- **Deviations from spec:** The render and the cached-audio wiring did not start. The public Text-to-Speech demo was not used as a substitute, because it is not John’s approved billed render and it previously stopped on a CAPTCHA.
+- **Tests:** `https://console.cloud.google.com/` showed a Google sign-in form. `POST https://texttospeech.googleapis.com/v1/text:synthesize` without credentials returned HTTP 403. No audio file was written. The live Pages site was not changed.
+- **Open questions / known issues:** Google Cloud is not signed in on this machine. Billing, the Text-to-Speech API, and a private render credential are still missing. Cost incurred: US$0. Jab: not tested.
+- **Suggested next step:** John signs in to Google Cloud, turns on billing for Text-to-Speech if it is not already on, enables the API, and provides a private way to run the one approved render. Do not paste an API key into chat or the public page.
+
 ## 2026-12-26 23:15 (EST) - Keep English voices and flag spelled jab
 
 - **Request:** After John tried the voices, show only English voices, hide other languages and novelty voices, prefer a voice that says “jab” as a word, and stop claiming a downloaded Enhanced voice will sound natural. Write a note on more natural speech while staying a web app. Do not add a paid service or recorded files. Push if the app changes.

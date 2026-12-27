@@ -11,6 +11,7 @@
 - Capture: paste a combo list, review inferred steps, save to `localStorage` key `hbcoach-subroutines`. A YouTube or website URL is metadata only. Saved sub-routines are not on the start picker. A–G slots are not built.
 - Video 3 capture is waiting on John’s review. Videos 2 and 1 have not been scraped.
 - John has already opened the class on his iPad from a local Python server on his Windows PC.
-- Known issues: Offline install needs HTTPS or localhost. iOS speech starts only after a tap. Safari speech can still sound robotic. The jab check is a timing guess, so Preview is the audible check. Capture does not fetch YouTube captions or web pages. A cached home-screen copy may need one HTTPS reload after this update (`heavy-bag-coach-v4`).
-- Last updated: 2026-12-26 23:15 (EST)
+- Google voice render: **INCOMPLETE.** John approved one Charon render of the 111 cue lines. This machine is not signed in to Google Cloud, so no audio was made, jab was not checked, and cost is US$0. The live app still uses Safari speech.
+- Known issues: Offline install needs HTTPS or localhost. iOS speech starts only after a tap. Safari speech can still sound robotic. The jab check is a timing guess, so Preview is the audible check. Capture does not fetch YouTube captions or web pages. A cached home-screen copy may need one HTTPS reload after this update (`heavy-bag-coach-v4`). The Google render cannot start until John signs in and billing or API access is ready.
+- Last updated: 2026-12-26 23:39 (EST)
 - Full notes: `HANDOFF.md`
