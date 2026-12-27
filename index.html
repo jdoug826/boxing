@@ -177,7 +177,8 @@
     line-height: 1.05;
     letter-spacing: 0.03em;
     text-transform: uppercase;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    word-break: normal;
   }
   #open-settings {
     flex: 0 0 auto;
@@ -246,10 +247,154 @@
     background: var(--bar, var(--orange));
     border-radius: inherit;
   }
-  #left {
+  #clocks {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.6rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
-    font-size: clamp(1rem, 3vh, 1.8rem);
+    font-size: clamp(0.92rem, 2.6vh, 1.55rem);
+  }
+  #elapsed, #left { margin: 0; }
+  #cycle {
+    margin: 0;
+    font-weight: 800;
+    color: #ffd27a;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(0.92rem, 2.5vh, 1.4rem);
+  }
+  #app > #session {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #session-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #agenda { display: none; }
+  #agenda-phone {
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+  }
+  #agenda-strip {
+    display: flex;
+    gap: 0.22rem;
+  }
+  .agenda-chip, .agenda-row, #agenda-toggle {
+    border-radius: 0.55rem;
+    font-weight: 800;
+  }
+  .agenda-chip {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.35rem;
+    padding: 0.2rem 0.12rem;
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--ink);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    font-size: clamp(0.62rem, 2.1vw, 0.78rem);
+    line-height: 1.05;
+  }
+  .agenda-chip.on, .agenda-row.on {
+    border-color: var(--orange);
+    background: rgba(255, 159, 28, 0.22);
+    color: #ffe7b0;
+  }
+  #agenda-toggle {
+    min-height: 2.35rem;
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    font-size: clamp(0.85rem, 2.2vh, 1.05rem);
+  }
+  #agenda-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 24;
+    background: rgba(0, 0, 0, 0.62);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding:
+      calc(env(safe-area-inset-top) + 0.6rem)
+      calc(env(safe-area-inset-right) + 0.6rem)
+      calc(env(safe-area-inset-bottom) + 0.6rem)
+      calc(env(safe-area-inset-left) + 0.6rem);
+  }
+  #agenda-sheet[hidden] { display: none !important; }
+  .agenda-panel {
+    width: min(100%, 28rem);
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1.2rem);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: #121214;
+    border-radius: 0.9rem;
+    padding: 0.75rem 0.8rem 0.9rem;
+  }
+  #agenda-sheet-list {
+    overflow: auto;
+    min-height: 0;
+  }
+  .agenda-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.45rem;
+  }
+  .agenda-panel h2, #agenda h2 {
+    margin: 0;
+    font-size: clamp(1.05rem, 2.6vh, 1.45rem);
+  }
+  .agenda-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.6rem;
+    text-align: left;
+    margin-top: 0.35rem;
+    background: #1c1c22;
+    color: var(--ink);
+    border: 2px solid #3a3a42;
+    min-height: 2.7rem;
+    padding: 0.45rem 0.7rem;
+    font-size: 1rem;
+  }
+  .agenda-time {
+    color: #ffd27a;
+    font-variant-numeric: tabular-nums;
+    flex: 0 0 auto;
+  }
+  @media (min-width: 768px) and (min-height: 600px) {
+    #app > #session {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(15.5rem, 22rem);
+      gap: clamp(0.75rem, 2vw, 1.5rem);
+    }
+    #agenda {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: auto;
+      background: rgba(0, 0, 0, 0.22);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 0.9rem;
+      padding: 0.75rem 0.8rem;
+    }
+    #agenda-phone { display: none; }
+    #time { font-size: clamp(3.2rem, min(24vh, 14vw), 12rem); }
+    #block {
+      font-size: clamp(1rem, min(3.2vh, 3.1vw), 1.85rem);
+      white-space: nowrap;
+    }
   }
   .controls { display: flex; gap: 0.55rem; }
   .controls button {
@@ -390,6 +535,9 @@
     #resume { padding: 0.45rem 0.6rem; gap: 0.35rem; }
     #resume-text { font-size: clamp(1rem, 3.6vh, 1.25rem); }
     #block { font-size: clamp(1rem, min(5.2vh, 4.4vw), 1.8rem); }
+    #clocks, #cycle { font-size: clamp(0.82rem, 3.4vh, 1.05rem); }
+    .agenda-chip, #agenda-toggle { min-height: 2.15rem; }
+    #agenda-phone { gap: 0.22rem; }
   }
   #capture {
     overflow: auto;
@@ -505,28 +653,42 @@
   </section>
 
   <section id="session" hidden>
-    <header class="top">
-      <h2 id="block">Warm-up</h2>
-      <button type="button" id="open-settings" class="ghost">Settings</button>
-    </header>
-    <div id="face" role="button" tabindex="0" aria-label="Timer. Tap to pause or start.">
-      <p id="paused-flag" hidden>Paused</p>
-      <p id="cue" aria-live="polite"></p>
-      <p id="subcue" hidden></p>
-      <div id="time">0:00</div>
-      <p id="next"></p>
-    </div>
-    <div class="meter">
-      <div id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Segment progress">
-        <span id="bar-fill"></span>
+    <div id="session-main">
+      <header class="top">
+        <h2 id="block">Warm-up</h2>
+        <button type="button" id="open-settings" class="ghost">Settings</button>
+      </header>
+      <div id="face" role="button" tabindex="0" aria-label="Timer. Tap to pause or start.">
+        <p id="paused-flag" hidden>Paused</p>
+        <p id="cue" aria-live="polite"></p>
+        <p id="subcue" hidden></p>
+        <div id="time">0:00</div>
+        <p id="next"></p>
       </div>
-      <div id="left">Time left 60:00</div>
+      <div class="meter">
+        <div id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Segment progress">
+          <span id="bar-fill"></span>
+        </div>
+        <div id="clocks">
+          <p id="elapsed">Elapsed 0:00</p>
+          <p id="left">Time left 60:00</p>
+        </div>
+        <p id="cycle" hidden>Cycle 1 of 5</p>
+      </div>
+      <div id="agenda-phone">
+        <div id="agenda-strip" role="navigation" aria-label="Class blocks"></div>
+        <button type="button" id="agenda-toggle" aria-expanded="false" aria-controls="agenda-sheet">Class plan</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="back" class="ghost">Back</button>
+        <button type="button" id="pause" class="primary">Pause</button>
+        <button type="button" id="skip" class="ghost">Skip</button>
+      </div>
     </div>
-    <div class="controls">
-      <button type="button" id="back" class="ghost">Back</button>
-      <button type="button" id="pause" class="primary">Pause</button>
-      <button type="button" id="skip" class="ghost">Skip</button>
-    </div>
+    <aside id="agenda" aria-label="Class agenda">
+      <h2>Class plan</h2>
+      <div id="agenda-list"></div>
+    </aside>
   </section>
 
   <section id="done" hidden>
@@ -589,6 +751,16 @@
       </div>
     </div>
   </section>
+</div>
+
+<div id="agenda-sheet" hidden>
+  <div class="agenda-panel" role="dialog" aria-modal="true" aria-labelledby="agenda-sheet-title">
+    <div class="agenda-panel-head">
+      <h2 id="agenda-sheet-title">Class plan</h2>
+      <button type="button" id="close-agenda" class="ghost">Close</button>
+    </div>
+    <div id="agenda-sheet-list"></div>
+  </div>
 </div>
 
 <div id="drawer" hidden>
@@ -2084,7 +2256,16 @@ var el = {
   next: document.getElementById("next"),
   bar: document.getElementById("bar"),
   barFill: document.getElementById("bar-fill"),
+  elapsed: document.getElementById("elapsed"),
   left: document.getElementById("left"),
+  cycle: document.getElementById("cycle"),
+  agenda: document.getElementById("agenda"),
+  agendaList: document.getElementById("agenda-list"),
+  agendaStrip: document.getElementById("agenda-strip"),
+  agendaToggle: document.getElementById("agenda-toggle"),
+  agendaSheet: document.getElementById("agenda-sheet"),
+  agendaSheetList: document.getElementById("agenda-sheet-list"),
+  closeAgenda: document.getElementById("close-agenda"),
   back: document.getElementById("back"),
   pause: document.getElementById("pause"),
   skip: document.getElementById("skip"),
@@ -2323,6 +2504,126 @@ function indexOfBlock(segments, name) {
     if (segments[i].block === name) return i;
   }
   return -1;
+}
+
+var BLOCK_SHORT = {
+  "Warm-up": "Warm",
+  "Stretch": "Stretch",
+  "Jump rope": "Rope",
+  "Shadowboxing": "Shadow",
+  "Gloves on": "Gloves",
+  "Bag rounds": "Bag",
+  "Finisher": "Finish",
+  "Core": "Core",
+  "Cool-down": "Cool"
+};
+
+var agendaKey = "";
+
+function sessionBlocks(segments) {
+  var blocks = [];
+  var i;
+  for (i = 0; i < (segments || []).length; i++) {
+    var name = segments[i].block;
+    if (!blocks.length || blocks[blocks.length - 1].name !== name) {
+      blocks.push({ name: name, seconds: 0 });
+    }
+    blocks[blocks.length - 1].seconds += segments[i].seconds;
+  }
+  return blocks;
+}
+
+function bagCycleNumber(segments, index) {
+  var seg = segments && segments[index];
+  var i;
+  var cycle = 0;
+  var inBag = false;
+  if (!seg || seg.block !== "Bag rounds") return 0;
+  if (seg.type === "cardio" && seg.cardioBreak != null) return seg.cardioBreak + 1;
+  for (i = 0; i <= index; i++) {
+    if (segments[i].block !== "Bag rounds") continue;
+    if (segments[i].type === "bag") {
+      if (!inBag) {
+        cycle += 1;
+        inBag = true;
+      }
+    } else {
+      inBag = false;
+    }
+  }
+  if (seg.type === "break") return 5;
+  return cycle > 0 ? cycle : 1;
+}
+
+function agendaButton(block, currentName, compact) {
+  var button = document.createElement("button");
+  var time = document.createElement("span");
+  button.type = "button";
+  button.className = (compact ? "agenda-chip" : "agenda-row") + (block.name === currentName ? " on" : "");
+  button.setAttribute("aria-current", block.name === currentName ? "true" : "false");
+  button.setAttribute("aria-label", block.name + ", planned " + formatClock(block.seconds * 1000));
+  if (compact) {
+    button.textContent = BLOCK_SHORT[block.name] || block.name;
+  } else {
+    button.appendChild(document.createTextNode(block.name));
+    time.className = "agenda-time";
+    time.textContent = formatClock(block.seconds * 1000);
+    button.appendChild(time);
+  }
+  button.addEventListener("click", function (blockName) {
+    return function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeAgendaSheet();
+      jumpToBlock(blockName);
+    };
+  }(block.name));
+  return button;
+}
+
+function fillAgendaList(node, blocks, currentName, compact) {
+  var i;
+  if (!node) return;
+  node.textContent = "";
+  for (i = 0; i < blocks.length; i++) {
+    node.appendChild(agendaButton(blocks[i], currentName, compact));
+  }
+}
+
+function closeAgendaSheet() {
+  if (!el.agendaSheet) return;
+  el.agendaSheet.hidden = true;
+  if (el.agendaToggle) el.agendaToggle.setAttribute("aria-expanded", "false");
+}
+
+function openAgendaSheet() {
+  if (!el.agendaSheet) return;
+  el.agendaSheet.hidden = false;
+  if (el.agendaToggle) el.agendaToggle.setAttribute("aria-expanded", "true");
+}
+
+function renderAgenda(seg) {
+  var segments = session && session.segments ? session.segments : [];
+  var blocks = sessionBlocks(segments);
+  var currentName = seg ? seg.block : "";
+  var key = currentName + "|" + blocks.map(function (block) {
+    return block.name + ":" + block.seconds;
+  }).join(",");
+  var cycle = bagCycleNumber(segments, state.index);
+  if (el.cycle) {
+    if (cycle) {
+      el.cycle.hidden = false;
+      el.cycle.textContent = "Cycle " + cycle + " of 5";
+    } else {
+      el.cycle.hidden = true;
+      el.cycle.textContent = "";
+    }
+  }
+  if (key === agendaKey) return;
+  agendaKey = key;
+  fillAgendaList(el.agendaList, blocks, currentName, false);
+  fillAgendaList(el.agendaStrip, blocks, currentName, true);
+  fillAgendaList(el.agendaSheetList, blocks, currentName, false);
 }
 
 function elapsedNow() {
@@ -2642,6 +2943,8 @@ function showScreen(name) {
   el.capture.hidden = name !== "capture";
   if (name !== "session") {
     state.shownType = "idle";
+    agendaKey = "";
+    closeAgendaSheet();
     el.app.setAttribute("data-type", "idle");
     el.theme.setAttribute("content", "#09090b");
     document.title = name === "done" ? "Class complete" : name === "capture" ? "Capture sub-routine" : "Heavy Bag Coach";
@@ -2679,7 +2982,9 @@ function render(loc, remainMs) {
   el.barFill.style.width = (frac * 100) + "%";
   el.bar.setAttribute("aria-valuenow", String(Math.round(frac * 100)));
   var elapsed = loc.segStartMs + loc.segElapsedMs;
+  if (el.elapsed) el.elapsed.textContent = "Elapsed " + formatElapsed(elapsed);
   el.left.textContent = "Time left " + formatClock(session.totalMs - elapsed);
+  renderAgenda(seg);
   el.pause.textContent = state.running ? "Pause" : "Start";
   el.pausedFlag.hidden = !!state.running;
 }
@@ -2879,6 +3184,7 @@ function beginResume(saved) {
 
 function jumpToBlock(name) {
   closeDrawer();
+  closeAgendaSheet();
   ensureAudio();
   if (!session || state.screen !== "session") {
     var preview = plannedWorkout(settings.subroutineIds, false, Math.random, collectBagCombos(settings.subroutineIds, false, Math.random));
@@ -3405,6 +3711,15 @@ el.reviewAdd.addEventListener("click", function () {
 });
 el.openSettings.addEventListener("click", openDrawer);
 el.closeSettings.addEventListener("click", closeDrawer);
+el.agendaToggle.addEventListener("click", function (event) {
+  event.stopPropagation();
+  if (el.agendaSheet.hidden) openAgendaSheet();
+  else closeAgendaSheet();
+});
+el.closeAgenda.addEventListener("click", closeAgendaSheet);
+el.agendaSheet.addEventListener("click", function (event) {
+  if (event.target === el.agendaSheet) closeAgendaSheet();
+});
 el.drawer.addEventListener("click", function (event) {
   if (event.target === el.drawer) closeDrawer();
 });
@@ -3481,6 +3796,7 @@ document.addEventListener("keydown", function (event) {
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
   if (event.key === "Escape") {
     closeDrawer();
+    closeAgendaSheet();
     if (state.screen === "capture") closeCapture();
     return;
   }

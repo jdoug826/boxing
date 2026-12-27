@@ -1,3 +1,19 @@
+## 2026-12-27 00:40 (EST) - Add class agenda, elapsed time, and bag cycle
+
+- **Request:** Implement QC item 3: add a class agenda, elapsed time, and bag cycle on the session screen. Start from current main after PR 3, PR 5, and PR 6. Do not merge or include PR 4. Keep Heavy Bag Class at 60:00 and 92 segments when no sub-routine is selected. Keep gym punch numbers, the picker, and the layout fixes. Stay a web app. Bump the service worker cache. Log the change so it can be rolled back. Open a PR. If the change is clean and the default class is still 60:00, merge it.
+- **Result:** The session screen now shows a compact agenda of the nine blocks with planned times, marks the current block, and shows elapsed class time plus Time left. During bag rounds it shows cycle `n of 5`. On iPad and desktop the agenda sits on the empty right side. On iPhone the countdown stays the hero, with a short block strip and a tap-to-open Class plan under it. A tap on a block jumps there, same as Settings jumps. Empty selection still starts Heavy Bag Class at 60:00 and 92 segments. Selecting only the Tony set still makes the class 50:10 and 77 segments, and the agenda then shows Bag rounds as 10:10. Punch numbering, the picker, and the layout fixes stay. The service worker cache is `heavy-bag-coach-v7`. Rollback is to revert this change and restore cache `heavy-bag-coach-v6`. PR 4 was left open.
+- **Files:**
+  - `index.html` — session agenda, elapsed time, bag cycle, iPhone strip and Class plan, tap-to-jump
+  - `sw.js` — cache name `heavy-bag-coach-v7`
+  - `HANDOFF.md` — agenda behavior, cache, rollback, and Pages note
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — agenda snapshot
+  - `handoff/FILES.md` — `index.html` and status descriptions
+- **Deviations from spec:** iPhone uses both a short block strip and a tap-to-open Class plan, so planned times stay readable without crowding the countdown. Agenda planned times follow the current session, so a Tony set shortens Bag rounds from 20:00 to 10:10. The work is on `cursor/session-agenda-ac39` with a pull request, not pushed straight to `main`. After `main` recorded the picker as live, this branch was rebased onto that handoff commit and kept the picker-live wording.
+- **Tests:** `node --check` on the inline script and `sw.js`. Default class still 92 segments and 3600 seconds. Empty picker showed 60:00. Selecting the Tony set showed 50:10 and 77 segments; bag calls used the four corrected combos. Clearing the selection restored 60:00. Headless Chrome iPhone 390×844 and 844×390, iPad 820×1180 and 1180×820, and desktop 1280×800: elapsed time advanced, Time left stayed, bag jump showed Cycle 1 of 5, agenda or strip marked the current block, tap-to-jump and Settings jumps both worked, countdown stayed fully visible, SHADOWBOXING stayed clear of Settings. Favicon 404s are unchanged. No JS exceptions.
+- **Open questions / known issues:** Not checked on a physical iPhone or iPad. Live Pages does not have the agenda until this pull request is merged. PR 4 stays unmerged.
+- **Suggested next step:** Confirm the default class is still 60:00, then merge if the change is clean. After merge, recheck the Pages URL on iPhone, iPad, and desktop.
+
 ## 2026-12-27 00:36 (EST) - Record sub-routine picker as merged and live
 
 - **Request:** After rebasing and merging PR 3, report the merge commit and whether the live site has the picker. Keep the layout-live wording. Do not merge PR 4.
