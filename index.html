@@ -1989,52 +1989,152 @@ function countBeep() {
   tone(740, audioCtx.currentTime, 0.12, settings.volume * 0.42);
 }
 
+var JAB_MARKS_KEY = "hbcoach-jab-voices";
+var NOVELTY_VOICE = /(?:^|[^a-z])(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|wobble|good news|hysterical|jester|pipe organ|organ|princess|superstar|trinoids|whisper|zarvox)(?:[^a-z]|$)/i;
+var NOVELTY_URI = /voice\.(albert|badnews|bahh|bells|boing|bubbles|cellos|deranged|goodnews|hysterical|pipeorgan|princess|trinoids|whisper|zarvox|junior)/i;
+var jabMarks = loadJabMarks();
+var jabProbeBusy = false;
+
+function loadJabMarks() {
+  try {
+    var raw = localStorage.getItem(JAB_MARKS_KEY);
+    var data = raw ? JSON.parse(raw) : {};
+    return data && typeof data === "object" ? data : {};
+  } catch (err) {
+    return {};
+  }
+}
+
+function saveJabMarks() {
+  try { localStorage.setItem(JAB_MARKS_KEY, JSON.stringify(jabMarks)); } catch (err) {}
+}
+
+function jabMark(uri) {
+  return jabMarks[uri] || "";
+}
+
+function isEnglishVoice(voice) {
+  var lang = String((voice && voice.lang) || "").toLowerCase().replace(/_/g, "-");
+  return lang === "en" || lang.indexOf("en-") === 0;
+}
+
+function isNoveltyVoice(voice) {
+  var name = String((voice && voice.name) || "");
+  var uri = String((voice && voice.voiceURI) || "");
+  return NOVELTY_VOICE.test(name) || NOVELTY_URI.test(uri) || /novelty/i.test(name) || /novelty/i.test(uri);
+}
+
+function isCoachVoice(voice) {
+  return isEnglishVoice(voice) && !isNoveltyVoice(voice);
+}
+
+function coachVoices(list) {
+  var out = [];
+  for (var i = 0; i < (list || []).length; i++) {
+    if (isCoachVoice(list[i])) out.push(list[i]);
+  }
+  return out;
+}
+
 function voiceScore(voice) {
   var name = voice.name || "";
   var lang = (voice.lang || "").toLowerCase();
   var score = 0;
+  if (!isCoachVoice(voice)) return -1;
   if (lang.indexOf("en-gb") === 0) score += 100;
   else if (lang.indexOf("en-us") === 0) score += 80;
   else if (lang.indexOf("en") === 0) score += 40;
-  if (/enhanced|premium/i.test(name)) score += 60;
+  if (/enhanced|premium/i.test(name)) score += 20;
+  if (jabMark(voice.voiceURI) === "word") score += 50;
+  if (jabMark(voice.voiceURI) === "spell") score -= 200;
   return score;
 }
 
 function bestVoice(list) {
+  var usable = coachVoices(list);
+  var preferred = [];
+  var i;
+  for (i = 0; i < usable.length; i++) {
+    if (jabMark(usable[i].voiceURI) !== "spell") preferred.push(usable[i]);
+  }
+  var pool = preferred.length ? preferred : usable;
   var best = null;
   var bestScore = -1;
-  for (var i = 0; i < list.length; i++) {
-    var score = voiceScore(list[i]);
+  for (i = 0; i < pool.length; i++) {
+    var score = voiceScore(pool[i]);
     if (score > bestScore) {
       bestScore = score;
-      best = list[i];
+      best = pool[i];
     }
   }
   return best;
 }
 
-function isBetterVoice(voice) {
-  var lang = String((voice && voice.lang) || "").toLowerCase();
-  var name = String((voice && voice.name) || "");
-  if (lang.indexOf("en-gb") !== 0 && lang.indexOf("en-us") !== 0) return false;
-  return /enhanced|premium/i.test(name);
-}
-
-function betterVoiceInstalled() {
-  var list = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-  for (var i = 0; i < list.length; i++) {
-    if (isBetterVoice(list[i])) return true;
-  }
-  return false;
-}
-
 function updateVoiceHint() {
   if (!el.voiceHint) return;
-  if (betterVoiceInstalled()) {
-    el.voiceHint.textContent = "A clearer Enhanced or Premium English voice is installed.";
-  } else {
-    el.voiceHint.textContent = "On iPad: Settings, Accessibility, Spoken Content, Voices, English. Download an Enhanced or Premium voice, then reopen the coach.";
+  var voice = chosenVoice();
+  if (voice && jabMark(voice.voiceURI) === "spell") {
+    el.voiceHint.textContent = "This voice spells jab. Pick another English voice, then tap Preview.";
+    return;
   }
+  el.voiceHint.textContent = "Safari voices can still sound robotic. Preview, and keep a voice that says jab as a word.";
+}
+
+function classifyJabDuration(ms) {
+  if (!(ms > 0)) return "";
+  return ms >= 900 ? "spell" : "word";
+}
+
+function probeJabVoice(voice, done) {
+  if (!voice || !window.speechSynthesis || jabProbeBusy) {
+    if (done) done();
+    return;
+  }
+  if (jabMark(voice.voiceURI) === "word" || jabMark(voice.voiceURI) === "spell") {
+    if (done) done();
+    return;
+  }
+  jabProbeBusy = true;
+  var finished = false;
+  var started = 0;
+  function finish(mark) {
+    if (finished) return;
+    finished = true;
+    jabProbeBusy = false;
+    if (mark) {
+      jabMarks[voice.voiceURI] = mark;
+      saveJabMarks();
+    }
+    if (done) done();
+  }
+  var utter;
+  try {
+    try { window.speechSynthesis.cancel(); } catch (err) {}
+    utter = new SpeechSynthesisUtterance("jab");
+    utter.voice = voice;
+    utter.lang = voice.lang || "en-US";
+    utter.rate = 1;
+    utter.volume = 0.01;
+  } catch (err) {
+    finish("");
+    return;
+  }
+  utter.onstart = function () { started = performance.now(); };
+  utter.onend = function () {
+    var ms = started ? performance.now() - started : 0;
+    finish(classifyJabDuration(ms));
+  };
+  utter.onerror = function () { finish(""); };
+  setTimeout(function () {
+    if (finished) return;
+    try {
+      window.speechSynthesis.resume();
+      window.speechSynthesis.speak(utter);
+    } catch (err) {
+      finish("");
+    }
+  }, 40);
+  setTimeout(function () { finish(""); }, 2200);
 }
 
 function previewVoice() {
@@ -2043,14 +2143,18 @@ function previewVoice() {
   settings.rate = clampRate(el.rate.value);
   settings.volume = clampVol(el.vol.value);
   saveSettings();
-  speak("Hands up. Jab, cross. Move your feet.");
+  var voice = chosenVoice();
+  probeJabVoice(voice, function () {
+    fillVoices();
+    speak("Hands up. Jab, cross. Move your feet.");
+  });
 }
 
 function chosenVoice() {
   var list = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
   if (settings.voiceURI) {
     for (var i = 0; i < list.length; i++) {
-      if (list[i].voiceURI === settings.voiceURI) return list[i];
+      if (list[i].voiceURI === settings.voiceURI && isCoachVoice(list[i])) return list[i];
     }
   }
   return bestVoice(list);
@@ -2066,7 +2170,7 @@ function speak(text) {
   utter.rate = clampRate(settings.rate);
   utter.volume = clampVol(settings.volume);
   if (voice) {
-    utter.voice = voice;
+    try { utter.voice = voice; } catch (err) {}
     utter.lang = voice.lang || "en-GB";
   } else {
     utter.lang = "en-GB";
@@ -2400,7 +2504,7 @@ function renderResume() {
 }
 
 function fillVoices() {
-  var voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  var voices = coachVoices(window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
   var current = settings.voiceURI;
   el.voice.textContent = "";
   var auto = document.createElement("option");
@@ -2412,11 +2516,16 @@ function fillVoices() {
     var voice = sorted[i];
     var option = document.createElement("option");
     option.value = voice.voiceURI;
-    option.textContent = voice.name + " (" + voice.lang + ")";
+    option.textContent = voice.name + " (" + voice.lang + ")" +
+      (jabMark(voice.voiceURI) === "spell" ? " · spells jab" : "");
     el.voice.appendChild(option);
   }
   el.voice.value = current;
-  if (el.voice.value !== current) el.voice.value = "";
+  if (el.voice.value !== current) {
+    el.voice.value = "";
+    settings.voiceURI = "";
+    saveSettings();
+  }
   updateVoiceHint();
 }
 
