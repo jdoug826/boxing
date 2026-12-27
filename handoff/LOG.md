@@ -1,3 +1,17 @@
+## 2026-12-27 11:44 (EST) - Google cue render **INCOMPLETE**
+
+- **Request:** Confirm the Cloud Agent runtime secret `GOOGLE_TTS_API_KEY` is present, render “Jab. Circle the bag.” with `en-GB-Chirp3-HD-Charon`, keep Charon only if jab is a word, then render the cue library as audio files. Do not print, commit, or ask for the key. Do not call Google live during class. Do not merge unless asked.
+- **Result:** **INCOMPLETE.** The secret name is not present on this already-running agent. No Text-to-Speech call was made. No audio file was written. Jab was not checked. The app still uses Safari speech. The live site was not changed. Cost: US$0.
+- **Files:**
+  - `HANDOFF.md` — recorded that the render is still blocked
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — same blocked status
+  - `handoff/FILES.md` — no app file change
+- **Deviations from spec:** The jab render and the cue library did not start, because this agent cannot see a secret added after it started. The key was not requested in chat.
+- **Tests:** Checked the process environment, the parent process, and a login shell for the secret name only. Result: `GOOGLE_TTS_API_KEY` missing. No API request was sent.
+- **Open questions / known issues:** Secrets are injected when a cloud agent starts. A new agent is required before the jab line can be rendered. Pull request `#4` stays unmerged.
+- **Suggested next step:** Start a new cloud agent and ask it to confirm the secret name is present, then render the jab line first. Do not paste the key.
+
 ## 2026-12-27 00:41 (EST) - Record class agenda as merged and live
 
 - **Request:** After merging the session agenda, record whether Pages has it. Keep the 60:00 default, picker, layout fixes, and rollback note. Do not merge PR 4.

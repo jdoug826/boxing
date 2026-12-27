@@ -89,6 +89,7 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 - Raw log: `https://raw.githubusercontent.com/jdoug826/boxing-coach/main/handoff/LOG.md`
 - The earlier local commits (`00727be`, `5bfff5e`) are gone with the old machine. This restore starts a new git history. The first published commit is `d0c1f89`.
 - Pull request `#4` stays open and unmerged. It only records a blocked Google voice render.
+- A later Google cue render is also **INCOMPLETE**. On 2026-12-27 11:44 (EST) the runtime secret name `GOOGLE_TTS_API_KEY` was not present on the already-running agent, so no jab line was rendered, no audio was added, and the app still uses Safari speech. The key must stay off this public repo and the live page.
 
 ## Known limitations
 
@@ -112,5 +113,6 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 1. On the iPad, open `https://jdoug826.github.io/boxing-coach/`, leave the picker empty and confirm Heavy Bag Class is still 60:00, start, and confirm the right-side agenda, elapsed time, and bag cycle `n of 5`. Select the Tony set and confirm Bag rounds shows 10:10. Reload once if a home-screen copy still shows cache `v6`.
 2. Open `https://jdoug826.github.io/boxing-coach/` on the iPhone and iPad, in portrait and landscape. Confirm the countdown, SHADOWBOXING, landscape Resume/Settings, Settings pause, Done elapsed time, and the iPhone block strip. Reload once if a home-screen copy still shows the previous layout.
 3. On the iPad, open Settings, confirm the voice list is English only, tap Preview, and keep a voice that says jab as a word. Then tap Start, confirm the class speaks, Add to Home Screen, and reopen in airplane mode. If Safari still sounds too robotic, the next speech option is recorded cue lines, not a live paid voice.
-4. Do not add the 57-combo set until its open flags are cleared. Leave the 70-combo mitt video out. Leave pull request `#4` unmerged.
-5. Later, if John asks, call saved sub-routines into routines A–G. Do not change punch numbering without an explicit request.
+4. Start a new cloud agent so it can see the saved Text-to-Speech secret, then render “Jab. Circle the bag.” first. Do not paste the key. Leave pull request `#4` unmerged until that render is done.
+5. Do not add the 57-combo set until its open flags are cleared. Leave the 70-combo mitt video out.
+6. Later, if John asks, call saved sub-routines into routines A–G. Do not change punch numbering without an explicit request.
