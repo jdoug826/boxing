@@ -4,18 +4,35 @@
 - **Result:** The class screen has an **End class** button. It stops the clock and asks `End this class?`, with **Keep going** and **End class**. Keep going returns to the running or paused class. Ending goes to a Done screen that says `Class ended.` and shows the time trained, and Resume no longer offers that class. Completed and ended classes of a minute or more are saved on the device. The start screen shows the last class under Start, and **Class history** opens the list, with **Clear history** behind a confirm. Ending a class plays no speech. The pull request was not merged.
 - **Files:**
   - `index.html` — End class, the shared confirm, trained-time tracking, class history, and Done wording
-  - `sw.js` — cache name `heavy-bag-coach-v16`
+  - `sw.js` — cache name `heavy-bag-coach-v17`, one past `main` after the voice menu pull request `#18` merged
   - `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md` — End class and history notes
-  - `handoff/archive/LOG-2026-12.md` — oldest log entry moved out of `LOG.md`
+  - `handoff/archive/LOG-2026-12.md` — oldest log entries moved out of `LOG.md`
 - **Deviations from spec:**
   - The Done screen now shows time trained for completed classes too. Before, it showed the class position, which counted skipped moves. A full class with no skips still reads 60:00.
   - A class that reaches the end with less than 90% of its planned time trained is shown and saved as `Finished with skips`, with the real trained time. It plays no closing line, because the only recorded one says the class is complete. 90% or more is `Completed`.
   - A bag routine is listed once one of its combos has been worked for 10 seconds, or half the combo if that is shorter. Ending early also marks those combos as used in the rotation, so the next class moves on to others.
   - On short, wide screens, End class and Class plan share one row with the block buttons, so the clock keeps its room.
   - The list keeps the newest 50 classes.
-- **Tests:** `node --check` on the inline script and `sw.js`. A headless Chrome script passed all 200 checks. At 390×844, 844×390, 820×1180, and 960×540 it covered complete, end early, cancel from running and paused, skip, reload, resume, reload during the confirm, history, and clear. It checked 53:59 (skips), 54:00, and 54:01 (completed) of 60:00, and a class saved by the previous version. It also covered keyboard only, corrupt history, corrupt saved class, full storage, and blocked storage. The class screen stayed one window tall in every size, and Start stayed visible at 390×844. 40 default plans stayed 60:00 with chapters together. The page reloaded offline from the new cache.
+- **Tests:** `node --check` on the inline script and `sw.js`. A headless Chrome script passed all 200 checks. At 390×844, 844×390, 820×1180, and 960×540 it covered complete, end early, cancel from running and paused, skip, reload, resume, reload during the confirm, history, and clear. It checked 53:59 (skips), 54:00, and 54:01 (completed) of 60:00, and a class saved by the previous version. It also covered keyboard only, corrupt history, corrupt saved class, full storage, and blocked storage. The class screen stayed one window tall in every size, and Start stayed visible at 390×844. 40 default plans stayed 60:00 with chapters together. The page reloaded offline from the new cache. All checks were run again after merging `main` with `#18`.
 - **Open questions / known issues:** Not checked on a physical iPhone, iPad, or Fire Stick. A class saved by the previous version has no trained time, so after an update it counts only from the moment it is resumed, and it can read `Finished with skips` even when nothing was skipped. A class that is left without ending it, then replaced with a new start, is not recorded. History stays on one browser and one device. With `?fast=`, history records class-clock time.
 - **Suggested next step:** QC the pull request. If another pull request that changes `sw.js` merges first, raise this cache name to one past `main`.
+
+## 2026-12-28 09:25 (EST) - Hide the extra voice names
+
+- **Request:** Remove the voice picker from Settings. Keep Preview and make it clear there is one coach voice. Keep device speech as the silent fallback with an automatic English voice, and do not let an old saved voice choice break anything. Do not merge.
+- **Result:** Settings shows one **Preview coach voice** button and no voice list. If a recorded clip is missing or fails, the app picks the best installed English voice. A saved voice choice is ignored and is dropped the next time settings are saved. Speech rate, volume, and beeps are unchanged. The class, punch numbers, and 60:00 default are unchanged. No speech was rendered. The pull request was not merged.
+- **Files:**
+  - `index.html` — voice menu, its helper text, and its code removed; Preview relabeled
+  - `sw.js` — cache name `heavy-bag-coach-v16`, one past `main` after the icon pull request `#17` merged
+  - `HANDOFF.md` — one status line for this change
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — one voice line and the updated time
+  - `handoff/FILES.md` — branch cache `v16` and the new archive file
+  - `handoff/archive/LOG-2026-12.md` — oldest log entry moved out of `LOG.md`
+- **Deviations from spec:** The automatic choice no longer gives extra points to a voice because Preview once heard it say “jab” as a word. Those points could keep a poor voice that someone had previewed ahead of a better one, with no menu left to change it. Voices that spell out “jab” are still avoided. The app also asks for the voice list at load, which the menu used to do, because Chrome returns an empty list the first time.
+- **Tests:** `node --check` on the inline script and `sw.js`. Headless Chrome at 390×844 and 960×540 with old saved settings: no voice list, Settings scrolled as the document, no sideways overflow, and Preview played the recorded clip at the saved rate and volume. With the Preview clip forced to fail as a 404 and as a corrupt file, and with five kinds of old saved voice, the line was spoken once by the best English voice. With every clip failing, the first class line also fell back. Beeps, sliders, class start, pause and resume from Settings, the 60:00 plan, cache `v16`, and an offline reload passed. After merging `main` with the icons, all checks were run again: the six icon files loaded online and offline, and there was no favicon 404. No page errors. The device voices were simulated, because the test browser has none installed.
+- **Open questions / known issues:** Fallback speech was not heard on a real device. Not checked on a physical iPhone, iPad, or Fire Stick. Older lines in `HANDOFF.md` and `handoff/STATUS.md` still call pull request `#16` unmerged; they were left alone to keep this change separate.
+- **Suggested next step:** QC this pull request before any merge.
 
 ## 2026-12-28 09:21 (EST) - Add the app icon set
 
@@ -378,16 +395,3 @@
 - **Tests:** Parser checks for the 8-combo example. Browser flow on localhost: empty paste error, 8×40s review, edit seconds, save, reload, picker still 60:00.
 - **Open questions / known issues:** Saved sub-routines are not playable yet.
 - **Suggested next step:** Use capture on a real combo list.
-
-## 2026-12-25 16:00 (EST) - Publish public repo and Pages
-
-- **Request:** After GitHub login, create public `jdoug826/boxing-coach`, push `main`, enable Pages from `main` / root, and report the live URL and the raw `handoff/LOG.md` URL.
-- **Result:** Login succeeded. The public repo was created and `main` was pushed. Pages was enabled from `main` / root and finished building. `https://jdoug826.github.io/boxing-coach/` returned HTTP 200 with the Heavy Bag Coach page. `https://raw.githubusercontent.com/jdoug826/boxing-coach/main/handoff/LOG.md` returned HTTP 200. Handoff notes were then updated to say the site is live.
-- **Files:**
-  - `HANDOFF.md` — status changed from unpublished to live
-  - `handoff/LOG.md` — this entry
-  - `handoff/STATUS.md` — live URL and raw log URL
-- **Deviations from spec:** `gh auth login` rejected the token because it lacked `read:org`. The same token, which has `repo` scope, was used through `GH_TOKEN` instead. No workout content was changed.
-- **Tests:** Pages API status `built`. Site HTTP 200, title `Heavy Bag Coach`. Raw log HTTP 200. Remote `main` contains `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, and `handoff/FILES.md`.
-- **Open questions / known issues:** The iPad has not yet been rechecked on the HTTPS Pages URL. Offline install still needs that HTTPS visit.
-- **Suggested next step:** Open the Pages URL on the iPad, tap Start, confirm speech, then Add to Home Screen and retry in airplane mode.

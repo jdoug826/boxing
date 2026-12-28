@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE = "heavy-bag-coach-v16";
+var CACHE = "heavy-bag-coach-v17";
 var FILES = [
   "index.html",
   "manifest.webmanifest",
