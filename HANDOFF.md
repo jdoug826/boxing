@@ -82,7 +82,8 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 
 ## Current status
 
-- The app icon set is on branch `cursor/app-icons-61bc`, cache `heavy-bag-coach-v15`. It is not live until its pull request is merged. It fixes the favicon 404 and does not change the class.
+- Settings no longer lists voice names. There is one recorded coach voice, and **Preview coach voice** plays it. If a clip is missing or fails, the app picks the best installed English voice by itself. Old saved voice choices are ignored. This is on branch `cursor/hide-voice-picker-87be`, cache `heavy-bag-coach-v16`, in pull request `#18`, and is not live until that pull request is merged. Pull requests `#16` and `#17` are merged.
+- The app icon set is merged in pull request `#17` and live with cache `heavy-bag-coach-v15`. It fixes the favicon 404 and does not change the class.
 - Pull request `#16` turns every bag routine on at load, keeps each included chapter’s combos together, plans by each combo’s own time, adds lead-ins, and keeps a default class at exactly 60:00.
 - Chapter checks: 40 all-on classes stayed 60:00 with 750 seconds of work, kept each chapter in one block and in source order, used 3 to 5 chapters, and never ran more than 180 seconds of combo work without cardio. Each routine alone, and all off, stayed 60:00. 30, 45, 75, and 90 minute classes landed within 45 seconds. Rotation used all 11 chapters and all 38 unique combos in 4 classes. Resume restored the same plan. An old empty selection still loaded with everything on.
 - In Chrome, a fresh load with only Advanced Combos on started a 60:00 class that played that chapter in source order, with no built-in filler. After that class, the chain stayed withheld for the next two classes and returned on the class after that.
