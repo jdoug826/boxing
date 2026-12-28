@@ -4,16 +4,36 @@
 - **Result:** Settings shows one **Preview coach voice** button and no voice list. If a recorded clip is missing or fails, the app picks the best installed English voice. A saved voice choice is ignored and is dropped the next time settings are saved. Speech rate, volume, and beeps are unchanged. The class, punch numbers, and 60:00 default are unchanged. No speech was rendered. The pull request was not merged.
 - **Files:**
   - `index.html` — voice menu, its helper text, and its code removed; Preview relabeled
-  - `sw.js` — cache name `heavy-bag-coach-v15`
+  - `sw.js` — cache name `heavy-bag-coach-v16`, one past `main` after the icon pull request `#17` merged
   - `HANDOFF.md` — one status line for this change
   - `handoff/LOG.md` — this entry
   - `handoff/STATUS.md` — one voice line and the updated time
-  - `handoff/FILES.md` — branch cache `v15`
-  - `handoff/archive/LOG-2026-11.md` — oldest log entry moved out of `LOG.md`
+  - `handoff/FILES.md` — branch cache `v16` and the new archive file
+  - `handoff/archive/LOG-2026-12.md` — oldest log entry moved out of `LOG.md`
 - **Deviations from spec:** The automatic choice no longer gives extra points to a voice because Preview once heard it say “jab” as a word. Those points could keep a poor voice that someone had previewed ahead of a better one, with no menu left to change it. Voices that spell out “jab” are still avoided. The app also asks for the voice list at load, which the menu used to do, because Chrome returns an empty list the first time.
-- **Tests:** `node --check` on the inline script and `sw.js`. Headless Chrome at 390×844 and 960×540 with old saved settings: no voice list, Settings scrolled as the document, no sideways overflow, and Preview played the recorded clip at the saved rate and volume. With the Preview clip forced to fail as a 404 and as a corrupt file, and with five kinds of old saved voice, the line was spoken once by the best English voice. With every clip failing, the first class line also fell back. Beeps, sliders, class start, pause and resume from Settings, the 60:00 plan, cache `v15`, and an offline reload passed. No page errors. The device voices were simulated, because the test browser has none installed.
+- **Tests:** `node --check` on the inline script and `sw.js`. Headless Chrome at 390×844 and 960×540 with old saved settings: no voice list, Settings scrolled as the document, no sideways overflow, and Preview played the recorded clip at the saved rate and volume. With the Preview clip forced to fail as a 404 and as a corrupt file, and with five kinds of old saved voice, the line was spoken once by the best English voice. With every clip failing, the first class line also fell back. Beeps, sliders, class start, pause and resume from Settings, the 60:00 plan, cache `v16`, and an offline reload passed. After merging `main` with the icons, all checks were run again: the six icon files loaded online and offline, and there was no favicon 404. No page errors. The device voices were simulated, because the test browser has none installed.
 - **Open questions / known issues:** Fallback speech was not heard on a real device. Not checked on a physical iPhone, iPad, or Fire Stick. Older lines in `HANDOFF.md` and `handoff/STATUS.md` still call pull request `#16` unmerged; they were left alone to keep this change separate.
 - **Suggested next step:** QC this pull request before any merge.
+
+## 2026-12-28 09:21 (EST) - Add the app icon set
+
+- **Request:** The app had no icons and logged a favicon 404. Add an original glove or heavy bag icon set, wire it into the page, the manifest, and the service worker with relative paths, and open one pull request. Do not merge. Do not change class behavior or spoken lines.
+- **Result:** The app now has an original boxing glove icon, `#ff9f1c` orange with a `#f7f7f5` cuff on `#09090b`, with no text. The page, manifest, and offline cache all use it, and the favicon 404 is gone. Class behavior, spoken lines, and cue audio did not change. The pull request was not merged.
+- **Files:**
+  - `icons/icon.svg` — icon source, also the SVG favicon
+  - `icons/apple-touch-icon.png` — 180×180, opaque, square corners
+  - `icons/icon-192.png`, `icons/icon-512.png` — manifest icons
+  - `icons/icon-maskable-512.png` — manifest maskable icon, artwork at 90% scale
+  - `favicon.ico` — 16, 32, and 48 px favicon
+  - `index.html` — three icon links in the head
+  - `manifest.webmanifest` — `icons` list
+  - `sw.js` — six icon files precached; cache name `heavy-bag-coach-v15`
+  - `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md` — icon notes
+  - `handoff/archive/LOG-2026-11.md` — oldest log entry moved out of `LOG.md`
+- **Deviations from spec:** `favicon.ico` sits at the repo root rather than in `icons/`, so a browser that asks for `/favicon.ico` on a custom domain also finds it.
+- **Tests:** `node --check` on `sw.js`. Served from `/boxing/` and from the root, all six icon files returned 200. The manifest parsed with no Chrome errors, and image sizes matched. The maskable artwork stays within 38.5% of the width from center, inside the 40% safe zone. In headless Chrome at 390×844, the previous `main` requested `/favicon.ico` and got 404; this branch had no failed requests and no console errors. With the server stopped, the page reloaded from cache `heavy-bag-coach-v15`, all six icons loaded, and Start opened a class.
+- **Open questions / known issues:** Not checked on a physical iPhone, iPad, or Fire Stick. An existing home-screen shortcut may keep its old picture until it is removed and added again. Live Pages served `heavy-bag-coach-v14` at the time of this entry; older lines in `HANDOFF.md` and `handoff/STATUS.md` still say `v11` and were left alone because other work is updating those notes.
+- **Suggested next step:** QC the icon pull request. If another pull request that changes `sw.js` merges first, raise this cache name to one past `main`.
 
 ## 2026-12-28 00:49 (EST) - Offer the Advanced chain on a fresh load
 
@@ -369,22 +389,3 @@
 - **Tests:** Pages API status `built`. Site HTTP 200, title `Heavy Bag Coach`. Raw log HTTP 200. Remote `main` contains `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, and `handoff/FILES.md`.
 - **Open questions / known issues:** The iPad has not yet been rechecked on the HTTPS Pages URL. Offline install still needs that HTTPS visit.
 - **Suggested next step:** Open the Pages URL on the iPad, tap Start, confirm speech, then Add to Home Screen and retry in airplane mode.
-
-## 2026-12-25 15:54 (EST) - Restore repo and write handoff
-
-- **Request:** Create `HANDOFF.md`, keep `handoff/LOG.md`, `handoff/STATUS.md`, and `handoff/FILES.md` in sync, update `.cursor/rules` so later sessions refresh those notes in both Claude format and tool-agnostic notes, commit to `main`, then publish a public GitHub repo and Pages.
-- **Result:** `/agent/boxing-coach` and its git history were missing on this machine. The three app files were restored from the Project store copy. `HANDOFF.md` was written, the three handoff files were synced to it, and both rules were saved. GitHub Pages is not live. The public repo has not been pushed.
-- **Files:**
-  - `index.html` — restored coach app
-  - `manifest.webmanifest` — restored manifest
-  - `sw.js` — restored offline cache
-  - `HANDOFF.md` — tool-agnostic project handoff
-  - `handoff/LOG.md` — this log
-  - `handoff/STATUS.md` — current snapshot
-  - `handoff/FILES.md` — file tree
-  - `.cursor/rules/claude-handoff.mdc` — Claude log rule, restored
-  - `.cursor/rules/project-handoff.mdc` — rule to keep `HANDOFF.md` and the handoff files current, in tool-agnostic language
-- **Deviations from spec:** Git history could not be restored. Commits `00727be` and `5bfff5e` are gone. The app bytes match the Project store copies from 2026-11-21. No workout content was changed.
-- **Tests:** Extracted the workout builder and counted 92 segments and 3600 seconds. Block totals: warm-up 300, stretch 180, jump rope 180, shadowboxing 600, gloves-on 120, bag rounds 1200, finisher 240, core 600, cool-down 180. No browser run in this restore.
-- **Open questions / known issues:** Pages URL and the raw log URL are not live until GitHub login, push, and Pages enable succeed.
-- **Suggested next step:** Approve the GitHub device login for `jdoug826`, then create `jdoug826/boxing-coach`, push `main`, and enable Pages from the root.
