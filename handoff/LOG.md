@@ -1,3 +1,19 @@
+## 2026-12-27 22:13 (EST) - Make tall coach screens scroll as the document
+
+- **Request:** Make the boxing coach compatible with Fire Stick Silk hold-Down scrolling. Tall screens must scroll as the document so Home, the routine picker, Settings, and Capture are reachable. Keep class, agenda, Done, phone, and iPad working. Bump the service worker cache. Open a pull request and do not merge it.
+- **Result:** Home, the sub-routine picker, Settings, and Capture now grow the browser document when they are taller than the window. Settings opens as a full page instead of a fixed inner-scrolling overlay. The class screen stays one window tall, the timer still runs, saved cues still play, and cache `heavy-bag-coach-v11` registered on localhost. Live Pages still serves `v10` until this pull request is merged. No audio was rendered. The pull request was not merged.
+- **Files:**
+  - `index.html` — document scrolling for tall screens; Settings in normal page flow; class screen still viewport-locked
+  - `sw.js` — cache name `heavy-bag-coach-v11`
+  - `HANDOFF.md` — document-scroll behavior, branch cache, and not-yet-live status
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — live `v10`, branch `v11`
+  - `handoff/FILES.md` — cache description
+- **Deviations from spec:** Settings is a full page rather than a dimmed overlay, because a fixed overlay cannot grow the document. The class screen stays locked to the window so the timer and controls remain on a TV-sized screen. The Class plan sheet still uses its own overlay; it already fits a 960×540 window.
+- **Tests:** `node --check` on the inline script and `sw.js`. Headless Chrome on `http://127.0.0.1:8080/`: at 960×540, home scrollHeight 1833, Settings 1203, Capture 1680, all taller than 540; window scroll reached Start, Settings, Capture, Cool-down, and the saved capture list. Class scrollHeight stayed 540, Pause was visible, and the countdown moved. At 390×844 the same document-scroll checks passed and class stayed 844 tall. iPad 820×1180 and phone landscape 844×390 also reached Start by window scroll; class still fit. Start played saved cue files including `5d97a0d6707f088e.mp3`. Local cache keys were `heavy-bag-coach-v11`. Favicon 404 unchanged. No JS exceptions. Not checked on a physical Fire Stick.
+- **Open questions / known issues:** Not checked on a physical Fire Stick, iPhone, or iPad. Live Pages still serves `v10` until merge. Pull requests `#4` and `#9` stay unmerged.
+- **Suggested next step:** Leave pull request `#15` unmerged unless asked. After merge, reload Silk on the Fire Stick and confirm holding Down at the bottom of Home, Settings, and Capture moves the page.
+
 ## 2026-12-27 15:58 (EST) - Record chapter and word cues as merged and live
 
 - **Request:** Pages is live with cache `heavy-bag-coach-v10` and 310 cue lines. Open a notes-only pull request that records pull request `#13` as merged and live. Do not change `index.html`, `sw.js`, or cue audio. Do not render audio, spend money, or merge the pull request.
