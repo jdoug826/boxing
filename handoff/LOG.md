@@ -1,3 +1,19 @@
+## 2026-12-28 00:39 (EST) - Keep chapter combos together
+
+- **Request:** Update pull request `#16` so shuffled bag work keeps each chapter’s combos together. A workout does not have to include every chapter. Keep all bag routines on by default, easy-to-hard order, per-combo times, lead-ins, default 60:00, and target-time changes that change combo count without changing combo lengths. Leave warm-up, stretch, and shadowboxing. Do not render speech. Do not merge.
+- **Result:** Bag planning now chooses whole chapters, keeps each chosen chapter’s combos together in source order, and places easier chapters before harder ones. A 60-minute class still plans 60:00. Other lengths change how many combos are included. Warm-up, stretch, jump rope, and shadowboxing stayed 300, 180, 180, and 600 seconds. No speech was rendered. The pull request was not merged.
+- **Files:**
+  - `index.html` — chapter-block bag planner; unused individual-combo picker removed
+  - `sw.js` — cache name `heavy-bag-coach-v13`
+  - `HANDOFF.md` — chapter-together rule and branch cache
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — chapter grouping and cache `v13`
+  - `handoff/FILES.md` — branch cache `v13`
+- **Deviations from spec:** The uploaded prompt’s individual combo shuffle was not kept, because John chose the earlier chapter-together rule. Cycle lengths can differ from 150 seconds so a chapter is not split across other chapters. No cycle exceeds 180 seconds of combo work. When one chapter cannot fill the class, that chapter repeats as a whole block, then built-in filler stays in its own block.
+- **Tests:** `node --check` on the inline script and `sw.js`. 40 all-on 60:00 classes kept chapter blocks and source order, 0 fail. Each routine alone and all off stayed 60:00, 0 fail. 30/45/75/90 minute classes stayed within 45 seconds, 0 fail. 10 rotation runs used all 11 chapters and all 38 unique combos in 4 classes. Resume restored the same plan. Old empty settings still loaded with everything on. Chrome start opened a 60:00 class with chapters beginners, footwork, sparring, body, and impossible, none split. No JS exceptions.
+- **Open questions / known issues:** 39 spoken lines still need Charon clips. Not checked on a physical phone. Live Pages still serves the previous picker.
+- **Suggested next step:** Leave pull request `#16` unmerged unless asked.
+
 ## 2026-12-27 23:31 (EST) - Open planner pull request 16
 
 - **Request:** Open the pull request for branch `cursor/combo-planner-db77` against `main` on `https://github.com/jdoug826/boxing`. Do not merge and do not publish to Pages.

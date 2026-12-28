@@ -3852,6 +3852,274 @@ function activeBagIds(offIds) {
   return defaultOnIds().filter(function (id) { return !off[id]; });
 }
 
+function collectChapterGroups(ids) {
+  var clean = cleanSubroutineIds(ids);
+  var groups = [];
+  var i;
+  var j;
+  for (i = 0; i < clean.length; i++) {
+    var item = subroutineById(clean[i]);
+    if (!item || item.category !== "bag") continue;
+    var combos = [];
+    var seconds = 0;
+    var tierSum = 0;
+    for (j = 0; j < item.segments.length; j++) {
+      if (item.segments[j].type !== "bag") continue;
+      var combo = stampCombo(item.segments[j]);
+      combo.group = item.segments[j].group || item.id;
+      combos.push(combo);
+      seconds += combo.seconds;
+      tierSum += tierRank(comboTier(combo));
+    }
+    if (!combos.length) continue;
+    groups.push({
+      id: item.id,
+      combos: combos,
+      seconds: seconds,
+      difficulty: tierSum / combos.length
+    });
+  }
+  return groups;
+}
+
+function builtinChapterGroup() {
+  var combos = builtinBagPool();
+  var seconds = 0;
+  var tierSum = 0;
+  var i;
+  for (i = 0; i < combos.length; i++) {
+    combos[i].group = "builtin";
+    seconds += combos[i].seconds;
+    tierSum += tierRank(comboTier(combos[i]));
+  }
+  return {
+    id: "builtin",
+    combos: combos,
+    seconds: seconds,
+    difficulty: combos.length ? tierSum / combos.length : 0
+  };
+}
+
+function copyChapterGroup(group) {
+  return {
+    id: group.id,
+    combos: group.combos.map(stampCombo),
+    seconds: group.seconds,
+    difficulty: group.difficulty
+  };
+}
+
+function flattenChapterGroups(groups) {
+  var out = [];
+  var i;
+  var j;
+  for (i = 0; i < groups.length; i++) {
+    for (j = 0; j < groups[i].combos.length; j++) out.push(groups[i].combos[j]);
+  }
+  return out;
+}
+
+function chapterAge(group, rotation) {
+  var last = 0;
+  var keys = [group.id];
+  if (group.combos && group.combos[0] && group.combos[0].group) keys.push(group.combos[0].group);
+  var i;
+  if (rotation.lastChapter) {
+    for (i = 0; i < keys.length; i++) {
+      if (rotation.lastChapter[keys[i]] > last) last = rotation.lastChapter[keys[i]];
+    }
+  }
+  return rotation.classNumber - last;
+}
+
+function targetBagWork(targetSeconds) {
+  if (targetSeconds === 3600) return 750;
+  var work = 750 + Math.round((targetSeconds - 3600) * 2 / 3);
+  if (work < 90) work = 90;
+  if (work > 1800) work = 1800;
+  return work;
+}
+
+function orderChapterGroups(groups, rng) {
+  var sorted = groups.slice().sort(function (a, b) {
+    if (a.difficulty !== b.difficulty) return a.difficulty - b.difficulty;
+    return a.seconds - b.seconds;
+  });
+  var out = [];
+  var i = 0;
+  while (i < sorted.length) {
+    var j = i + 1;
+    while (j < sorted.length && Math.abs(sorted[j].difficulty - sorted[i].difficulty) < 0.01) j += 1;
+    out = out.concat(shuffleList(sorted.slice(i, j), rng));
+    i = j;
+  }
+  var rest = [];
+  var advanced = [];
+  for (i = 0; i < out.length; i++) {
+    if (String(out[i].id).indexOf("advanced") !== -1) advanced.push(out[i]);
+    else rest.push(out[i]);
+  }
+  return rest.concat(advanced);
+}
+
+function packChapterCycles(combos, cycleCount, maxWork) {
+  var n = combos.length;
+  if (!n || cycleCount < 1 || cycleCount > n) return null;
+  var total = 0;
+  var i;
+  for (i = 0; i < n; i++) total += combos[i].seconds;
+  var target = total / cycleCount;
+  var memo = {};
+  function bestFrom(start, left) {
+    var key = start + ":" + left;
+    if (memo[key]) return memo[key];
+    if (left === 1) {
+      if (start >= n) return null;
+      var sum = 0;
+      var k;
+      for (k = start; k < n; k++) sum += combos[k].seconds;
+      if (sum < 1 || sum > maxWork) {
+        memo[key] = null;
+        return null;
+      }
+      memo[key] = { score: (sum - target) * (sum - target), parts: [[start, n]] };
+      return memo[key];
+    }
+    var best = null;
+    var run = 0;
+    var j;
+    for (j = start + 1; j <= n - (left - 1); j++) {
+      run += combos[j - 1].seconds;
+      if (run > maxWork) break;
+      var rest = bestFrom(j, left - 1);
+      if (!rest) continue;
+      var score = (run - target) * (run - target) + rest.score;
+      if (!best || score < best.score) best = { score: score, parts: [[start, j]].concat(rest.parts) };
+    }
+    memo[key] = best;
+    return best;
+  }
+  var found = bestFrom(0, cycleCount);
+  if (!found) return null;
+  return found.parts.map(function (pair) { return combos.slice(pair[0], pair[1]); });
+}
+
+function packChosenGroups(groups, cycleCount) {
+  var advanced = null;
+  var rest = [];
+  var i;
+  for (i = 0; i < groups.length; i++) {
+    if (String(groups[i].id).indexOf("advanced") !== -1 && !advanced) advanced = groups[i];
+    else rest.push(groups[i]);
+  }
+  if (advanced && cycleCount >= 2) {
+    var before = packChapterCycles(flattenChapterGroups(rest), cycleCount - 1, 180);
+    if (before) return before.concat([advanced.combos.slice()]);
+  }
+  var combos = flattenChapterGroups(groups);
+  var packed = packChapterCycles(combos, cycleCount, 180);
+  if (packed) return packed;
+  var c;
+  for (c = 1; c <= 12; c++) {
+    packed = packChapterCycles(combos, c, 180);
+    if (packed) return packed;
+  }
+  return null;
+}
+
+function chooseChapterPlan(groups, targetWork, cycleCount, rng, rotation, allowChain) {
+  var pool = groups.slice();
+  if (!allowChain) {
+    pool = pool.filter(function (group) { return String(group.id).indexOf("advanced") === -1; });
+  }
+  if (!pool.length) pool = [builtinChapterGroup()];
+  var best = null;
+  var bestScore = -Infinity;
+  function consider(pick) {
+    if (!pick.length) return;
+    var ordered = orderChapterGroups(pick, rng);
+    var work = 0;
+    var i;
+    for (i = 0; i < ordered.length; i++) work += ordered[i].seconds;
+    var packed = packChosenGroups(ordered, cycleCount);
+    if (!packed) return;
+    var dist = Math.abs(work - targetWork);
+    var age = 0;
+    for (i = 0; i < pick.length; i++) age += chapterAge(pick[i], rotation);
+    var comboCount = flattenChapterGroups(ordered).length;
+    var score = age * 20 - dist * 10 - comboCount + rng();
+    if (pick.length === pool.length && pool.length > 4) score -= 40;
+    if (dist === 0) score += 80;
+    if (score > bestScore) {
+      bestScore = score;
+      best = { groups: ordered, cycles: packed, work: work, pick: pick };
+    }
+  }
+  if (pool.length <= 12) {
+    var ranked = [];
+    var mask;
+    for (mask = 1; mask < (1 << pool.length); mask++) {
+      var pick = [];
+      var sum = 0;
+      var age = 0;
+      var b;
+      for (b = 0; b < pool.length; b++) {
+        if (!(mask & (1 << b))) continue;
+        pick.push(pool[b]);
+        sum += pool[b].seconds;
+        age += chapterAge(pool[b], rotation);
+      }
+      ranked.push({ pick: pick, dist: Math.abs(sum - targetWork), age: age });
+    }
+    ranked.sort(function (a, b) {
+      if (a.dist !== b.dist) return a.dist - b.dist;
+      return b.age - a.age;
+    });
+    var near = ranked.filter(function (row) { return row.dist <= 45; });
+    var chosenRows = near.length ? near.slice(0, 40) : ranked.slice(0, 12);
+    var r;
+    for (r = 0; r < chosenRows.length; r++) consider(chosenRows[r].pick);
+  } else {
+    consider(pool);
+  }
+  if (best && best.work < targetWork - 45) {
+    var ordered = best.groups.slice();
+    var work = best.work;
+    var guard = 0;
+    while (work < targetWork - 45 && guard < 24 && best.pick.length) {
+      guard += 1;
+      var source = best.pick[(guard - 1) % best.pick.length];
+      if (work + source.seconds > targetWork) continue;
+      var insertAt = ordered.length;
+      var k;
+      for (k = 0; k < ordered.length; k++) {
+        if (ordered[k].id === source.id) insertAt = k + 1;
+      }
+      var copy = copyChapterGroup(source);
+      ordered.splice(insertAt, 0, copy);
+      work += copy.seconds;
+    }
+    if (work < targetWork - 45) {
+      var filler = builtinChapterGroup();
+      var take = [];
+      var filled = 0;
+      var i;
+      for (i = 0; i < filler.combos.length && work + filled < targetWork; i++) {
+        if (work + filled + filler.combos[i].seconds > targetWork) break;
+        take.push(filler.combos[i]);
+        filled += filler.combos[i].seconds;
+      }
+      if (take.length) {
+        ordered.push({ id: "builtin", combos: take, seconds: filled, difficulty: filler.difficulty });
+        work += filled;
+      }
+    }
+    var packed = packChosenGroups(ordered, cycleCount);
+    if (packed) best = { groups: ordered, cycles: packed, work: work, pick: best.pick };
+  }
+  return best;
+}
+
 function collectUniqueCombos(ids) {
   var clean = cleanSubroutineIds(ids);
   var map = {};
@@ -3874,7 +4142,7 @@ function collectUniqueCombos(ids) {
 }
 
 function loadRotation() {
-  var empty = { classNumber: 0, lastUsed: {}, chainClass: 0 };
+  var empty = { classNumber: 0, lastUsed: {}, lastChapter: {}, chainClass: 0 };
   try {
     var raw = localStorage.getItem(ROTATION_KEY);
     if (!raw) return empty;
@@ -3887,9 +4155,17 @@ function loadRotation() {
         if (Number.isFinite(n) && n >= 0) lastUsed[key] = n;
       });
     }
+    var lastChapter = {};
+    if (data.lastChapter && typeof data.lastChapter === "object") {
+      Object.keys(data.lastChapter).forEach(function (key) {
+        var n = Number(data.lastChapter[key]);
+        if (Number.isFinite(n) && n >= 0) lastChapter[key] = n;
+      });
+    }
     return {
       classNumber: Number.isFinite(Number(data.classNumber)) ? Math.max(0, Math.round(Number(data.classNumber))) : 0,
       lastUsed: lastUsed,
+      lastChapter: lastChapter,
       chainClass: Number.isFinite(Number(data.chainClass)) ? Math.max(0, Math.round(Number(data.chainClass))) : 0
     };
   } catch (err) {
@@ -3912,6 +4188,10 @@ function recordPlayedCombos(segments) {
     var id = comboIdentity(seg);
     if (!id) continue;
     rotation.lastUsed[id] = rotation.classNumber;
+    if (seg.group) {
+      if (!rotation.lastChapter) rotation.lastChapter = {};
+      rotation.lastChapter[seg.group] = rotation.classNumber;
+    }
     if (CHAIN_LABELS.indexOf(seg.label) !== -1) usedChain = true;
   }
   if (usedChain) rotation.chainClass = rotation.classNumber;
@@ -3930,225 +4210,10 @@ function shuffleList(list, rng) {
   return out;
 }
 
-function rotationScore(combo, rotation, rng) {
-  var last = rotation.lastUsed[combo.comboId] || 0;
-  var age = rotation.classNumber - last;
-  return age * 10 + rng();
-}
-
 function tierRank(tier) {
   if (tier === "E") return 0;
   if (tier === "M") return 1;
   return 2;
-}
-
-function orderCycle(combos, rng) {
-  var groups = { E: [], M: [], H: [] };
-  var i;
-  for (i = 0; i < combos.length; i++) groups[comboTier(combos[i])].push(combos[i]);
-  return shuffleList(groups.E, rng).concat(shuffleList(groups.M, rng), shuffleList(groups.H, rng));
-}
-
-function mixOk(combos, spec) {
-  var counts = { E: 0, M: 0, H: 0 };
-  var i;
-  for (i = 0; i < combos.length; i++) counts[comboTier(combos[i])] += 1;
-  if (spec.only) {
-    if (spec.only === "E" && (counts.M || counts.H)) return false;
-    if (spec.only === "M" && (counts.E || counts.H)) return false;
-  }
-  if (spec.needE && counts.E < 1) return false;
-  if (spec.needM && counts.M < 1) return false;
-  if (spec.exactH != null && counts.H !== spec.exactH) return false;
-  if (spec.minH && counts.H < spec.minH) return false;
-  return combos.length > 0;
-}
-
-function findBudgetSet(pool, budget, spec, used, rng, rotation, preferFewer) {
-  var candidates = pool.filter(function (combo) {
-    if (used[combo.comboId]) return false;
-    if (spec.allowed && spec.allowed.indexOf(comboTier(combo)) === -1) return false;
-    return combo.seconds <= budget;
-  });
-  candidates.sort(function (a, b) { return rotationScore(b, rotation, rng) - rotationScore(a, rotation, rng); });
-  var best = null;
-  var bestScore = -Infinity;
-  var guard = 0;
-  function search(start, chosen, sum) {
-    guard += 1;
-    if (guard > 8000) return;
-    if (sum === budget) {
-      if (!mixOk(chosen, spec)) return;
-      var score = 0;
-      var i;
-      for (i = 0; i < chosen.length; i++) score += rotationScore(chosen[i], rotation, rng);
-      if (preferFewer) score += (8 - chosen.length) * 3;
-      if (score > bestScore) {
-        bestScore = score;
-        best = chosen.slice();
-      }
-      return;
-    }
-    if (sum > budget || chosen.length >= 6) return;
-    var i;
-    for (i = start; i < candidates.length; i++) {
-      chosen.push(candidates[i]);
-      search(i + 1, chosen, sum + candidates[i].seconds);
-      chosen.pop();
-      if (best && guard > 8000) return;
-    }
-  }
-  search(0, [], 0);
-  return best;
-}
-
-function nearestTierPool(pool, allowed) {
-  var order = ["E", "M", "H"];
-  var out = [];
-  var i;
-  for (i = 0; i < pool.length; i++) {
-    if (allowed.indexOf(comboTier(pool[i])) !== -1) out.push(pool[i]);
-  }
-  if (out.length) return out;
-  var want = allowed[0] || "M";
-  var bestDist = 9;
-  for (i = 0; i < pool.length; i++) {
-    var dist = Math.abs(tierRank(comboTier(pool[i])) - tierRank(want));
-    if (dist < bestDist) bestDist = dist;
-  }
-  for (i = 0; i < pool.length; i++) {
-    if (Math.abs(tierRank(comboTier(pool[i])) - tierRank(want)) === bestDist) out.push(pool[i]);
-  }
-  return out;
-}
-
-function fillCycle(pool, builtins, budget, spec, used, rng, rotation, previousId) {
-  var chosen = findBudgetSet(pool, budget, spec, used, rng, rotation, true);
-  if (!chosen) {
-    var relaxed = { allowed: null };
-    chosen = findBudgetSet(nearestTierPool(pool, spec.allowed || ["E", "M", "H"]), budget, relaxed, used, rng, rotation, true);
-  }
-  if (!chosen) chosen = findBudgetSet(pool.concat(builtins), budget, { allowed: null }, used, rng, rotation, true);
-  if (!chosen) {
-    chosen = [];
-    var sum = 0;
-    var source = pool.concat(builtins);
-    var guard = 0;
-    while (sum < budget && guard < 40) {
-      guard += 1;
-      var pick = null;
-      var i;
-      for (i = 0; i < source.length; i++) {
-        var combo = source[i];
-        if (previousId && combo.comboId === previousId && chosen.length === 0) continue;
-        if (chosen.length && chosen[chosen.length - 1].comboId === combo.comboId) continue;
-        if (sum + combo.seconds > budget) continue;
-        pick = combo;
-        if (!used[combo.comboId]) break;
-      }
-      if (!pick) break;
-      chosen.push(pick);
-      sum += pick.seconds;
-      previousId = pick.comboId;
-    }
-    if (sum !== budget) {
-      var filler = source.filter(function (combo) { return combo.seconds === 30 || combo.seconds === 45; });
-      chosen = [];
-      sum = 0;
-      guard = 0;
-      while (sum < budget && guard < 40 && filler.length) {
-        guard += 1;
-        var next = filler[guard % filler.length];
-        if (chosen.length && chosen[chosen.length - 1].comboId === next.comboId) {
-          next = filler[(guard + 1) % filler.length];
-        }
-        if (chosen.length && chosen[chosen.length - 1].comboId === next.comboId) continue;
-        if (sum + next.seconds > budget) continue;
-        chosen.push(next);
-        sum += next.seconds;
-      }
-    }
-  }
-  var ordered = avoidBackToBack(orderCycle(chosen || [], rng), previousId);
-  var i;
-  for (i = 0; i < ordered.length; i++) used[ordered[i].comboId] = true;
-  return ordered;
-}
-
-function hasBackToBack(combos, previousId) {
-  var i;
-  if (previousId && combos.length && combos[0].comboId === previousId) return true;
-  for (i = 1; i < combos.length; i++) {
-    if (combos[i].comboId === combos[i - 1].comboId) return true;
-  }
-  return false;
-}
-
-function avoidBackToBack(combos, previousId) {
-  if (!hasBackToBack(combos, previousId)) return combos.slice();
-  var best = null;
-  var used = [];
-  var i;
-  for (i = 0; i < combos.length; i++) used.push(false);
-  function walk(path) {
-    if (best) return;
-    if (path.length === combos.length) {
-      if (!hasBackToBack(path, previousId)) best = path.slice();
-      return;
-    }
-    var j;
-    for (j = 0; j < combos.length; j++) {
-      if (used[j]) continue;
-      used[j] = true;
-      path.push(combos[j]);
-      walk(path);
-      path.pop();
-      used[j] = false;
-      if (best) return;
-    }
-  }
-  walk([]);
-  return best || combos.slice();
-}
-
-function cycleSpecs(count, useChain) {
-  var specs = [];
-  var i;
-  for (i = 0; i < count; i++) {
-    var t = count === 1 ? 1 : i / (count - 1);
-    var spec = { budget: 150, allowed: ["E", "M", "H"] };
-    if (t < 0.2) spec = { budget: 150, allowed: ["E"], only: "E" };
-    else if (t < 0.4) spec = { budget: 150, allowed: ["E", "M"], needE: true, needM: true };
-    else if (t < 0.6) spec = { budget: 150, allowed: ["M"], only: "M" };
-    else if (t < 0.8) spec = { budget: 150, allowed: ["M", "H"], exactH: 1 };
-    else spec = { budget: 150, allowed: ["M", "H"], minH: 2 };
-    specs.push(spec);
-  }
-  if (count === 5) {
-    specs = [
-      { budget: 150, allowed: ["E"], only: "E" },
-      { budget: 150, allowed: ["E", "M"], needE: true, needM: true },
-      { budget: 150, allowed: ["M"], only: "M" },
-      { budget: useChain ? 120 : 150, allowed: ["M", "H"], exactH: 1 },
-      { budget: useChain ? 180 : 150, allowed: ["M", "H"], minH: useChain ? 3 : 2, chain: useChain }
-    ];
-  }
-  return specs;
-}
-
-function chainCombos(pool) {
-  var found = [];
-  var i;
-  for (i = 0; i < CHAIN_LABELS.length; i++) {
-    var match = null;
-    var j;
-    for (j = 0; j < pool.length; j++) {
-      if (pool[j].label === CHAIN_LABELS[i]) match = pool[j];
-    }
-    if (!match) return null;
-    found.push(match);
-  }
-  return found;
 }
 
 function makeLeadSegment(combo) {
@@ -4192,48 +4257,32 @@ function planBagCycles(ids, rng, options) {
   var random = typeof rng === "function" ? rng : Math.random;
   var rotation = options.rotation || loadRotation();
   var onIds = ids && ids.length ? cleanSubroutineIds(ids) : [];
-  var pool = onIds.length ? collectUniqueCombos(onIds) : [];
-  var builtins = builtinBagPool();
-  if (!pool.length) pool = builtins.slice();
-  var cycleCount = options.cycleCount || 5;
-  var chain = chainCombos(pool);
-  var useChain = !!(chain && cycleCount >= 5 && rotation.classNumber - (rotation.chainClass || 0) > 2);
-  if (options.forceChain === false) useChain = false;
-  if (options.forceChain === true && chain && cycleCount >= 5) useChain = true;
-  var specs = cycleSpecs(cycleCount, useChain);
-  var used = {};
-  var cycles = [];
-  var previousId = "";
-  var i;
-  for (i = 0; i < specs.length; i++) {
-    var chosen;
-    if (specs[i].chain && chain) {
-      chosen = chain.map(stampCombo);
-      var k;
-      for (k = 0; k < chosen.length; k++) used[chosen[k].comboId] = true;
-    } else {
-      chosen = fillCycle(pool, builtins, specs[i].budget, specs[i], used, random, rotation, previousId);
-    }
-    if (chosen.length) previousId = chosen[chosen.length - 1].comboId;
-    cycles.push(chosen);
+  var groups = onIds.length ? collectChapterGroups(onIds) : [];
+  var target = clampTargetMinutes(settings && settings.targetMinutes) * 60;
+  var targetWork = options.targetWork || targetBagWork(target);
+  var cycleCount = options.cycleCount || cycleCountForTarget(target);
+  var allowChain = rotation.classNumber - (rotation.chainClass || 0) > 2;
+  if (options.forceChain === false) allowChain = false;
+  if (options.forceChain === true) allowChain = true;
+  var chosen = chooseChapterPlan(groups, targetWork, cycleCount, random, rotation, allowChain);
+  if (!chosen) {
+    chosen = chooseChapterPlan([builtinChapterGroup()], targetWork, cycleCount, random, rotation, false);
   }
+  var cycles = chosen ? chosen.cycles : [builtinChapterGroup().combos];
   var built = bagSectionFromCycles(cycles);
   var guard = 0;
   while (built.shake < 30 && guard < 6) {
     guard += 1;
-    used = {};
-    cycles = [];
-    previousId = "";
-    for (i = 0; i < specs.length; i++) {
-      var again = specs[i].chain && chain ? chain.map(stampCombo) : fillCycle(pool, builtins, specs[i].budget, specs[i], used, random, rotation, previousId);
-      if (again.length) previousId = again[again.length - 1].comboId;
-      cycles.push(again);
-    }
+    chosen = chooseChapterPlan(groups, targetWork, cycleCount, random, rotation, allowChain);
+    if (!chosen) break;
+    cycles = chosen.cycles;
     built = bagSectionFromCycles(cycles);
   }
   built.cycles = cycles;
-  built.useChain = useChain;
-  built.poolSize = pool.length;
+  built.useChain = !!(chosen && chosen.groups && chosen.groups.some(function (group) {
+    return String(group.id).indexOf("advanced") !== -1;
+  }));
+  built.poolSize = groups.length ? flattenChapterGroups(groups).length : builtinChapterGroup().combos.length;
   return built;
 }
 

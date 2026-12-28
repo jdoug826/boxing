@@ -10,7 +10,7 @@ The start screen keeps **Workout time**, from 30 to 90 minutes, default 60. **St
 
 Under that, **Combos in today's class** lists every bag sub-routine as an on/off row. Everything is on when the app loads. The only start-screen choice is turning routines off. Each row shows the title, combo count, and difficulty mix. A YouTube source is a small **Source** link. **All on** and **All off** are available. A live summary reads like `11 of 11 routines on · about 16 of 38 combos in this class · the rest rotate into later classes`. Turning a routine off lasts until the app is reloaded. Old saved `subroutineIds` and `comboShuffle` values are ignored, so an old empty selection cannot override the new default. The Keep/Shuffle combo control is gone. **Shuffle cardio** stays in Settings.
 
-A 60-minute class uses about 15 to 18 of the 38 unique library combos and rotates the rest into later classes. Easy, short combos come early. Longer or harder combos come later. Order is random within that progression. Each combo keeps its own work time. Before each combo there is a lead-in: 5 seconds for easy and medium, 8 seconds for hard, lengthened when the spoken clip is longer at the current speech rate. The screen shows the combo and **Get ready**, then the work clock starts. Coaching calls happen every 10 seconds during the work.
+A 60-minute class uses some chapters, not every chapter, and rotates the unused chapters into later classes. When a chapter is included, its combos stay together in that chapter’s order. Easier chapters come early. Harder chapters come later. Each combo keeps its own work time. A shorter or longer class changes how many combos are included. It does not change combo lengths. Before each combo there is a lead-in: 5 seconds for easy and medium, 8 seconds for hard, lengthened when the spoken clip is longer at the current speech rate. The screen shows the combo and **Get ready**, then the work clock starts. Coaching calls happen every 10 seconds during the work.
 
 The app ships 11 built-in chapter sets from the Tony Jeffries 57-combo video, `https://www.youtube.com/watch?v=93r6lz1pbcw`. That is 43 library combos, 38 unique. If every routine is off, the class uses the built-in Heavy Bag Class combos. Newly captured bag routines default to on. Captured core, rope, stretch, and other non-bag routines never enter the bag section.
 
@@ -23,8 +23,9 @@ Target devices: **iPhone 16 and iPad in Safari**, **desktop Chrome**, and **Amaz
 ## Locked-in product rules
 
 - Class order: moving warm-up (5:00), stretch (3:00), jump rope (3:00), shadowboxing (10:00), gloves-on break (2:00), bag cycles, finisher (4:00), core, cool-down (3:00).
-- Default bag section: 5 cycles, 150 seconds of combo work, then 3 cardio moves of 25 seconds. Cycle 1 is easy. Cycle 2 mixes easy and medium. Cycle 3 is medium. Cycle 4 is medium and hard with exactly one hard combo. Cycle 5 is medium and hard with at least two hard combos.
-- Advanced combos 1, 2, and 3 are a chain. They appear together, in order, as the whole last cycle, or not at all. When the chain is used, cycle 4 drops to 120 seconds and cycle 5 is 180 seconds, so work stays 750 seconds. The chain is offered only after two classes without it.
+- Default bag section: 5 cycles and 750 seconds of combo work, then 3 cardio moves of 25 seconds after each cycle. No cycle has more than 180 seconds of combo work. A chapter’s combos stay together. A long chapter may continue after a cardio break, and no other chapter is placed inside it.
+- Advanced combos 1, 2, and 3 stay together in that chapter’s order. The advanced chapter is offered only after two classes without it, and it is placed last when it is used.
+- Warm-up, stretch, jump rope, and shadowboxing stay at 5:00, 3:00, 3:00, and 10:00.
 - Core plank is **120 seconds**. “One minute left” and “thirty seconds” are timed from the end of that plank.
 - Shake-out is `140` minus the total lead-in seconds, and at least 30 seconds. If a mix would make the shake-out shorter, the planner chooses fewer combos.
 - Punch numbers stay: 1 jab, 2 cross, 3 lead hook, 4 lead uppercut, 5 rear uppercut, 6 lead body hook, 7 rear body hook, 8 rear hook, 9 jab to body, 10 cross to body.
@@ -34,7 +35,7 @@ Target devices: **iPhone 16 and iPad in Safari**, **desktop Chrome**, and **Amaz
 - Class speech plays saved MP3 files in `cues/`, voice `en-GB-Chirp3-HD-Charon`. The class looks up the exact spoken line. Missing lines use Safari speech.
 - The saved library still has 310 unique lines. `cues/manifest.json` now also stores each clip’s duration so a lead-in can grow when the clip is longer than 5 or 8 seconds.
 - `?fast=10` runs the clock 10 times faster. Omit it for a real class.
-- Offline: `manifest.webmanifest` plus `sw.js`. Live Pages currently serves cache `heavy-bag-coach-v11`. This planner branch uses cache `heavy-bag-coach-v12`.
+- Offline: `manifest.webmanifest` plus `sw.js`. Live Pages currently serves cache `heavy-bag-coach-v11`. This planner branch uses cache `heavy-bag-coach-v13`.
 - Settings use `hbcoach-settings`. An unfinished class uses `hbcoach-progress` version 2, which stores the full ordered plan. An old version 1 session is rejected without crashing. Saved sub-routines use `hbcoach-subroutines`. Combo rotation uses `hbcoach-rotation`.
 - Capture uses the punch-and-movement timing table when the paste gives no time. Review can change seconds and tier before save.
 - Opening Settings during a class pauses the clock. Closing Settings resumes the class if it was running.
@@ -80,12 +81,12 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 
 ## Current status
 
-- This planner branch turns every bag routine on at load, plans each combo by its own time and tier, adds lead-ins, and keeps a default class at exactly 60:00.
-- Seeded tests: 500 all-on classes stayed 60:00 with 750 seconds of work, no duplicate combo, and no more than 180 seconds of work between cardio breaks. The tier table held. Rotation used all 38 unique combos in 4.32 classes on average, max 6. Each routine alone, and all off, stayed valid. 30, 45, 75, and 90 minute classes landed within 45 seconds. The chain stayed together in the last cycle. Resume restored the same plan. An old empty selection still loaded with everything on.
-- At 390 px wide, Start is visible without scrolling. Resume sits beside Start. The first bag lead-in shows the combo and **Get ready**.
+- Pull request `#16` turns every bag routine on at load, keeps each included chapter’s combos together, plans by each combo’s own time, adds lead-ins, and keeps a default class at exactly 60:00.
+- Chapter checks: 40 all-on classes stayed 60:00 with 750 seconds of work, kept each chapter in one block and in source order, used 3 to 5 chapters, and never ran more than 180 seconds of combo work without cardio. Each routine alone, and all off, stayed 60:00. 30, 45, 75, and 90 minute classes landed within 45 seconds. Rotation used all 11 chapters and all 38 unique combos in 4 classes. Resume restored the same plan. An old empty selection still loaded with everything on.
+- In Chrome, Start opened a 60:00 class whose bag chapters stayed together. Warm-up, stretch, jump rope, and shadowboxing stayed 300, 180, 180, and 600 seconds.
 - 39 spoken lines have no Charon clip. The speech-service secret was not available, so those lines keep the Safari fallback. No new audio was rendered.
 - Live site: `https://jdoug826.github.io/boxing/`
-- Live cache: `heavy-bag-coach-v11`. This branch: `heavy-bag-coach-v12`.
+- Live cache: `heavy-bag-coach-v11`. This branch: `heavy-bag-coach-v13`.
 - Pull request `#16` is open at `https://github.com/jdoug826/boxing/pull/16`. It is not merged.
 
 ## Known limitations
