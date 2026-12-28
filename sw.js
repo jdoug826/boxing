@@ -1,10 +1,16 @@
 "use strict";
 
-var CACHE = "heavy-bag-coach-v14";
+var CACHE = "heavy-bag-coach-v15";
 var FILES = [
   "index.html",
   "manifest.webmanifest",
   "sw.js",
+  "favicon.ico",
+  "icons/icon.svg",
+  "icons/apple-touch-icon.png",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-maskable-512.png",
   "cues/manifest.json",
   "cues/00d8c7ce9d4c30a5.mp3",
   "cues/01c19192a2411b52.mp3",

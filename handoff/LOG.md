@@ -1,3 +1,23 @@
+## 2026-12-28 09:21 (EST) - Add the app icon set
+
+- **Request:** The app had no icons and logged a favicon 404. Add an original glove or heavy bag icon set, wire it into the page, the manifest, and the service worker with relative paths, and open one pull request. Do not merge. Do not change class behavior or spoken lines.
+- **Result:** The app now has an original boxing glove icon, `#ff9f1c` orange with a `#f7f7f5` cuff on `#09090b`, with no text. The page, manifest, and offline cache all use it, and the favicon 404 is gone. Class behavior, spoken lines, and cue audio did not change. The pull request was not merged.
+- **Files:**
+  - `icons/icon.svg` — icon source, also the SVG favicon
+  - `icons/apple-touch-icon.png` — 180×180, opaque, square corners
+  - `icons/icon-192.png`, `icons/icon-512.png` — manifest icons
+  - `icons/icon-maskable-512.png` — manifest maskable icon, artwork at 90% scale
+  - `favicon.ico` — 16, 32, and 48 px favicon
+  - `index.html` — three icon links in the head
+  - `manifest.webmanifest` — `icons` list
+  - `sw.js` — six icon files precached; cache name `heavy-bag-coach-v15`
+  - `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md` — icon notes
+  - `handoff/archive/LOG-2026-11.md` — oldest log entry moved out of `LOG.md`
+- **Deviations from spec:** `favicon.ico` sits at the repo root rather than in `icons/`, so a browser that asks for `/favicon.ico` on a custom domain also finds it.
+- **Tests:** `node --check` on `sw.js`. Served from `/boxing/` and from the root, all six icon files returned 200. The manifest parsed with no Chrome errors, and image sizes matched. The maskable artwork stays within 38.5% of the width from center, inside the 40% safe zone. In headless Chrome at 390×844, the previous `main` requested `/favicon.ico` and got 404; this branch had no failed requests and no console errors. With the server stopped, the page reloaded from cache `heavy-bag-coach-v15`, all six icons loaded, and Start opened a class.
+- **Open questions / known issues:** Not checked on a physical iPhone, iPad, or Fire Stick. An existing home-screen shortcut may keep its old picture until it is removed and added again. Live Pages served `heavy-bag-coach-v14` at the time of this entry; older lines in `HANDOFF.md` and `handoff/STATUS.md` still say `v11` and were left alone because other work is updating those notes.
+- **Suggested next step:** QC the icon pull request. If another pull request that changes `sw.js` merges first, raise this cache name to one past `main`.
+
 ## 2026-12-28 00:49 (EST) - Offer the Advanced chain on a fresh load
 
 - **Request:** Re-QC of pull request `#16` at `338f9e4`. With only Advanced Combos on, a fresh load dropped that chapter and played built-in combos while the start screen still showed Advanced as on. Offer the chain unless it was actually used in the last two classes. Keep chapter blocks together. Do not render speech. Do not merge.
@@ -371,13 +391,3 @@
 - **Tests:** Extracted the workout builder and counted 92 segments and 3600 seconds. Block totals: warm-up 300, stretch 180, jump rope 180, shadowboxing 600, gloves-on 120, bag rounds 1200, finisher 240, core 600, cool-down 180. No browser run in this restore.
 - **Open questions / known issues:** Pages URL and the raw log URL are not live until GitHub login, push, and Pages enable succeed.
 - **Suggested next step:** Approve the GitHub device login for `jdoug826`, then create `jdoug826/boxing-coach`, push `main`, and enable Pages from the root.
-
-## 2026-11-20 23:39 (EST) - Publish boxing coach **INCOMPLETE**
-
-- **Request:** Push the boxing-coach repo to a public GitHub repo, create it if needed, enable GitHub Pages from `main` at the root, and confirm the handoff files are committed on `main`.
-- **Result:** Recorded from the earlier session. The handoff files were committed on local `main` at `5bfff5e`. The public repo was not created, nothing was pushed, and Pages was not enabled. That commit is no longer on this machine.
-- **Files:** `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md`
-- **Deviations from spec:** Publishing stopped because GitHub CLI was not authenticated.
-- **Tests:** Device login was still pending when that session ended.
-- **Open questions / known issues:** No live Pages URL at that time.
-- **Suggested next step:** Publish the repo.
