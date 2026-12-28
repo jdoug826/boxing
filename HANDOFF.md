@@ -33,7 +33,7 @@ Target devices: **iPhone 16 and iPad in Safari**, **desktop Chrome**, and **Amaz
 - Cardio breaks draw 3 moves from an 11-move pool. Shuffle cardio is a setting and applies on the next start.
 - Beeps are generated in the page. No CDN and no external scripts.
 - Class speech plays saved MP3 files in `cues/`, voice `en-GB-Chirp3-HD-Charon`. The class looks up the exact spoken line. Missing lines use Safari speech.
-- The saved library still has 310 unique lines. `cues/manifest.json` now also stores each clip’s duration so a lead-in can grow when the clip is longer than 5 or 8 seconds.
+- The saved library has 349 unique lines. `cues/manifest.json` also stores each clip’s duration so a lead-in can grow when the clip is longer than 5 or 8 seconds.
 - `?fast=10` runs the clock 10 times faster. Omit it for a real class.
 - Offline: `manifest.webmanifest` plus `sw.js`. Live Pages currently serves cache `heavy-bag-coach-v11`. This planner branch uses cache `heavy-bag-coach-v14`.
 - Settings use `hbcoach-settings`. An unfinished class uses `hbcoach-progress` version 2, which stores the full ordered plan. An old version 1 session is rejected without crashing. Saved sub-routines use `hbcoach-subroutines`. Combo rotation uses `hbcoach-rotation`.
@@ -88,7 +88,7 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 - Chapter checks: 40 all-on classes stayed 60:00 with 750 seconds of work, kept each chapter in one block and in source order, used 3 to 5 chapters, and never ran more than 180 seconds of combo work without cardio. Each routine alone, and all off, stayed 60:00. 30, 45, 75, and 90 minute classes landed within 45 seconds. Rotation used all 11 chapters and all 38 unique combos in 4 classes. Resume restored the same plan. An old empty selection still loaded with everything on.
 - In Chrome, a fresh load with only Advanced Combos on started a 60:00 class that played that chapter in source order, with no built-in filler. After that class, the chain stayed withheld for the next two classes and returned on the class after that.
 - In Chrome, Start opened a 60:00 class whose bag chapters stayed together. Warm-up, stretch, jump rope, and shadowboxing stayed 300, 180, 180, and 600 seconds.
-- 39 spoken lines have no Charon clip. The speech-service secret was not available, so those lines keep the Safari fallback. No new audio was rendered.
+- The 39 missing spoken lines now have Charon clips, on branch `cursor/render-missing-cues-a3e7`, cache `heavy-bag-coach-v17`. They are not live until that pull request is merged. `tools/list-missing-cues.js` reports 0 missing. 400 default classes planned with the new clip durations all came to 60:00. The clips were checked by local transcription. No person has listened to them.
 - Live site: `https://jdoug826.github.io/boxing/`
 - Live cache: `heavy-bag-coach-v11`. This branch: `heavy-bag-coach-v14`.
 - Pull request `#16` is open at `https://github.com/jdoug826/boxing/pull/16`. It is not merged.
@@ -103,14 +103,17 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 - Capture needs a pasted list. A URL is stored as metadata only.
 - Saved sub-routines and rotation stay on one browser and one device.
 - After a Pages update, a home-screen copy may keep the old cache until the new service worker activates. Reload once on HTTPS.
-- Newly captured combo lines, and the 39 missing numbers-then-names lines, use Safari speech until Charon clips are rendered.
+- Newly captured combo lines use Safari speech until Charon clips are rendered.
+- `cues/a5e65792811a732c.mp3` says “Lead body hook” instead of “Lead hook” at 16.0 seconds, and `cues/81bb67569bd15bc0.mp3` does the same at 34.4 seconds. The class cuts both clips off before those points, so the wrong words are not heard in class.
+- 11 of the 39 new clips run longer than 10 seconds. The next coaching call, 10 seconds later, cuts them off, so some or all of the punch names are not heard. The numbers are repeated by later calls.
+- The 3, 2, 1 countdown beeps cancel speech, so a lead-in stops about 3 seconds before it ends, even when the lead-in was lengthened to fit its clip. This was already so before the new clips.
 - The chain is withheld for the two classes after it is actually played. A fresh load offers it.
 - Layout checks used Chrome at 390×844. They did not run on a physical iPhone or iPad.
 
 ## Next steps, in order
 
 1. Review pull request `#16`. Do not merge it unless asked. Do not publish it to Pages unless asked.
-2. If John wants the missing lines in the Charon voice, render the 39 listed lines after he approves that render. Do not put a speech-service key in the public page or repo.
+2. Review the pull request with the 39 new Charon clips and listen to them, starting with `cues/73c2163048ed8be5.mp3`. Rendering the two misread clips again needs John’s approval. Do not put a speech-service key in the public page or repo.
 3. After a merge, reload `https://jdoug826.github.io/boxing/` once, leave every routine on, start a 60-minute class, and confirm a lead-in says the numbers, the screen shows Get ready, and a saved clip plays.
 4. On the iPhone and iPad, confirm Start is visible, routines can be turned off, Resume restores the same class, and airplane mode still works after one HTTPS load.
 5. Leave punch numbering unchanged unless John asks. Leave the 70-combo mitt video out.

@@ -13,8 +13,8 @@
 - Picker: 11 bag routines, all on at load. 43 library combos, 38 unique. Unused chapters rotate into later classes.
 - Start screen: Start above the list, Resume beside Start when a class is saved, All on / All off, live summary.
 - Plank: 120 seconds. Shake-out is 140 minus lead-in seconds, minimum 30.
-- Speech: class plays saved `en-GB-Chirp3-HD-Charon` files when a line is in the 310-file library. 39 spoken lines have no clip and use Safari speech. No new audio was rendered.
+- Speech: class plays saved `en-GB-Chirp3-HD-Charon` files when a line is in the library. Branch `cursor/render-missing-cues-a3e7`, cache `heavy-bag-coach-v17`, adds the 39 missing clips, for 349 files and 0 missing lines. Not live until its pull request is merged.
 - Voice: one recorded coach voice. The voice menu is removed from Settings on branch `cursor/hide-voice-picker-87be`, cache `heavy-bag-coach-v16`, in pull request `#18`, not live until merged. Pull requests `#16` and `#17` are merged.
-- Known issues: Offline install needs HTTPS or localhost. iOS sound starts only after a tap. Missing Charon lines use Safari speech. Not checked on a physical iPhone, iPad, or Fire Stick. The chain is available on a fresh load and is withheld only after it was actually used in the last two classes. A home-screen copy may need one HTTPS reload after a later merge. Live Pages still serves `v11`.
-- Last updated: 2026-12-28 09:32 (EST)
+- Known issues: Offline install needs HTTPS or localhost. iOS sound starts only after a tap. Newly captured lines use Safari speech. Two new clips misread one “Lead hook” each, past the point where the class cuts them off. 11 new clips are longer than 10 seconds and are cut off by the next call. Countdown beeps cut off the last 3 seconds of every lead-in, as before. No person has listened to the new clips. Not checked on a physical iPhone, iPad, or Fire Stick. The chain is available on a fresh load and is withheld only after it was actually used in the last two classes. A home-screen copy may need one HTTPS reload after a later merge. Live Pages still serves `v11`.
+- Last updated: 2026-12-28 09:40 (EST)
 - Full notes: `HANDOFF.md`
