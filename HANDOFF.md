@@ -35,7 +35,7 @@ Target devices: **iPhone 16 and iPad in Safari**, **desktop Chrome**, and **Amaz
 - Class speech plays saved MP3 files in `cues/`, voice `en-GB-Chirp3-HD-Charon`. The class looks up the exact spoken line. Missing lines use Safari speech.
 - The saved library still has 310 unique lines. `cues/manifest.json` now also stores each clip’s duration so a lead-in can grow when the clip is longer than 5 or 8 seconds.
 - `?fast=10` runs the clock 10 times faster. Omit it for a real class.
-- Offline: `manifest.webmanifest` plus `sw.js`. Live Pages currently serves cache `heavy-bag-coach-v11`. This planner branch uses cache `heavy-bag-coach-v14`.
+- Offline: `manifest.webmanifest` plus `sw.js`. Live Pages serves cache `heavy-bag-coach-v14`.
 - Settings use `hbcoach-settings`. An unfinished class uses `hbcoach-progress` version 2, which stores the full ordered plan. An old version 1 session is rejected without crashing. Saved sub-routines use `hbcoach-subroutines`. Combo rotation uses `hbcoach-rotation`.
 - Capture uses the punch-and-movement timing table when the paste gives no time. Review can change seconds and tier before save.
 - Opening Settings during a class pauses the clock. Closing Settings resumes the class if it was running.
@@ -49,6 +49,7 @@ Canonical app files, at the repo root:
 - `cues/manifest.json` and `cues/*.mp3` — saved Charon cue audio and clip durations
 - `manifest.webmanifest`
 - `sw.js`
+- `CNAME` — custom domain for GitHub Pages; takes effect when it reaches `main`
 - `tools/list-missing-cues.js` — lists spoken lines with no saved clip
 
 This handoff set:
@@ -69,7 +70,18 @@ Live public site: `https://jdoug826.github.io/boxing/`
 - The old URL `https://jdoug826.github.io/boxing-coach/` returns HTTP 404
 - Raw log, once this branch is on `main`: `https://raw.githubusercontent.com/jdoug826/boxing/main/handoff/LOG.md`
 
-Pages is live and currently serves the previous app, cache `heavy-bag-coach-v11`. The all-on combo planner is in pull request `#16` on branch `cursor/combo-planner-db77` and is not live until that pull request is merged.
+Pages is live and serves the all-on combo planner, cache `heavy-bag-coach-v14`. Pull request `#16` is merged.
+
+### Custom domain: prepared, not live
+
+The planned address is `boxing.penguin-tower.org`. It does not serve the app yet and returns GitHub's 404 page.
+
+- DNS is on Cloudflare (free plan). The record exists: CNAME `boxing` to `jdoug826.github.io`, DNS only. Keep it unproxied so GitHub can issue the certificate. No CAA record blocks Let's Encrypt.
+- Pages publishes from a branch, so the `CNAME` file at the repo root sets the custom domain. Merging that file to `main` switches the live address. Merge it last.
+- Before the switch, the repo owner should verify `penguin-tower.org` under GitHub profile Settings, Pages. Until that is done or the domain is attached to this repo, another GitHub user could claim the unused hostname.
+- After the switch, wait for the certificate, then turn on Enforce HTTPS in the repo's Pages settings. Offline use needs HTTPS.
+- Data saved in the browser stays with the old address. Phones that already have the app keep opening the old cached copy at the old address, and that copy cannot update after the switch. Any export feature must therefore be live, and opened on each device, before the switch.
+- To undo the switch, remove the `CNAME` file and clear the custom domain in the repo's Pages settings.
 
 Local test, from the folder that contains `index.html`:
 
@@ -87,8 +99,9 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 - In Chrome, Start opened a 60:00 class whose bag chapters stayed together. Warm-up, stretch, jump rope, and shadowboxing stayed 300, 180, 180, and 600 seconds.
 - 39 spoken lines have no Charon clip. The speech-service secret was not available, so those lines keep the Safari fallback. No new audio was rendered.
 - Live site: `https://jdoug826.github.io/boxing/`
-- Live cache: `heavy-bag-coach-v11`. This branch: `heavy-bag-coach-v14`.
-- Pull request `#16` is open at `https://github.com/jdoug826/boxing/pull/16`. It is not merged.
+- Live cache: `heavy-bag-coach-v14`.
+- Pull request `#16` is merged and live.
+- The custom domain is prepared but not live. See Deployment.
 
 ## Known limitations
 
@@ -106,8 +119,8 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 
 ## Next steps, in order
 
-1. Review pull request `#16`. Do not merge it unless asked. Do not publish it to Pages unless asked.
+1. Decide how to handle saved data, then switch to `boxing.penguin-tower.org` using the steps under Deployment. Land other pull requests first.
 2. If John wants the missing lines in the Charon voice, render the 39 listed lines after he approves that render. Do not put a speech-service key in the public page or repo.
-3. After a merge, reload `https://jdoug826.github.io/boxing/` once, leave every routine on, start a 60-minute class, and confirm a lead-in says the numbers, the screen shows Get ready, and a saved clip plays.
+3. Reload `https://jdoug826.github.io/boxing/` once, leave every routine on, start a 60-minute class, and confirm a lead-in says the numbers, the screen shows Get ready, and a saved clip plays.
 4. On the iPhone and iPad, confirm Start is visible, routines can be turned off, Resume restores the same class, and airplane mode still works after one HTTPS load.
 5. Leave punch numbering unchanged unless John asks. Leave the 70-combo mitt video out.

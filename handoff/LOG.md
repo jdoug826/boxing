@@ -1,3 +1,19 @@
+## 2026-12-28 09:25 (EST) - Prepare boxing.penguin-tower.org
+
+- **Request:** Set up `boxing.penguin-tower.org` for the coach at no cost. Check DNS and Pages, add one DNS-only CNAME if none exists, prepare the custom domain pull request without merging it, and work out what happens to saved data at the switch.
+- **Result:** DNS for `penguin-tower.org` is on Cloudflare. There was no `boxing` record, no wildcard, and no CAA record. One record was added: CNAME `boxing` to `jdoug826.github.io`, DNS only. The other 12 records are unchanged. Pages publishes from `main` / root, so this branch adds a `CNAME` file. The new address is **not live**. Nothing was merged or purchased, and no speech was rendered.
+- **Files:**
+  - `CNAME` — custom domain for GitHub Pages
+  - `HANDOFF.md` — custom domain plan; live cache and pull request `#16` status corrected
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — custom domain state; live cache corrected to `v14`
+  - `handoff/FILES.md` — `CNAME` added; live cache corrected
+  - `handoff/archive/LOG-2026-11.md` — oldest log entry moved out of `LOG.md`
+- **Deviations from spec:** The service worker cache was not bumped, because no cached file changed. The DNS record was added before Pages claims the domain, as requested. GitHub advises the opposite order, because an unclaimed hostname can be taken by another GitHub user until the domain is verified or attached.
+- **Tests:** Public DNS resolves the new name to GitHub's four Pages addresses, and the CAA answer allows Let's Encrypt. `node --check` passed on `sw.js`, and the inline script parsed. All 314 service worker files and all 310 cue files exist, with no root-absolute paths. In headless Chrome at a local domain root, the start URL and scope resolved to the root, the service worker cached 314 files, a 60:00 class started, and the page and a cue loaded offline. The only error was the missing `favicon.ico`. In a local copy of the switch, a browser with the old service worker stayed on the old cached app with its data, and its update failed because `sw.js` was redirected. A browser without the service worker was redirected and started with empty storage.
+- **Open questions / known issues:** Settings, captured sub-routines, combo rotation, an unfinished class, and jab voice marks do not move to the new address. There is no export. Installed copies on the old address stop updating after the switch. Not checked on a physical phone.
+- **Suggested next step:** Verify the domain on GitHub, decide on saved data, land the other pull requests, then merge this one last.
+
 ## 2026-12-28 00:49 (EST) - Offer the Advanced chain on a fresh load
 
 - **Request:** Re-QC of pull request `#16` at `338f9e4`. With only Advanced Combos on, a fresh load dropped that chapter and played built-in combos while the start screen still showed Advanced as on. Offer the chain unless it was actually used in the last two classes. Keep chapter blocks together. Do not render speech. Do not merge.
@@ -371,13 +387,3 @@
 - **Tests:** Extracted the workout builder and counted 92 segments and 3600 seconds. Block totals: warm-up 300, stretch 180, jump rope 180, shadowboxing 600, gloves-on 120, bag rounds 1200, finisher 240, core 600, cool-down 180. No browser run in this restore.
 - **Open questions / known issues:** Pages URL and the raw log URL are not live until GitHub login, push, and Pages enable succeed.
 - **Suggested next step:** Approve the GitHub device login for `jdoug826`, then create `jdoug826/boxing-coach`, push `main`, and enable Pages from the root.
-
-## 2026-11-20 23:39 (EST) - Publish boxing coach **INCOMPLETE**
-
-- **Request:** Push the boxing-coach repo to a public GitHub repo, create it if needed, enable GitHub Pages from `main` at the root, and confirm the handoff files are committed on `main`.
-- **Result:** Recorded from the earlier session. The handoff files were committed on local `main` at `5bfff5e`. The public repo was not created, nothing was pushed, and Pages was not enabled. That commit is no longer on this machine.
-- **Files:** `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md`
-- **Deviations from spec:** Publishing stopped because GitHub CLI was not authenticated.
-- **Tests:** Device login was still pending when that session ended.
-- **Open questions / known issues:** No live Pages URL at that time.
-- **Suggested next step:** Publish the repo.

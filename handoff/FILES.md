@@ -3,9 +3,10 @@
 ```
 boxing-coach/
 ├── HANDOFF.md                         Tool-agnostic project handoff: product rules, deploy, status
+├── CNAME                              Custom domain for GitHub Pages, boxing.penguin-tower.org; switches the live address when merged
 ├── index.html                         The coach app: all-on combo picker, timed bag planner, lead-ins, saved Charon cues, Safari fallback, capture
 ├── manifest.webmanifest               Web app manifest for Add to Home Screen
-├── sw.js                              Service worker that caches the app files and saved cue audio; live cache is heavy-bag-coach-v11; this branch uses heavy-bag-coach-v14
+├── sw.js                              Service worker that caches the app files and saved cue audio; live cache is heavy-bag-coach-v14
 ├── tools/
 │   └── list-missing-cues.js           Lists spoken class lines that have no saved Charon clip
 ├── cues/
