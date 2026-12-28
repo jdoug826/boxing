@@ -4,11 +4,19 @@
 boxing-coach/
 ├── HANDOFF.md                         Tool-agnostic project handoff: product rules, deploy, status
 ├── CNAME                              Custom domain for GitHub Pages, boxing.penguin-tower.org; switches the live address when merged
-├── index.html                         The coach app: all-on combo picker, timed bag planner, lead-ins, saved Charon cues, Safari fallback, capture
+├── index.html                         The coach app: all-on combo picker, timed bag planner, lead-ins, saved Charon cues, Safari fallback, capture, End class, class history
 ├── manifest.webmanifest               Web app manifest for Add to Home Screen
-├── sw.js                              Service worker that caches the app files and saved cue audio; live cache is heavy-bag-coach-v14
+├── sw.js                              Service worker that caches the app files and saved cue audio; live cache is heavy-bag-coach-v20
+├── favicon.ico                        Favicon, 16, 32, and 48 px
+├── icons/
+│   ├── icon.svg                       App icon source, also the SVG favicon
+│   ├── apple-touch-icon.png           180×180 iPhone and iPad home-screen icon
+│   ├── icon-192.png                   192×192 manifest icon
+│   ├── icon-512.png                   512×512 manifest icon
+│   └── icon-maskable-512.png          512×512 maskable manifest icon with safe-zone padding
 ├── tools/
-│   └── list-missing-cues.js           Lists spoken class lines that have no saved Charon clip
+│   ├── list-missing-cues.js           Lists spoken class lines that have no saved Charon clip
+│   └── check-speech-cuts.js           Runs a class on a virtual clock and reports cut spoken lines
 ├── cues/
 │   ├── manifest.json                  Map of spoken cue lines to saved Charon MP3 files, plus clip durations
 │   ├── 00d8c7ce9d4c30a5.mp3         Saved Charon cue audio
@@ -41,7 +49,9 @@ boxing-coach/
 │   ├── 110cd3d2142f9aa6.mp3         Saved Charon cue audio
 │   ├── 11fc53c4e5c4d329.mp3         Saved Charon cue audio
 │   ├── 1240b06ce381e956.mp3         Saved Charon cue audio
+│   ├── 134b10ffb488d8cc.mp3         Saved Charon cue audio
 │   ├── 1441b16bf53bff29.mp3         Saved Charon cue audio
+│   ├── 14b1db2b59b72211.mp3         Saved Charon cue audio
 │   ├── 14e8800976b84f4a.mp3         Saved Charon cue audio
 │   ├── 159686a9098ae605.mp3         Saved Charon cue audio
 │   ├── 1663e30ee5ab8a7b.mp3         Saved Charon cue audio
@@ -55,10 +65,12 @@ boxing-coach/
 │   ├── 1beb71ca5d3c3b01.mp3         Saved Charon cue audio
 │   ├── 1d0c0b15e67544ef.mp3         Saved Charon cue audio
 │   ├── 1d1f77aac9099913.mp3         Saved Charon cue audio
+│   ├── 1dd99ab9a88da58d.mp3         Saved Charon cue audio
 │   ├── 1df136251748d34f.mp3         Saved Charon cue audio
 │   ├── 1e0db1ee2f044043.mp3         Saved Charon cue audio
 │   ├── 1eb32d1ee4458814.mp3         Saved Charon cue audio
 │   ├── 1eecb80481d464cb.mp3         Saved Charon cue audio
+│   ├── 1eede18e8e57519e.mp3         Saved Charon cue audio
 │   ├── 1faec5117d41f915.mp3         Saved Charon cue audio
 │   ├── 206bbc0a4b1f6464.mp3         Saved Charon cue audio
 │   ├── 22d5fc4f093e7cea.mp3         Saved Charon cue audio
@@ -66,8 +78,11 @@ boxing-coach/
 │   ├── 24f52654889ab893.mp3         Saved Charon cue audio
 │   ├── 24f659326278e16d.mp3         Saved Charon cue audio
 │   ├── 266679c5d1da45bc.mp3         Saved Charon cue audio
+│   ├── 282331944caeee4b.mp3         Saved Charon cue audio
 │   ├── 295b20974a248f18.mp3         Saved Charon cue audio
+│   ├── 2a32baf4167d49e5.mp3         Saved Charon cue audio
 │   ├── 2bcf4774b3e46c22.mp3         Saved Charon cue audio
+│   ├── 2c544c9bb12683d8.mp3         Saved Charon cue audio
 │   ├── 2eaf6d123bc9769f.mp3         Saved Charon cue audio
 │   ├── 2f6de45d72f61b8b.mp3         Saved Charon cue audio
 │   ├── 2f7820a5325de015.mp3         Saved Charon cue audio
@@ -79,6 +94,7 @@ boxing-coach/
 │   ├── 32ee379cb448d7f5.mp3         Saved Charon cue audio
 │   ├── 3327955142d5cd83.mp3         Saved Charon cue audio
 │   ├── 337e38bd0b4b420a.mp3         Saved Charon cue audio
+│   ├── 35a2855ace520163.mp3         Saved Charon cue audio
 │   ├── 365bd5772d46935a.mp3         Saved Charon cue audio
 │   ├── 36fdacbc481d1f6d.mp3         Saved Charon cue audio
 │   ├── 374d82db2436e6ae.mp3         Saved Charon cue audio
@@ -93,9 +109,11 @@ boxing-coach/
 │   ├── 3f6107350e75d5b6.mp3         Saved Charon cue audio
 │   ├── 407d8369b6b77aa6.mp3         Saved Charon cue audio
 │   ├── 411b1a40fd8956f7.mp3         Saved Charon cue audio
+│   ├── 41467acda881c781.mp3         Saved Charon cue audio
 │   ├── 41e7b87b1e2ddec9.mp3         Saved Charon cue audio
 │   ├── 4247f332838fe6ab.mp3         Saved Charon cue audio
 │   ├── 4250905776ed8ea9.mp3         Saved Charon cue audio
+│   ├── 42c9960c4dacb170.mp3         Saved Charon cue audio
 │   ├── 43c4d94ea2cd4fbe.mp3         Saved Charon cue audio
 │   ├── 447f553c220a15cc.mp3         Saved Charon cue audio
 │   ├── 4652377f63d3651b.mp3         Saved Charon cue audio
@@ -103,6 +121,7 @@ boxing-coach/
 │   ├── 49124c87c8f6072d.mp3         Saved Charon cue audio
 │   ├── 49d2e1849a4f6b41.mp3         Saved Charon cue audio
 │   ├── 49d4f04de3b2120b.mp3         Saved Charon cue audio
+│   ├── 4aa46ed356028053.mp3         Saved Charon cue audio
 │   ├── 4ac188d908b26917.mp3         Saved Charon cue audio
 │   ├── 4c48d1a58c243889.mp3         Saved Charon cue audio
 │   ├── 4e10c2d913b109f1.mp3         Saved Charon cue audio
@@ -114,6 +133,7 @@ boxing-coach/
 │   ├── 53ef8932573b5fb4.mp3         Saved Charon cue audio
 │   ├── 553a1d8eecf9a4be.mp3         Saved Charon cue audio
 │   ├── 55d8f59b2a4b482b.mp3         Saved Charon cue audio
+│   ├── 569a1b9d14e8403b.mp3         Saved Charon cue audio
 │   ├── 571d2969bc97806f.mp3         Saved Charon cue audio
 │   ├── 57854bb6f018f632.mp3         Saved Charon cue audio
 │   ├── 58b581ef594ff1f4.mp3         Saved Charon cue audio
@@ -131,13 +151,17 @@ boxing-coach/
 │   ├── 5f240192f68d4aea.mp3         Saved Charon cue audio
 │   ├── 5f89831b627ed376.mp3         Saved Charon cue audio
 │   ├── 5f943e2de09272e2.mp3         Saved Charon cue audio
+│   ├── 60c2f114adcc3603.mp3         Saved Charon cue audio
+│   ├── 60f75e3eb3f0b047.mp3         Saved Charon cue audio
 │   ├── 61fb50761f357a5d.mp3         Saved Charon cue audio
 │   ├── 623bb0d5ed10dde5.mp3         Saved Charon cue audio
 │   ├── 651081b4d26af347.mp3         Saved Charon cue audio
 │   ├── 6576f51e725fd794.mp3         Saved Charon cue audio
 │   ├── 659e08ebd4e5928c.mp3         Saved Charon cue audio
+│   ├── 67cdeb7ede30f793.mp3         Saved Charon cue audio
 │   ├── 68d0df1767b9214a.mp3         Saved Charon cue audio
 │   ├── 69f2f9648045333a.mp3         Saved Charon cue audio
+│   ├── 69fad63e2a44ca47.mp3         Saved Charon cue audio
 │   ├── 6b05e44c3238ecfa.mp3         Saved Charon cue audio
 │   ├── 6b56d31d85a14af7.mp3         Saved Charon cue audio
 │   ├── 6b74fd649ce5b205.mp3         Saved Charon cue audio
@@ -148,6 +172,7 @@ boxing-coach/
 │   ├── 6dc8a5f153fbba4a.mp3         Saved Charon cue audio
 │   ├── 6e41d18eef685967.mp3         Saved Charon cue audio
 │   ├── 6f43a2779c1c9b11.mp3         Saved Charon cue audio
+│   ├── 6fc299e147f42e17.mp3         Saved Charon cue audio
 │   ├── 70277bfc409b5021.mp3         Saved Charon cue audio
 │   ├── 703ef1d0fb44178f.mp3         Saved Charon cue audio
 │   ├── 70600e25156d2b1a.mp3         Saved Charon cue audio
@@ -155,9 +180,12 @@ boxing-coach/
 │   ├── 7119e20b02e2309d.mp3         Saved Charon cue audio
 │   ├── 71d5eca189c61d9a.mp3         Saved Charon cue audio
 │   ├── 73b27409e8a7cd06.mp3         Saved Charon cue audio
+│   ├── 73c2163048ed8be5.mp3         Saved Charon cue audio
 │   ├── 7447aae584edb4e4.mp3         Saved Charon cue audio
+│   ├── 74885a847c27c97a.mp3         Saved Charon cue audio
 │   ├── 76930df5254a6a72.mp3         Saved Charon cue audio
 │   ├── 76c92820aa7e19d6.mp3         Saved Charon cue audio
+│   ├── 78156d364b66dc0d.mp3         Saved Charon cue audio
 │   ├── 7918198294cfbf96.mp3         Saved Charon cue audio
 │   ├── 7a3a5706b297afdd.mp3         Saved Charon cue audio
 │   ├── 7b1fda344b4e50fd.mp3         Saved Charon cue audio
@@ -169,11 +197,13 @@ boxing-coach/
 │   ├── 7fcb9903ef70655e.mp3         Saved Charon cue audio
 │   ├── 80aa3688cb052025.mp3         Saved Charon cue audio
 │   ├── 8159187d9d5ca6d9.mp3         Saved Charon cue audio
+│   ├── 81bb67569bd15bc0.mp3         Saved Charon cue audio
 │   ├── 833315c1f4e091b5.mp3         Saved Charon cue audio
 │   ├── 843a72515668a965.mp3         Saved Charon cue audio
 │   ├── 846d737631bc43ee.mp3         Saved Charon cue audio
 │   ├── 84d4ca19961f7f45.mp3         Saved Charon cue audio
 │   ├── 853ea5c5ad7b2c83.mp3         Saved Charon cue audio
+│   ├── 856bd03e0b5eab2f.mp3         Saved Charon cue audio
 │   ├── 85884ed6838fa959.mp3         Saved Charon cue audio
 │   ├── 867d2d0721e4ad6f.mp3         Saved Charon cue audio
 │   ├── 8779325e2e09b971.mp3         Saved Charon cue audio
@@ -208,11 +238,14 @@ boxing-coach/
 │   ├── 99f140506d69473c.mp3         Saved Charon cue audio
 │   ├── 9acb03e36c22c3ab.mp3         Saved Charon cue audio
 │   ├── 9d2428e6c7304cc0.mp3         Saved Charon cue audio
+│   ├── 9d6e1d80e0ad1b43.mp3         Saved Charon cue audio
 │   ├── 9d9a219189ac8883.mp3         Saved Charon cue audio
 │   ├── 9feb1cb169acc66c.mp3         Saved Charon cue audio
+│   ├── a176b70eeb0112aa.mp3         Saved Charon cue audio
 │   ├── a31234452d848ea8.mp3         Saved Charon cue audio
 │   ├── a35e5f9ad5c4cd63.mp3         Saved Charon cue audio
 │   ├── a38b149d63924fa0.mp3         Saved Charon cue audio
+│   ├── a5e65792811a732c.mp3         Saved Charon cue audio
 │   ├── a60d366eee086e68.mp3         Saved Charon cue audio
 │   ├── a62a3699a6ab74ba.mp3         Saved Charon cue audio
 │   ├── a63cff79183857d9.mp3         Saved Charon cue audio
@@ -228,22 +261,26 @@ boxing-coach/
 │   ├── adf8d75cb7c370d1.mp3         Saved Charon cue audio
 │   ├── af24b8ef2b11d1e5.mp3         Saved Charon cue audio
 │   ├── b055369ad2e98bba.mp3         Saved Charon cue audio
+│   ├── b07ed0cac263f8f2.mp3         Saved Charon cue audio
 │   ├── b1032c7d268ac3a8.mp3         Saved Charon cue audio
 │   ├── b32461afcba83fdc.mp3         Saved Charon cue audio
 │   ├── b39afaf8749ed3f9.mp3         Saved Charon cue audio
 │   ├── b5cdb1dbc1f6cae0.mp3         Saved Charon cue audio
 │   ├── b61be45489dbe272.mp3         Saved Charon cue audio
+│   ├── b6b23047981884be.mp3         Saved Charon cue audio
 │   ├── b6f0e06676436ff9.mp3         Saved Charon cue audio
 │   ├── b74aba06cd94952b.mp3         Saved Charon cue audio
 │   ├── b7848a4c4719b2eb.mp3         Saved Charon cue audio
 │   ├── b7863c90a5bd81ec.mp3         Saved Charon cue audio
 │   ├── b7c08e70c8991806.mp3         Saved Charon cue audio
 │   ├── b7e24ef3bfe2d963.mp3         Saved Charon cue audio
+│   ├── b94e89c515b9880b.mp3         Saved Charon cue audio
 │   ├── bae84a90bd49eebe.mp3         Saved Charon cue audio
 │   ├── bb92beddd299dd28.mp3         Saved Charon cue audio
 │   ├── bba1703757449538.mp3         Saved Charon cue audio
 │   ├── bbb2b3d424190c63.mp3         Saved Charon cue audio
 │   ├── bd928d6b1466deb3.mp3         Saved Charon cue audio
+│   ├── bdaaf96255f993c2.mp3         Saved Charon cue audio
 │   ├── be02dee2f25b10d5.mp3         Saved Charon cue audio
 │   ├── be3d4ecbdef7764e.mp3         Saved Charon cue audio
 │   ├── c26c3701afb37a3e.mp3         Saved Charon cue audio
@@ -255,6 +292,7 @@ boxing-coach/
 │   ├── c5d4ff8da324b336.mp3         Saved Charon cue audio
 │   ├── c6a8fb4eb49defad.mp3         Saved Charon cue audio
 │   ├── c818c47ccc37a24a.mp3         Saved Charon cue audio
+│   ├── c9304664d2c356c5.mp3         Saved Charon cue audio
 │   ├── c9345a4e6e175b03.mp3         Saved Charon cue audio
 │   ├── ca9a540e250b9fc3.mp3         Saved Charon cue audio
 │   ├── ccd4d5c869990c6c.mp3         Saved Charon cue audio
@@ -263,6 +301,7 @@ boxing-coach/
 │   ├── cf1c0814c4df0cc7.mp3         Saved Charon cue audio
 │   ├── cfd690953c9c63ff.mp3         Saved Charon cue audio
 │   ├── cfd6e8dd2766d6cf.mp3         Saved Charon cue audio
+│   ├── d1113cae8ce901ff.mp3         Saved Charon cue audio
 │   ├── d1497ed055138fd7.mp3         Saved Charon cue audio
 │   ├── d3a97296769eb944.mp3         Saved Charon cue audio
 │   ├── d4068bb6ddc2c8ba.mp3         Saved Charon cue audio
@@ -272,29 +311,35 @@ boxing-coach/
 │   ├── d568806796e9bc97.mp3         Saved Charon cue audio
 │   ├── d7036768e4d8936d.mp3         Saved Charon cue audio
 │   ├── d9e2b4a3e2ac3565.mp3         Saved Charon cue audio
+│   ├── da49fc429918ff5e.mp3         Saved Charon cue audio
 │   ├── daeadd21ee25d3d1.mp3         Saved Charon cue audio
 │   ├── db88e30677695b7c.mp3         Saved Charon cue audio
 │   ├── dc91becfbc0e298f.mp3         Saved Charon cue audio
 │   ├── ddfa7c1d31dfddb7.mp3         Saved Charon cue audio
+│   ├── dfac026a5351892d.mp3         Saved Charon cue audio
 │   ├── dfc66d4df9a6ef85.mp3         Saved Charon cue audio
 │   ├── e018c97c727165b9.mp3         Saved Charon cue audio
 │   ├── e077920c4151226f.mp3         Saved Charon cue audio
+│   ├── e15a5d0f5e0c3389.mp3         Saved Charon cue audio
 │   ├── e2aead71d4b4c5a2.mp3         Saved Charon cue audio
 │   ├── e376347913d7aabb.mp3         Saved Charon cue audio
 │   ├── e380cd740972b2e9.mp3         Saved Charon cue audio
 │   ├── e3d06dee26ef8882.mp3         Saved Charon cue audio
 │   ├── e445c07686e8c958.mp3         Saved Charon cue audio
 │   ├── e559daa1e155bc88.mp3         Saved Charon cue audio
+│   ├── e565cdf039ec6a92.mp3         Saved Charon cue audio
 │   ├── e5d98707d6aa2a3c.mp3         Saved Charon cue audio
 │   ├── e72fe229d7e6cdcc.mp3         Saved Charon cue audio
 │   ├── e73b918a4ef9d355.mp3         Saved Charon cue audio
 │   ├── e74eb1efbe2a80c7.mp3         Saved Charon cue audio
+│   ├── e754c44ed020d1dd.mp3         Saved Charon cue audio
 │   ├── e7d168975003111a.mp3         Saved Charon cue audio
 │   ├── e85544a24da37e9f.mp3         Saved Charon cue audio
 │   ├── e94b5eebba0bd3d0.mp3         Saved Charon cue audio
 │   ├── ea2795c650e16b58.mp3         Saved Charon cue audio
 │   ├── eb22b19bbfb4a1ef.mp3         Saved Charon cue audio
 │   ├── ed287b09b7ac7a02.mp3         Saved Charon cue audio
+│   ├── ee47b40ffa7b1360.mp3         Saved Charon cue audio
 │   ├── ef1fc97b3963aee1.mp3         Saved Charon cue audio
 │   ├── ef81a5fadf1737ff.mp3         Saved Charon cue audio
 │   ├── f118b48b6ddc26da.mp3         Saved Charon cue audio
@@ -305,6 +350,7 @@ boxing-coach/
 │   ├── f227b5be59fac652.mp3         Saved Charon cue audio
 │   ├── f27008015da4c917.mp3         Saved Charon cue audio
 │   ├── f2b072fc91ab283d.mp3         Saved Charon cue audio
+│   ├── f2b61347d1d115c2.mp3         Saved Charon cue audio
 │   ├── f2d788aaf8a87b68.mp3         Saved Charon cue audio
 │   ├── f2f9ee88decff8bf.mp3         Saved Charon cue audio
 │   ├── f3b06ad14533e502.mp3         Saved Charon cue audio
@@ -320,10 +366,12 @@ boxing-coach/
 │   ├── fb45f28d4556808e.mp3         Saved Charon cue audio
 │   ├── fc7c83e7a85c3f0a.mp3         Saved Charon cue audio
 │   ├── fdedcdb3b848b464.mp3         Saved Charon cue audio
-│   └── fed85ccbafea0cab.mp3         Saved Charon cue audio
+│   ├── fed85ccbafea0cab.mp3         Saved Charon cue audio
+│   └── fee4647f69cbee3f.mp3         Saved Charon cue audio
 ├── handoff/
 │   ├── archive/
-│   │   └── LOG-2026-11.md               Older handoff log entries moved out of LOG.md
+│   │   ├── LOG-2026-11.md               Older handoff log entries moved out of LOG.md
+│   │   └── LOG-2026-12.md               Older handoff log entries moved out of LOG.md
 │   ├── LOG.md                         Claude-format task log, newest first
 │   ├── STATUS.md                      Current live snapshot
 │   └── FILES.md                       This file tree

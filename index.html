@@ -11,6 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Bag Coach">
 <title>Heavy Bag Coach</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="48x48 32x32 16x16">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
 <style>
   :root {
     color-scheme: dark;
@@ -409,6 +412,17 @@
       white-space: nowrap;
     }
   }
+  .class-tools { display: flex; gap: 0.55rem; margin: 0.32rem 0; }
+  .class-tools button { flex: 1; min-height: 2.75rem; }
+  @media (min-width: 768px) and (min-height: 600px) {
+    #agenda-toggle { display: none; }
+    .class-tools #end-class { flex: 0 0 auto; min-width: 10rem; }
+  }
+  @media (min-width: 640px) and (max-height: 599px) {
+    .class-nav { display: flex; align-items: center; gap: 0.55rem; }
+    .class-nav #agenda-phone { flex: 1; min-width: 0; }
+    .class-tools button { white-space: nowrap; }
+  }
   .controls { display: flex; gap: 0.55rem; }
   .controls button {
     flex: 1;
@@ -435,6 +449,48 @@
   #done-plan {
     margin: 0;
   }
+  #done-title:focus, #combo-head:focus { outline: none; }
+  #confirm {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.78);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding:
+      calc(env(safe-area-inset-top) + 0.6rem)
+      calc(env(safe-area-inset-right) + 0.6rem)
+      calc(env(safe-area-inset-bottom) + 0.6rem)
+      calc(env(safe-area-inset-left) + 0.6rem);
+  }
+  .confirm-panel {
+    width: min(100%, 30rem);
+    max-height: 100%;
+    overflow: auto;
+    background: #121214;
+    border: 2px solid var(--orange);
+    border-radius: 0.9rem;
+    padding: 1.1rem 1rem;
+    text-align: center;
+  }
+  .confirm-panel h2 { margin: 0; font-size: clamp(1.5rem, 4vh, 2.2rem); }
+  .confirm-panel p { margin: 0.6rem 0 1.1rem; font-weight: 700; font-size: 1.1rem; line-height: 1.35; }
+  .confirm-actions { display: flex; gap: 0.8rem; }
+  .confirm-actions button { flex: 1; min-height: 3.5rem; font-size: 1.15rem; }
+  #history { text-align: left; }
+  #history-last { margin: 0 0 0.4rem; font-weight: 700; line-height: 1.35; }
+  #history-toggle, #history-clear { width: 100%; min-height: 2.75rem; }
+  #history-list { list-style: none; margin: 0.4rem 0; padding: 0; }
+  #history-list li {
+    padding: 0.55rem 0.2rem;
+    border-bottom: 1px solid #303038;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .history-detail { display: block; color: #ffd27a; font-variant-numeric: tabular-nums; }
+  .history-routines { display: block; color: var(--muted); font-size: 0.9rem; }
   #drawer {
     position: relative;
     z-index: 30;
@@ -689,8 +745,16 @@
         </div>
         <button type="button" id="start-btn" class="primary">Start</button>
       </div>
+      <div id="history" hidden>
+        <p id="history-last"></p>
+        <button type="button" id="history-toggle" class="ghost" aria-expanded="false" aria-controls="history-panel">Class history</button>
+        <div id="history-panel" hidden>
+          <ul id="history-list"></ul>
+          <button type="button" id="history-clear" class="ghost">Clear history</button>
+        </div>
+      </div>
       <div id="subroutine-panel">
-        <h2 class="combo-head">Combos in today's class</h2>
+        <h2 id="combo-head" class="combo-head" tabindex="-1">Combos in today's class</h2>
         <p id="subroutine-hint" class="fine">Everything is on. Tap to turn off what you don't want.</p>
         <div id="combo-toolbar">
           <button type="button" id="combos-all-on" class="ghost">All on</button>
@@ -729,9 +793,14 @@
         </div>
         <p id="cycle" hidden>Cycle 1 of 5</p>
       </div>
-      <div id="agenda-phone">
-        <div id="agenda-strip" role="navigation" aria-label="Class blocks"></div>
-        <button type="button" id="agenda-toggle" aria-expanded="false" aria-controls="agenda-sheet">Class plan</button>
+      <div class="class-nav">
+        <div id="agenda-phone">
+          <div id="agenda-strip" role="navigation" aria-label="Class blocks"></div>
+        </div>
+        <div class="class-tools">
+          <button type="button" id="end-class" class="ghost">End class</button>
+          <button type="button" id="agenda-toggle" aria-expanded="false" aria-controls="agenda-sheet">Class plan</button>
+        </div>
       </div>
       <div class="controls">
         <button type="button" id="back" class="ghost">Back</button>
@@ -747,11 +816,12 @@
 
   <section id="done" hidden>
     <div class="wrap">
-      <h1>Great work.</h1>
-      <p class="complete">Class complete.</p>
+      <h1 id="done-title" tabindex="-1">Great work.</h1>
+      <p id="done-status" class="complete">Class complete.</p>
       <p id="done-time" class="done-time">0:00</p>
-      <p class="fine">Total time</p>
+      <p class="fine">Time trained</p>
       <p id="done-plan" class="fine">Planned 60:00</p>
+      <p id="done-saved" class="fine"></p>
       <button type="button" id="again" class="primary">Back to start</button>
     </div>
   </section>
@@ -817,6 +887,17 @@
   </div>
 </div>
 
+<div id="confirm" hidden>
+  <div class="confirm-panel" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="confirm-actions">
+      <button type="button" id="confirm-no" class="primary"></button>
+      <button type="button" id="confirm-yes" class="ghost"></button>
+    </div>
+  </div>
+</div>
+
 <div id="drawer" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="panel-head">
@@ -824,12 +905,8 @@
       <button type="button" id="close-settings" class="ghost">Close</button>
     </div>
     <p id="settings-pause-note" class="fine" hidden>Class paused while Settings is open.</p>
-    <label class="field">Voice
-      <select id="voice"></select>
-    </label>
-    <button type="button" id="preview-voice" class="ghost">Preview</button>
-    <p id="voice-hint" class="fine"></p>
-    <p class="fine">Class cues play saved Charon audio. Safari speech is the fallback if a file is missing. The voice menu is for that fallback and for Preview when a saved line is missing.</p>
+    <button type="button" id="preview-voice" class="ghost">Preview coach voice</button>
+    <p id="voice-hint" class="fine">The class uses one recorded coach voice.</p>
     <label class="field">Speech rate <span id="rate-val">1.05</span>
       <input id="rate" type="range" min="0.8" max="1.3" step="0.05" value="1.05">
     </label>
@@ -3882,8 +3959,9 @@ function collectChapterGroups(ids) {
   return groups;
 }
 
-function builtinChapterGroup() {
+function builtinChapterGroup(maxWork) {
   var combos = builtinBagPool();
+  while (maxWork && combos.length > 1 && sumSeconds(combos) > maxWork) combos.pop();
   var seconds = 0;
   var tierSum = 0;
   var i;
@@ -3972,7 +4050,7 @@ function packChapterCycles(combos, cycleCount, maxWork) {
   var memo = {};
   function bestFrom(start, left) {
     var key = start + ":" + left;
-    if (memo[key]) return memo[key];
+    if (memo[key] !== undefined) return memo[key];
     if (left === 1) {
       if (start >= n) return null;
       var sum = 0;
@@ -4032,7 +4110,7 @@ function chooseChapterPlan(groups, targetWork, cycleCount, rng, rotation, allowC
   if (!allowChain) {
     pool = pool.filter(function (group) { return String(group.id).indexOf("advanced") === -1; });
   }
-  if (!pool.length) pool = [builtinChapterGroup()];
+  if (!pool.length) pool = [builtinChapterGroup(targetWork)];
   var best = null;
   var bestScore = -Infinity;
   function consider(pick) {
@@ -4247,7 +4325,7 @@ function bagSectionFromCycles(cycles) {
     }
     segments.push.apply(segments, cardioTrio(c));
   }
-  var shake = 140 - leadTotal;
+  var shake = Math.max(30, 140 - leadTotal);
   segments.push(segment("Bag rounds", "Shake out, breathe", shake, "break", { speech: "Shake out. Breathe." }));
   return { segments: segments, leadTotal: leadTotal, shake: shake };
 }
@@ -4274,18 +4352,10 @@ function planBagCycles(ids, rng, options) {
   if (options.forceChain === true) allowChain = true;
   var chosen = chooseChapterPlan(groups, targetWork, cycleCount, random, rotation, allowChain);
   if (!chosen) {
-    chosen = chooseChapterPlan([builtinChapterGroup()], targetWork, cycleCount, random, rotation, false);
+    chosen = chooseChapterPlan([builtinChapterGroup(targetWork)], targetWork, cycleCount, random, rotation, false);
   }
-  var cycles = chosen ? chosen.cycles : [builtinChapterGroup().combos];
+  var cycles = chosen ? chosen.cycles : [builtinChapterGroup(targetWork).combos];
   var built = bagSectionFromCycles(cycles);
-  var guard = 0;
-  while (built.shake < 30 && guard < 6) {
-    guard += 1;
-    chosen = chooseChapterPlan(groups, targetWork, cycleCount, random, rotation, allowChain);
-    if (!chosen) break;
-    cycles = chosen.cycles;
-    built = bagSectionFromCycles(cycles);
-  }
   built.cycles = cycles;
   built.useChain = !!(chosen && chosen.groups && chosen.groups.some(function (group) {
     return String(group.id).indexOf("advanced") !== -1;
@@ -4321,30 +4391,12 @@ function cycleCountForTarget(targetSeconds) {
   return count;
 }
 
-function nudgeToTarget(segments, target) {
-  var out = segments.map(cloneWorkoutSegment);
-  var total = sumSeconds(out);
-  var i;
-  if (total === target) return out;
-  for (i = 0; i < out.length; i++) {
-    if (out[i].label === "Shake out, breathe") {
-      var room = target - total;
-      var next = out[i].seconds + room;
-      if (next >= 30 && next <= 90) {
-        out[i].seconds = next;
-        return out;
-      }
-    }
-  }
-  return out;
-}
-
-function removeOtherSlice(segments, allowPlank) {
+function removeOtherSlice(segments, allowPlank, preferCardio) {
   var out = segments.map(cloneWorkoutSegment);
   var i;
   var cooldown = [];
   for (i = 0; i < out.length; i++) if (out[i].type === "cooldown") cooldown.push(i);
-  if (cooldown.length > 1) {
+  if (cooldown.length > 1 && !preferCardio) {
     out.splice(cooldown[cooldown.length - 1], 1);
     return out;
   }
@@ -4372,12 +4424,6 @@ function removeOtherSlice(segments, allowPlank) {
     }
   }
   if (allowPlank) {
-    for (i = out.length - 1; i >= 0; i--) {
-      if (out[i].type === "break" && out[i].block === "Bag rounds") {
-        out.splice(i, 1);
-        return out;
-      }
-    }
     if (lastBreak >= 0) {
       return out.filter(function (seg) { return !(seg.type === "cardio" && seg.cardioBreak === lastBreak); });
     }
@@ -4428,21 +4474,26 @@ function addOtherSlice(segments, preferCardio) {
 
 function fitOtherLength(segments, target) {
   var out = segments.map(cloneWorkoutSegment);
-  var guard = 0;
-  while (sumSeconds(out) > target + 45 && guard < 80) {
-    guard += 1;
-    var trimmed = removeOtherSlice(out, true);
-    if (!trimmed) break;
-    out = trimmed;
+  var guard;
+  for (guard = 1; guard <= 160; guard++) {
+    var shake = null;
+    var i;
+    for (i = 0; i < out.length; i++) {
+      if (out[i].label === "Shake out, breathe") shake = out[i];
+    }
+    if (!shake) return out;
+    var next = shake.seconds + target - sumSeconds(out);
+    if (next >= 30 && next <= Math.max(90, shake.seconds)) {
+      shake.seconds = next;
+      return out;
+    }
+    var changed = next < 30
+      ? removeOtherSlice(out, true, target >= 3600 && next <= -20)
+      : addOtherSlice(out, guard % 2 === 0 && next >= 105);
+    if (!changed) return out;
+    out = changed;
   }
-  guard = 0;
-  while (sumSeconds(out) < target - 45 && guard < 80) {
-    guard += 1;
-    var grown = addOtherSlice(out, guard % 2 === 0);
-    if (!grown) break;
-    out = grown;
-  }
-  return nudgeToTarget(out, target);
+  return out;
 }
 
 function plannedWorkout(ids, shuffle, rng, frozenCombos) {
@@ -4454,8 +4505,7 @@ function plannedWorkout(ids, shuffle, rng, frozenCombos) {
   var cycles = cycleCountForTarget(target);
   var planned = planBagCycles(ids, rng, { cycleCount: cycles });
   var segments = replaceBagSection(base.segments, planned.segments);
-  if (target !== 3600) segments = fitOtherLength(segments, target);
-  else segments = nudgeToTarget(segments, 3600);
+  segments = fitOtherLength(segments, target);
   return {
     id: base.id,
     segments: segments,
@@ -4479,6 +4529,15 @@ applyLibraryComboMeta();
 var SPEED = parseSpeed(new URLSearchParams(location.search).get("fast"));
 var SETTINGS_KEY = "hbcoach-settings";
 var PROGRESS_KEY = "hbcoach-progress";
+var HISTORY_KEY = "hbcoach-history";
+var HISTORY_MAX = 50;
+var HISTORY_MIN_SECONDS = 60;
+var COMPLETED_SHARE = 0.9;
+var OUTCOMES = {
+  completed: { history: "Completed", heading: "Great work.", status: "Class complete.", page: "Class complete" },
+  skips: { history: "Finished with skips", heading: "Class over.", status: "Finished with skips.", page: "Class over" },
+  ended: { history: "Ended early", heading: "Class ended.", status: "Ended early.", page: "Class ended" }
+};
 var STAGE = {
   warmup: "#1a4f8a",
   stretch: "#1a4f8a",
@@ -4505,6 +4564,7 @@ var tickTimer = 0;
 var lastSave = 0;
 var session = null;
 var settingsHeldRun = false;
+var confirmState = null;
 var selectedId = "Heavy Bag Class";
 var state = {
   screen: "start",
@@ -4515,7 +4575,8 @@ var state = {
   cueRemain: 0,
   seen: new Set(),
   shout: "",
-  shownType: ""
+  shownType: "",
+  outcome: "completed"
 };
 
 var el = {
@@ -4560,7 +4621,23 @@ var el = {
   back: document.getElementById("back"),
   pause: document.getElementById("pause"),
   skip: document.getElementById("skip"),
+  endClass: document.getElementById("end-class"),
+  confirm: document.getElementById("confirm"),
+  confirmTitle: document.getElementById("confirm-title"),
+  confirmText: document.getElementById("confirm-text"),
+  confirmNo: document.getElementById("confirm-no"),
+  confirmYes: document.getElementById("confirm-yes"),
+  history: document.getElementById("history"),
+  historyLast: document.getElementById("history-last"),
+  historyToggle: document.getElementById("history-toggle"),
+  historyPanel: document.getElementById("history-panel"),
+  historyList: document.getElementById("history-list"),
+  historyClear: document.getElementById("history-clear"),
+  comboHead: document.getElementById("combo-head"),
   done: document.getElementById("done"),
+  doneTitle: document.getElementById("done-title"),
+  doneStatus: document.getElementById("done-status"),
+  doneSaved: document.getElementById("done-saved"),
   doneTime: document.getElementById("done-time"),
   donePlan: document.getElementById("done-plan"),
   again: document.getElementById("again"),
@@ -4590,9 +4667,7 @@ var el = {
   drawer: document.getElementById("drawer"),
   closeSettings: document.getElementById("close-settings"),
   settingsPauseNote: document.getElementById("settings-pause-note"),
-  voice: document.getElementById("voice"),
   previewVoice: document.getElementById("preview-voice"),
-  voiceHint: document.getElementById("voice-hint"),
   rate: document.getElementById("rate"),
   rateVal: document.getElementById("rate-val"),
   vol: document.getElementById("vol"),
@@ -4620,7 +4695,6 @@ function clampVol(value) {
 
 function loadSettings() {
   var stored = {
-    voiceURI: "",
     rate: 1.05,
     volume: 1,
     beeps: true,
@@ -4634,7 +4708,6 @@ function loadSettings() {
     var raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return stored;
     var data = JSON.parse(raw);
-    stored.voiceURI = typeof data.voiceURI === "string" ? data.voiceURI : "";
     stored.rate = clampRate(data.rate);
     stored.volume = clampVol(data.volume);
     stored.beeps = data.beeps !== false;
@@ -4711,13 +4784,175 @@ function saveProgress() {
       comboOffIds: session.comboOffIds || [],
       comboShuffle: true,
       planSegments: session.planSegments || session.segments,
-      targetMinutes: clampTargetMinutes(settings.targetMinutes)
+      targetMinutes: clampTargetMinutes(settings.targetMinutes),
+      trainedMs: Math.round(trainedNow()),
+      worked: Object.keys(session.worked).map(Number)
     }));
   } catch (err) {}
 }
 
 function clearProgress() {
   try { localStorage.removeItem(PROGRESS_KEY); } catch (err) {}
+}
+
+function validHistoryItem(item) {
+  if (!item || typeof item !== "object") return false;
+  if (typeof item.at !== "string" || isNaN(new Date(item.at).getTime())) return false;
+  if (!Number.isFinite(item.trained) || item.trained < HISTORY_MIN_SECONDS) return false;
+  if (!Number.isFinite(item.planned) || item.planned <= 0) return false;
+  return Object.keys(OUTCOMES).indexOf(item.outcome) !== -1;
+}
+
+function loadHistory() {
+  try {
+    var data = JSON.parse(localStorage.getItem(HISTORY_KEY));
+    if (!data || !Array.isArray(data.items)) return [];
+    return data.items.filter(validHistoryItem).slice(0, HISTORY_MAX);
+  } catch (err) {
+    return [];
+  }
+}
+
+function saveHistoryItem(item) {
+  try {
+    var items = [item].concat(loadHistory()).slice(0, HISTORY_MAX);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify({ v: 1, items: items }));
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+function clearHistory() {
+  try { localStorage.removeItem(HISTORY_KEY); } catch (err) {}
+}
+
+function routineTitles(segments) {
+  var names = { builtin: "Built-in combos" };
+  var titles = [];
+  bagRoutines().forEach(function (item) {
+    names[item.id] = item.title;
+    item.segments.forEach(function (seg) {
+      if (seg.group) names[seg.group] = item.title;
+    });
+  });
+  segments.forEach(function (seg) {
+    var title = names[seg.group];
+    if (title && titles.indexOf(title) === -1) titles.push(title);
+  });
+  return titles;
+}
+
+function historyDate(iso) {
+  var date = new Date(iso);
+  var options = { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
+  if (date.getFullYear() !== new Date().getFullYear()) options.year = "numeric";
+  return date.toLocaleString("en-US", options);
+}
+
+function historyDetail(item) {
+  return formatElapsed(item.trained * 1000) + " of " + formatClock(item.planned * 1000) +
+    " · " + OUTCOMES[item.outcome].history;
+}
+
+function setHistoryOpen(open) {
+  el.historyPanel.hidden = !open;
+  el.historyToggle.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+function renderHistory() {
+  var items = loadHistory();
+  setHistoryOpen(false);
+  el.history.hidden = !items.length;
+  el.historyList.textContent = "";
+  if (!items.length) return;
+  el.historyLast.textContent = "Last class: " + historyDate(items[0].at) + " · " + historyDetail(items[0]);
+  el.historyToggle.textContent = "Class history (" + items.length + ")";
+  items.forEach(function (item) {
+    var row = document.createElement("li");
+    row.appendChild(document.createTextNode(historyDate(item.at)));
+    var detail = document.createElement("span");
+    detail.className = "history-detail";
+    detail.textContent = historyDetail(item);
+    row.appendChild(detail);
+    var routines = Array.isArray(item.routines) ? item.routines.filter(function (title) {
+      return typeof title === "string";
+    }) : [];
+    if (routines.length) {
+      var used = document.createElement("span");
+      used.className = "history-routines";
+      used.textContent = routines.join(", ");
+      row.appendChild(used);
+    }
+    el.historyList.appendChild(row);
+  });
+}
+
+function askConfirm(options) {
+  confirmState = { onYes: options.onYes, onNo: options.onNo, focus: document.activeElement };
+  el.confirmTitle.textContent = options.title;
+  el.confirmText.textContent = options.text;
+  el.confirmNo.textContent = options.no;
+  el.confirmYes.textContent = options.yes;
+  el.app.inert = true;
+  el.confirm.hidden = false;
+  el.confirmNo.focus();
+}
+
+function answerConfirm(yes) {
+  var asked = confirmState;
+  if (!asked) return;
+  confirmState = null;
+  el.confirm.hidden = true;
+  el.app.inert = false;
+  if (!yes && asked.focus && asked.focus.focus) asked.focus.focus({ preventScroll: true });
+  var next = yes ? asked.onYes : asked.onNo;
+  if (next) next();
+}
+
+function confirmKeydown(event) {
+  var key = event.key;
+  if (key === "Escape") {
+    event.preventDefault();
+    answerConfirm(false);
+  } else if (key === "Tab" || key.indexOf("Arrow") === 0) {
+    event.preventDefault();
+    (document.activeElement === el.confirmNo ? el.confirmYes : el.confirmNo).focus();
+  } else if (event.repeat) {
+    // A held Enter opened this dialog; it must not answer it too.
+    event.preventDefault();
+  }
+}
+
+function askEndClass() {
+  if (confirmState || !session || state.screen !== "session") return;
+  var wasRunning = state.running;
+  pauseSession();
+  askConfirm({
+    title: "End this class?",
+    text: "The clock is stopped. You have trained " + formatElapsed(session.trainedMs) +
+      " of a planned " + formatClock(session.totalMs) + ".",
+    no: "Keep going",
+    yes: "End class",
+    onYes: function () { closeClass(true); },
+    onNo: function () { if (wasRunning) resumeSessionClock(); }
+  });
+}
+
+function askClearHistory() {
+  var count = loadHistory().length;
+  askConfirm({
+    title: "Clear class history?",
+    text: (count === 1 ? "The saved class" : "All " + count + " saved classes") +
+      " will be removed from this device. This cannot be undone.",
+    no: "Keep history",
+    yes: "Clear history",
+    onYes: function () {
+      clearHistory();
+      renderHistory();
+      el.comboHead.focus({ preventScroll: true });
+    }
+  });
 }
 
 function maybeSave() {
@@ -4933,6 +5168,23 @@ function elapsedNow() {
   return scaledElapsed(state.anchorElapsed, state.anchorPerf, performance.now(), SPEED);
 }
 
+// Class position can jump with Skip, Back and Class plan. Trained time only grows while the clock runs.
+function trainedNow() {
+  if (!state.running) return session.trainedMs;
+  var from = Math.min(state.anchorElapsed, session.totalMs);
+  return session.trainedMs + Math.max(0, Math.min(elapsedNow(), session.totalMs) - from);
+}
+
+function syncAnchor() {
+  if (!session || !state.running) return;
+  var now = performance.now();
+  var elapsed = scaledElapsed(state.anchorElapsed, state.anchorPerf, now, SPEED);
+  var from = Math.min(state.anchorElapsed, session.totalMs);
+  session.trainedMs += Math.max(0, Math.min(elapsed, session.totalMs) - from);
+  state.anchorElapsed = elapsed;
+  state.anchorPerf = now;
+}
+
 function ensureAudio() {
   var Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return;
@@ -4983,17 +5235,31 @@ function tone(freq, when, dur, vol) {
   osc.stop(when + dur + 0.02);
 }
 
+// Beeps never stop the coach. Over a spoken line they are softer and the voice dips under them.
+function duckVoice(seconds) {
+  if (!cueGain) return;
+  var level = clampVol(settings.volume);
+  var now = audioCtx.currentTime;
+  cueGain.gain.cancelScheduledValues(now);
+  cueGain.gain.setValueAtTime(level, now);
+  cueGain.gain.linearRampToValueAtTime(level * 0.7, now + 0.02);
+  cueGain.gain.setValueAtTime(level * 0.7, now + seconds);
+  cueGain.gain.linearRampToValueAtTime(level, now + seconds + 0.08);
+}
+
 function segmentChime() {
   if (!audioCtx || !settings.beeps || !(settings.volume > 0)) return;
   var start = audioCtx.currentTime;
-  var vol = settings.volume * 0.5;
+  var vol = settings.volume * (nowSpeaking ? 0.25 : 0.5);
+  duckVoice(0.25);
   tone(988, start, 0.09, vol);
   tone(1480, start + 0.12, 0.13, vol);
 }
 
 function countBeep() {
   if (!audioCtx || !settings.beeps || !(settings.volume > 0)) return;
-  tone(740, audioCtx.currentTime, 0.12, settings.volume * 0.42);
+  duckVoice(0.12);
+  tone(740, audioCtx.currentTime, 0.12, settings.volume * (nowSpeaking ? 0.25 : 0.42));
 }
 
 var JAB_MARKS_KEY = "hbcoach-jab-voices";
@@ -5052,7 +5318,6 @@ function voiceScore(voice) {
   else if (lang.indexOf("en-us") === 0) score += 80;
   else if (lang.indexOf("en") === 0) score += 40;
   if (/enhanced|premium/i.test(name)) score += 20;
-  if (jabMark(voice.voiceURI) === "word") score += 50;
   if (jabMark(voice.voiceURI) === "spell") score -= 200;
   return score;
 }
@@ -5075,16 +5340,6 @@ function bestVoice(list) {
     }
   }
   return best;
-}
-
-function updateVoiceHint() {
-  if (!el.voiceHint) return;
-  var voice = chosenVoice();
-  if (voice && jabMark(voice.voiceURI) === "spell") {
-    el.voiceHint.textContent = "This voice spells jab. Pick another English voice, then tap Preview.";
-    return;
-  }
-  el.voiceHint.textContent = "Saved Charon cues play during class. Safari speech is the fallback. Preview uses the saved line when it is present.";
 }
 
 function classifyJabDuration(ms) {
@@ -5146,24 +5401,16 @@ function probeJabVoice(voice, done) {
 
 function previewVoice() {
   unlockAudio();
-  settings.voiceURI = el.voice.value;
   settings.rate = clampRate(el.rate.value);
   settings.volume = clampVol(el.vol.value);
   saveSettings();
-  var voice = chosenVoice();
-  probeJabVoice(voice, function () {
-    fillVoices();
+  probeJabVoice(chosenVoice(), function () {
     speak("Hands up. Jab, cross. Move your feet.");
   });
 }
 
 function chosenVoice() {
   var list = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-  if (settings.voiceURI) {
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].voiceURI === settings.voiceURI && isCoachVoice(list[i])) return list[i];
-    }
-  }
   return bestVoice(list);
 }
 
@@ -5172,6 +5419,12 @@ var cueDurations = {};
 var cueBuffers = {};
 var cueLoads = {};
 var cueSource = null;
+var cueGain = null;
+// One line plays and at most one waits, so no line is cut off and no backlog builds up.
+var nowSpeaking = null;
+var waitingLine = null;
+var RANK = { shout: 1, time: 2, combo: 3, announce: 4 };
+var LOAD_LIMIT_MS = 8000;
 var cueManifestReady = loadCueManifest();
 
 function loadCueManifest() {
@@ -5192,6 +5445,7 @@ function stopCueClip() {
   try { cueSource.stop(); } catch (err) {}
   try { cueSource.disconnect(); } catch (err) {}
   cueSource = null;
+  cueGain = null;
 }
 
 function loadCueBuffer(url) {
@@ -5228,10 +5482,13 @@ function preloadCueClips() {
   });
 }
 
-function playCueBuffer(buffer) {
+function playCueBuffer(buffer, token) {
   if (!audioCtx || !buffer) return false;
   var vol = clampVol(settings.volume);
-  if (!(vol > 0)) return true;
+  if (!(vol > 0)) {
+    lineEnded(token);
+    return true;
+  }
   stopCueClip();
   var gain = audioCtx.createGain();
   gain.gain.value = vol;
@@ -5241,20 +5498,30 @@ function playCueBuffer(buffer) {
   src.connect(gain);
   gain.connect(audioCtx.destination);
   cueSource = src;
+  cueGain = gain;
   src.onended = function () {
-    if (cueSource === src) cueSource = null;
+    if (cueSource === src) {
+      cueSource = null;
+      cueGain = null;
+    }
+    lineEnded(token);
   };
   try {
     src.start();
+    nowSpeaking.giveUpAt = performance.now() + buffer.duration / src.playbackRate.value * 1000 + 1500;
     return true;
   } catch (err) {
     cueSource = null;
+    cueGain = null;
     return false;
   }
 }
 
 function speakSafari(text, token) {
-  if (!text || !window.speechSynthesis) return;
+  if (!window.speechSynthesis) {
+    lineEnded(token);
+    return;
+  }
   var synth = window.speechSynthesis;
   var utter = new SpeechSynthesisUtterance(text);
   var voice = chosenVoice();
@@ -5266,22 +5533,26 @@ function speakSafari(text, token) {
   } else {
     utter.lang = "en-GB";
   }
+  utter.onend = utter.onerror = function () { lineEnded(token); };
+  // Chrome can drop an utterance, and its end event, when nothing else refers to it.
+  nowSpeaking.utter = utter;
+  nowSpeaking.giveUpAt = performance.now() + lineSeconds(text) * 3000 + 4000;
   setTimeout(function () {
     if (token !== speakToken) return;
     try {
       synth.resume();
       synth.speak(utter);
-    } catch (err) {}
+    } catch (err) {
+      lineEnded(token);
+    }
   }, 40);
 }
 
 function speak(text) {
   if (!text) return;
-  var token = ++speakToken;
-  stopCueClip();
-  try {
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-  } catch (err) {}
+  cancelSpeech();
+  var token = speakToken;
+  nowSpeaking = { token: token, giveUpAt: performance.now() + LOAD_LIMIT_MS };
   cueManifestReady.then(function () {
     if (token !== speakToken) return;
     var url = cueFiles[text];
@@ -5291,13 +5562,15 @@ function speak(text) {
     }
     loadCueBuffer(url).then(function (buffer) {
       if (token !== speakToken) return;
-      if (!playCueBuffer(buffer)) speakSafari(text, token);
+      if (!playCueBuffer(buffer, token)) speakSafari(text, token);
     });
   });
 }
 
 function cancelSpeech() {
   speakToken += 1;
+  nowSpeaking = null;
+  waitingLine = null;
   stopCueClip();
   try {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
@@ -5307,6 +5580,116 @@ function cancelSpeech() {
 function cancelAnnounce() {
   announceToken += 1;
   cancelSpeech();
+}
+
+function lineEnded(token) {
+  if (nowSpeaking && nowSpeaking.token === token) nowSpeaking = null;
+}
+
+// The limit only matters when the browser never reports the end, such as after a phone call or a stalled download.
+function lineBusy() {
+  if (!nowSpeaking) return false;
+  if (performance.now() < nowSpeaking.giveUpAt) return true;
+  var waiting = waitingLine;
+  cancelSpeech();
+  waitingLine = waiting;
+  return false;
+}
+
+function lineSeconds(text) {
+  var rate = clampRate(settings.rate);
+  if (cueFiles[text] && cueDurations[text] > 0) return cueDurations[text] / rate;
+  var pauses = (text.match(/[.!,]/g) || []).length;
+  return estimateSpeechSeconds(text, rate) + pauses * 0.25 / rate;
+}
+
+// The length of a line on the class clock, which ?fast= speeds up.
+function lineMs(text) {
+  return lineSeconds(text) * 1000 * SPEED;
+}
+
+// startBy and endBy are class-clock times. A line that would miss them is dropped, not queued.
+function offerLine(line) {
+  if (waitingLine && RANK[waitingLine.kind] > RANK[line.kind]) return;
+  waitingLine = line;
+}
+
+function playWaitingLine(elapsed) {
+  if (!waitingLine) return;
+  if (elapsed > waitingLine.startBy) {
+    waitingLine = null;
+    return;
+  }
+  if (lineBusy()) return;
+  var line = waitingLine;
+  waitingLine = null;
+  for (var i = 0; i < line.texts.length; i++) {
+    if (line.endBy != null && elapsed + lineMs(line.texts[i]) > line.endBy) continue;
+    if (line.onStart) line.onStart(line.texts[i]);
+    speak(line.texts[i]);
+    return;
+  }
+}
+
+function showShout(text) {
+  state.shout = text;
+}
+
+// "Ten seconds" is spoken here, so calls about the combo should be over by then.
+function callsEndMs(seg) {
+  return seg.seconds * 1000 - (seg.seconds >= 20 ? 10000 : 0);
+}
+
+// The full call normally starts 10 seconds in. One too long to finish before "Ten seconds" starts early instead.
+function fullCallDueEarly(seg, segElapsedMs) {
+  if (seg.type !== "bag" || seg.lead || seg.seconds <= 24 || segElapsedMs >= 10000) return false;
+  if (state.seenCombos && state.seenCombos[comboIdentity(seg)]) return false;
+  var latestStart = callsEndMs(seg) - lineMs(comboCallSpeech(seg)) - 250;
+  return latestStart >= 3000 && segElapsedMs >= latestStart;
+}
+
+function offerCue(seg, startMs, elapsed, cue) {
+  var endMs = startMs + seg.seconds * 1000;
+  if (cue === "__FIRST__") {
+    var id = comboIdentity(seg);
+    if (!state.seenCombos) state.seenCombos = {};
+    if (!state.seenCombos[id]) {
+      offerLine({
+        kind: "combo",
+        texts: [comboCallSpeech(seg), leadInSpeech(seg)],
+        startBy: endMs,
+        endBy: endMs,
+        onStart: function () {
+          state.seenCombos[id] = true;
+          state.shout = "";
+        }
+      });
+      return;
+    }
+    offerLine({ kind: "shout", texts: ["Again!"], startBy: elapsed + 3000, onStart: function () { state.shout = ""; } });
+    return;
+  }
+  if (cue !== "__COMBO__" && cue !== "__SHOUT__") {
+    offerLine({ kind: "time", texts: [cue], startBy: elapsed + 1000, onStart: showShout });
+    return;
+  }
+  // Combo numbers and shouts take turns. When the numbers would run into "Ten seconds", they swap with the shout before them.
+  var numbers = leadInSpeech(seg);
+  var callsEnd = startMs + callsEndMs(seg);
+  var fitsNow = elapsed + lineMs(numbers) <= callsEnd;
+  var nextCall = elapsed + 10000;
+  var lastChance = nextCall < endMs - 14000 && nextCall + lineMs(numbers) > callsEnd;
+  if (fitsNow && (cue === "__COMBO__" || lastChance)) {
+    offerLine({
+      kind: "combo",
+      texts: [numbers],
+      startBy: elapsed + 3000,
+      endBy: callsEnd,
+      onStart: function () { state.shout = ""; }
+    });
+  } else {
+    offerLine({ kind: "shout", texts: [nextCoachShout(seg)], startBy: elapsed + 3000, endBy: callsEnd, onStart: showShout });
+  }
 }
 
 function nextCoachShout(seg) {
@@ -5328,10 +5711,16 @@ function announce(seg) {
   segmentChime();
   if (seg && seg.type === "bag" && !seg.lead) return;
   var text = spokenLine(seg, state.seen);
+  if (!text) return;
+  var endMs = segmentStartMs(session.segments, state.index) + seg.seconds * 1000;
+  // A lead-in may still start, or finish, just after its work begins. That is better than losing the combo.
+  var line = { kind: "announce", texts: [text], startBy: seg.lead ? endMs + 5000 : endMs };
+  var tight = lineMs(text) + 170 * SPEED > seg.seconds * 1000;
   setTimeout(function () {
     if (token !== announceToken) return;
-    speak(text);
-  }, 170);
+    offerLine(line);
+    playWaitingLine(elapsedNow());
+  }, tight ? 0 : 170);
 }
 
 function announceIndex(index, alreadyIntroduced) {
@@ -5371,9 +5760,10 @@ function showScreen(name) {
     state.shownType = "idle";
     agendaKey = "";
     closeAgendaSheet();
+    if (name === "start") renderHistory();
     el.app.setAttribute("data-type", "idle");
     el.theme.setAttribute("content", "#09090b");
-    document.title = name === "done" ? "Class complete" : name === "capture" ? "Capture sub-routine" : "Heavy Bag Coach";
+    document.title = name === "done" ? OUTCOMES[state.outcome].page : name === "capture" ? "Capture sub-routine" : "Heavy Bag Coach";
   }
 }
 
@@ -5474,28 +5864,12 @@ function tick() {
   var remain = seg.seconds * 1000 - loc.segElapsedMs;
   if (state.running) {
     var cue = cuesForCross(seg, state.cueRemain, remain);
-    if (cue.beep) {
-      cancelSpeech();
-      countBeep();
-    } else if (cue.speak === "__FIRST__") {
-      state.shout = "";
-      var firstId = comboIdentity(seg);
-      if (state.seenCombos && state.seenCombos[firstId]) speak("Again!");
-      else {
-        if (!state.seenCombos) state.seenCombos = {};
-        state.seenCombos[firstId] = true;
-        speak(comboCallSpeech(seg));
-      }
-    } else if (cue.speak === "__COMBO__") {
-      state.shout = "";
-      speak(leadInSpeech(seg));
-    } else if (cue.speak === "__SHOUT__") {
-      var shout = nextCoachShout(seg);
-      state.shout = shout;
-      speak(shout);
-    } else if (cue.speak) {
-      state.shout = cue.speak;
-      speak(cue.speak);
+    if (cue.beep) countBeep();
+    else if (cue.speak) offerCue(seg, loc.segStartMs, elapsed, cue.speak);
+    else if (fullCallDueEarly(seg, loc.segElapsedMs)) offerCue(seg, loc.segStartMs, elapsed, "__FIRST__");
+    playWaitingLine(elapsed);
+    if (seg.type === "bag" && !seg.lead && loc.segElapsedMs >= Math.min(10000, seg.seconds * 500)) {
+      session.worked[state.index] = true;
     }
     maybeSave();
   }
@@ -5506,6 +5880,7 @@ function tick() {
 function seek(index, announceIt) {
   if (!session) return;
   cancelAnnounce();
+  if (state.index >= 0) syncAnchor();
   if (index >= session.segments.length) {
     finish();
     return;
@@ -5525,7 +5900,7 @@ function seek(index, announceIt) {
 
 function pauseSession() {
   if (!state.running) return;
-  state.anchorElapsed = elapsedNow();
+  syncAnchor();
   state.running = false;
   cancelAnnounce();
   stopLoop();
@@ -5550,25 +5925,46 @@ function toggleRun() {
 
 function finish() {
   if (state.screen === "done") return;
-  var elapsed = 0;
-  if (session) {
-    elapsed = Math.max(0, elapsedNow());
-    if (elapsed > session.totalMs) elapsed = session.totalMs;
-  }
+  closeClass(false);
+  if (state.outcome === "completed") speak("Great work. Class complete.");
+}
+
+function closeClass(endedEarly) {
+  syncAnchor();
   state.running = false;
+  state.outcome = endedEarly ? "ended" : "completed";
   settingsHeldRun = false;
   stopLoop();
   cancelAnnounce();
   clearProgress();
-  if (session && session.segments) recordPlayedCombos(session.segments);
   releaseWakeLock();
   if (session) {
-    el.doneTime.textContent = formatElapsed(elapsed);
-    if (el.donePlan) el.donePlan.textContent = "Planned " + formatClock(session.totalMs);
+    // Float rounding across pauses can land a full class a hair under its last second.
+    var trained = Math.floor((session.trainedMs + 20) / 1000);
+    var planned = Math.round(session.totalMs / 1000);
+    if (!endedEarly && trained < planned * COMPLETED_SHARE) state.outcome = "skips";
+    var worked = session.segments.filter(function (seg, index) { return session.worked[index]; });
+    if (!endedEarly) recordPlayedCombos(session.segments);
+    else if (worked.length) recordPlayedCombos(worked);
+    el.doneTitle.textContent = OUTCOMES[state.outcome].heading;
+    el.doneStatus.textContent = OUTCOMES[state.outcome].status;
+    el.doneTime.textContent = formatElapsed(trained * 1000);
+    el.donePlan.textContent = "Planned " + formatClock(session.totalMs);
+    if (trained < HISTORY_MIN_SECONDS) {
+      el.doneSaved.textContent = "Under a minute, so not added to your class history.";
+    } else {
+      el.doneSaved.textContent = saveHistoryItem({
+        at: new Date().toISOString(),
+        trained: trained,
+        planned: planned,
+        outcome: state.outcome,
+        routines: routineTitles(worked)
+      }) ? "Added to your class history." : "Could not add to your class history. This browser's storage is full or turned off.";
+    }
     fitClock(el.doneTime);
   }
   showScreen("done");
-  speak("Great work. Class complete.");
+  if (state.outcome !== "completed") el.doneTitle.focus({ preventScroll: true });
 }
 
 function beginFresh(atIndex) {
@@ -5594,6 +5990,8 @@ function startFreshClass(atIndex) {
     planSegments: segments.map(cloneWorkoutSegment),
     bagCombos: [],
     shoutCursor: 0,
+    trainedMs: 0,
+    worked: {},
     totalMs: sumSeconds(segments) * 1000
   };
   state.seenCombos = {};
@@ -5625,8 +6023,13 @@ function beginResume(saved) {
     planSegments: segments.map(cloneWorkoutSegment),
     bagCombos: [],
     shoutCursor: 0,
+    trainedMs: Number.isFinite(saved.trainedMs) ? Math.max(0, saved.trainedMs) : 0,
+    worked: {},
     totalMs: sumSeconds(segments) * 1000
   };
+  if (Array.isArray(saved.worked)) {
+    saved.worked.forEach(function (index) { session.worked[index] = true; });
+  }
   state.seenCombos = {};
   var offset = Math.min(saved.offsetMs, session.totalMs - 1);
   var loc = locate(segments, offset);
@@ -5788,32 +6191,6 @@ function renderResume() {
   el.startBtn.textContent = "Start from the top";
 }
 
-function fillVoices() {
-  var voices = coachVoices(window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
-  var current = settings.voiceURI;
-  el.voice.textContent = "";
-  var auto = document.createElement("option");
-  auto.value = "";
-  auto.textContent = "Auto · English";
-  el.voice.appendChild(auto);
-  var sorted = voices.slice().sort(function (a, b) { return voiceScore(b) - voiceScore(a); });
-  for (var i = 0; i < sorted.length; i++) {
-    var voice = sorted[i];
-    var option = document.createElement("option");
-    option.value = voice.voiceURI;
-    option.textContent = voice.name + " (" + voice.lang + ")" +
-      (jabMark(voice.voiceURI) === "spell" ? " · spells jab" : "");
-    el.voice.appendChild(option);
-  }
-  el.voice.value = current;
-  if (el.voice.value !== current) {
-    el.voice.value = "";
-    settings.voiceURI = "";
-    saveSettings();
-  }
-  updateVoiceHint();
-}
-
 function fillJumps() {
   el.jumps.textContent = "";
   var segments = session && state.screen === "session"
@@ -5848,7 +6225,6 @@ function syncSettingsForm() {
   el.volVal.textContent = Math.round(settings.volume * 100) + "%";
   el.beeps.checked = !!settings.beeps;
   el.shuffle.checked = !!settings.shuffle;
-  fillVoices();
   fillJumps();
 }
 
@@ -5880,8 +6256,7 @@ function closeDrawer() {
 
 function resyncAnchor() {
   if (!session || !state.running) return;
-  state.anchorElapsed = elapsedNow();
-  state.anchorPerf = performance.now();
+  syncAnchor();
   tick();
 }
 
@@ -6235,6 +6610,11 @@ el.skip.addEventListener("click", function () {
   ensureAudio();
   if (session) seek(state.index + 1, true);
 });
+el.endClass.addEventListener("click", askEndClass);
+el.confirmNo.addEventListener("click", function () { answerConfirm(false); });
+el.confirmYes.addEventListener("click", function () { answerConfirm(true); });
+el.historyToggle.addEventListener("click", function () { setHistoryOpen(el.historyPanel.hidden); });
+el.historyClear.addEventListener("click", askClearHistory);
 el.again.addEventListener("click", function () {
   state.running = false;
   stopLoop();
@@ -6262,10 +6642,6 @@ el.beeps.addEventListener("change", function () {
 });
 el.shuffle.addEventListener("change", function () {
   settings.shuffle = !!el.shuffle.checked;
-  saveSettings();
-});
-el.voice.addEventListener("change", function () {
-  settings.voiceURI = el.voice.value;
   saveSettings();
 });
 el.previewVoice.addEventListener("click", previewVoice);
@@ -6298,6 +6674,10 @@ if (el.targetMinutes) {
 }
 
 document.addEventListener("keydown", function (event) {
+  if (confirmState) {
+    confirmKeydown(event);
+    return;
+  }
   var tag = event.target && event.target.tagName;
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
   if (event.key === "Escape") {
@@ -6308,6 +6688,7 @@ document.addEventListener("keydown", function (event) {
   }
   if (state.screen !== "session") return;
   if (event.key === " " || event.key === "Spacebar") {
+    if (event.target === el.endClass) return;
     event.preventDefault();
     ensureAudio();
     toggleRun();
@@ -6334,6 +6715,7 @@ document.addEventListener("visibilitychange", function () {
 window.addEventListener("pageshow", resyncAnchor);
 window.addEventListener("pagehide", function () {
   if (session && state.screen === "session") saveProgress();
+  cancelAnnounce();
 });
 window.addEventListener("resize", function () {
   if (state.screen === "session") fitClock(el.time);
@@ -6341,14 +6723,9 @@ window.addEventListener("resize", function () {
 });
 
 if (window.speechSynthesis) {
-  var onVoices = function () {
-    fillVoices();
-    updateVoiceHint();
-  };
-  if (window.speechSynthesis.addEventListener) {
-    window.speechSynthesis.addEventListener("voiceschanged", onVoices);
-  }
-  window.speechSynthesis.onvoiceschanged = onVoices;
+  // Chrome returns an empty list on the first call and loads voices afterwards.
+  // Ask now so the first fallback line already has a voice to choose from.
+  window.speechSynthesis.getVoices();
 }
 
 if (IS_IOS) {
