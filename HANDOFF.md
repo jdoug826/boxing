@@ -16,7 +16,7 @@ The start screen also has **Capture sub-routine**. John pastes a combo list, opt
 
 During class the session screen shows elapsed class time, **Time left**, and a compact agenda of the nine blocks with planned times. The current block is marked. During bag rounds the screen also shows cycle `n of 5`. A tap on a block jumps there, same as Settings jumps.
 
-Target devices: **iPhone 16 and iPad in Safari**, and **desktop Chrome**. The layout uses `vw`, `vh`, `clamp()`, and safe-area insets, in portrait and landscape. The theme is dark and high contrast. The start screen scrolls when it is taller than the phone. The countdown sizes from width as well as height so the last digit stays visible on a tall iPhone. On iPad and desktop the agenda sits on the empty right side. On iPhone the countdown stays the hero, with a short block strip and a **Class plan** list under it.
+Target devices: **iPhone 16 and iPad in Safari**, **desktop Chrome**, and **Amazon Silk on a Fire Stick**. The layout uses `vw`, `vh`, `clamp()`, and safe-area insets, in portrait and landscape. The theme is dark and high contrast. Home, Settings, and Capture scroll as the browser document when they are taller than the window, so a TV remote can move the page the same way it does on a normal website. The class screen stays one window tall. The countdown sizes from width as well as height so the last digit stays visible on a tall iPhone. On iPad and desktop the agenda sits on the empty right side. On iPhone the countdown stays the hero, with a short block strip and a **Class plan** list under it.
 
 ## Locked-in product rules
 
@@ -28,12 +28,13 @@ Target devices: **iPhone 16 and iPad in Safari**, and **desktop Chrome**. The la
 - Class speech plays saved MP3 files in `cues/`, rendered once with Google voice `en-GB-Chirp3-HD-Charon`. The class does not call Google during a session. Safari speech is the fallback when a line has no saved file, including new captured combo lines. Settings still shows English Safari voices only, hides novelty voices, and keeps Preview. Preview plays the saved Charon line when that line is in the library. iPhone and iPad still need a tap before sound will play.
 - The saved library has 310 unique lines in `en-GB-Chirp3-HD-Charon`: the earlier 133 class and 4-combo lines, 119 chapter combo lines the class can speak, and 58 reusable boxing words and short phrases. The class looks up the exact spoken line. The word library is saved for later reuse; the current class still plays whole cue lines. Newly captured lines that are not in the library still use Safari speech.
 - `?fast=10` runs the clock 10 times faster for a skim test. Any positive number works. Omit it for a real class.
-- Offline: `manifest.webmanifest` plus `sw.js` cache `index.html`, `manifest.webmanifest`, `sw.js`, `cues/manifest.json`, and the 310 cue MP3 files. The live cache is `heavy-bag-coach-v10`. The service worker ignores the query string, so `?fast=10` still hits the cache. A service worker needs HTTPS or localhost. Plain HTTP on a home Wi-Fi address can run the class, but offline install is not reliable there.
+- Offline: `manifest.webmanifest` plus `sw.js` cache `index.html`, `manifest.webmanifest`, `sw.js`, `cues/manifest.json`, and the 310 cue MP3 files. The live cache is `heavy-bag-coach-v10`. This document-scroll branch uses cache `heavy-bag-coach-v11`. The service worker ignores the query string, so `?fast=10` still hits the cache. A service worker needs HTTPS or localhost. Plain HTTP on a home Wi-Fi address can run the class, but offline install is not reliable there.
 - Settings and an unfinished class are stored in `localStorage` (`hbcoach-settings`, `hbcoach-progress`). Saved sub-routines use `hbcoach-subroutines`. The picker selection and combo-order choice are stored with settings. The screen wake lock is requested during a session when the browser supports it.
 - Capture defaults, used only when the paste does not state them: 40 seconds for a bag combo, 30 seconds for a light bag combo, one pass, and no rest between combos. If the paste says 3 rounds and gives no rest, capture inserts 15 seconds between rounds. Review can change title, category, date, source, order, labels, seconds, and type before save.
 - The start picker still lists **Heavy Bag Class**. Routines A–G are not built yet. Sub-routines fill the bag portion of that class; they are not separate A–G workouts.
 - Workout time can change the planned length. Empty selection at 60 minutes stays 60:00 and 92 segments. A selected chapter replaces the bag combo slots and keeps each combo’s own clock.
 - Opening Settings during a class pauses the clock and says so. Closing Settings resumes the class if it was running. If the class was already paused, it stays paused.
+- Home, the sub-routine picker, Settings, and Capture grow the page when they are taller than the window. Settings opens as a full page so the document can scroll. The class screen stays locked to the window.
 - The Done screen shows the class-clock time that actually ran. A full default class still reads 60:00. Skipping out early shows the shorter elapsed time, with the planned length under it.
 - Session agenda planned times come from the current class segments. Empty picker at 60 minutes keeps the 60:00 plan. Workout time and selected chapters change the planned length.
 
@@ -95,6 +96,7 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 - Pull request `#10` merged the 11 reviewed 57-combo chapters and Workout time to `main`. Empty selection at 60 minutes still plans 60:00. Empty selection at 40 minutes plans 40:16. The 70-combo mitt video is left out.
 - Pull request `#11` merged to `main` as `a62ac10`. That merge first put the 133-file Charon library on Pages.
 - Pull request `#13` merged to `main` as `07ef2b0`. Live Pages now serves cache `heavy-bag-coach-v10`, a 310-line cue manifest, and the chapter cue files. Empty selection at 60 minutes still shows 60:00.
+- Document scrolling for Fire Stick Silk is on branch `cursor/document-scroll-silk-fce5` with cache `heavy-bag-coach-v11`. It is not live on Pages until that pull request is merged. Live Pages still serves `v10`.
 - Public repo `jdoug826/boxing-coach` is on GitHub. Pages is built from `main` / root.
 - Live site: `https://jdoug826.github.io/boxing-coach/`
 - Raw log: `https://raw.githubusercontent.com/jdoug826/boxing-coach/main/handoff/LOG.md`
@@ -110,14 +112,15 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 - `file://` is not a supported way to run the app. Use HTTP or HTTPS so the manifest and service worker can load.
 - Capture needs a pasted list. A URL is stored as metadata only. YouTube captions and website text are not fetched.
 - Saved sub-routines stay on one browser and one device. The built-in Tony Jeffries chapters are in the app files, so they appear on every device. Captured extras stay local.
-- After a Pages update, a home-screen copy may keep the old cache until the new service worker activates. Reload once on HTTPS so cache `heavy-bag-coach-v10` can replace the previous cache.
+- After a Pages update, a home-screen copy may keep the old cache until the new service worker activates. Reload once on HTTPS so the new cache can replace the previous cache. Live Pages is still `heavy-bag-coach-v10` until the document-scroll pull request is merged.
 - Newly captured combo lines that are not in the library still use Safari speech. The saved word clips are not stitched together during class.
 - Safari voices can still sound robotic. They remain the fallback. A downloaded Enhanced or Premium voice is not a guarantee of natural speech. The web app cannot download a voice.
 - The “jab” check for Safari voices uses how long the voice takes to say the word. It can miss a spelling voice, or mark a slow voice by mistake. Preview is the check John can hear.
 - Some reviewed 57-combo lines are longer than the old 5-punch suggestion. They are included because John kept those labels.
 - Layout checks used Chrome viewports for iPhone and iPad. They did not run on a physical iPhone or iPad, so Safari safe-area insets and on-device fonts are still unchecked.
-- On iPhone landscape with Resume showing, Capture sub-routine can sit just below the fold. The start screen scrolls, and Settings stays on screen.
+- On iPhone landscape with Resume showing, Capture sub-routine can sit just below the fold. The start page scrolls as the document, and Settings is a full page that also scrolls as the document.
 - On iPhone landscape the Class plan sheet scrolls. The header and Close stay on screen.
+- Document scrolling was checked in desktop Chrome at 960×540, 390×844, 820×1180, and 844×390. It was not checked on a physical Fire Stick, iPhone, or iPad.
 
 ## Next steps, in order
 
@@ -125,4 +128,5 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 2. On the iPhone and iPad, confirm the 11 chapters, Workout time, combo notes, countdown, agenda, Settings pause, and Done elapsed time. Add to Home Screen and reopen in airplane mode after one HTTPS load.
 3. Leave pull request `#4` and `#9` unmerged. Leave the 70-combo mitt video out. Do not put a speech-service key in the public page or repo.
 4. On the iPad, reload `https://jdoug826.github.io/boxing-coach/` once, select a 57-combo chapter, start the class, and confirm a chapter combo plays a saved Charon file.
-5. Later, if John asks, call saved sub-routines into routines A–G. Do not change punch numbering without an explicit request. A later Google render still needs John's approval.
+5. Leave the document-scroll pull request unmerged unless asked. After it is merged, reload Silk on the Fire Stick and confirm holding Down at the bottom of Home, Settings, and Capture moves the page.
+6. Later, if John asks, call saved sub-routines into routines A–G. Do not change punch numbering without an explicit request. A later Google render still needs John's approval.
