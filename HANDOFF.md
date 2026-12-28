@@ -96,7 +96,7 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 - Pull request `#10` merged the 11 reviewed 57-combo chapters and Workout time to `main`. Empty selection at 60 minutes still plans 60:00. Empty selection at 40 minutes plans 40:16. The 70-combo mitt video is left out.
 - Pull request `#11` merged to `main` as `a62ac10`. That merge first put the 133-file Charon library on Pages.
 - Pull request `#13` merged to `main` as `07ef2b0`. Live Pages now serves cache `heavy-bag-coach-v10`, a 310-line cue manifest, and the chapter cue files. Empty selection at 60 minutes still shows 60:00.
-- Document scrolling for Fire Stick Silk is on branch `cursor/document-scroll-silk-fce5` with cache `heavy-bag-coach-v11`. It is not live on Pages until that pull request is merged. Live Pages still serves `v10`.
+- Document scrolling for Fire Stick Silk is in pull request `#15` on branch `cursor/document-scroll-silk-fce5` with cache `heavy-bag-coach-v11`. It is not live on Pages until that pull request is merged. Live Pages still serves `v10`.
 - Public repo `jdoug826/boxing-coach` is on GitHub. Pages is built from `main` / root.
 - Live site: `https://jdoug826.github.io/boxing-coach/`
 - Raw log: `https://raw.githubusercontent.com/jdoug826/boxing-coach/main/handoff/LOG.md`
@@ -128,5 +128,5 @@ Open `http://127.0.0.1:8080/` on the same computer. On a phone on the same Wi-Fi
 2. On the iPhone and iPad, confirm the 11 chapters, Workout time, combo notes, countdown, agenda, Settings pause, and Done elapsed time. Add to Home Screen and reopen in airplane mode after one HTTPS load.
 3. Leave pull request `#4` and `#9` unmerged. Leave the 70-combo mitt video out. Do not put a speech-service key in the public page or repo.
 4. On the iPad, reload `https://jdoug826.github.io/boxing-coach/` once, select a 57-combo chapter, start the class, and confirm a chapter combo plays a saved Charon file.
-5. Leave the document-scroll pull request unmerged unless asked. After it is merged, reload Silk on the Fire Stick and confirm holding Down at the bottom of Home, Settings, and Capture moves the page.
+5. Leave pull request `#15` unmerged unless asked. After it is merged, reload Silk on the Fire Stick and confirm holding Down at the bottom of Home, Settings, and Capture moves the page.
 6. Later, if John asks, call saved sub-routines into routines A–G. Do not change punch numbering without an explicit request. A later Google render still needs John's approval.

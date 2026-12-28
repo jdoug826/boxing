@@ -1,6 +1,6 @@
 # Status
 
-**Pages is live** with the 57-combo chapters, Workout time, and the 310-file Charon cue library. Pull request `#13` merged to `main` as `07ef2b0`. Document scrolling for Fire Stick Silk is on a pull request and is not live yet.
+**Pages is live** with the 57-combo chapters, Workout time, and the 310-file Charon cue library. Pull request `#13` merged to `main` as `07ef2b0`. Document scrolling for Fire Stick Silk is in pull request `#15` and is not live yet.
 
 - Live URL: `https://jdoug826.github.io/boxing-coach/`
 - Raw log: `https://raw.githubusercontent.com/jdoug826/boxing-coach/main/handoff/LOG.md`

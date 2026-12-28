@@ -12,7 +12,7 @@
 - **Deviations from spec:** Settings is a full page rather than a dimmed overlay, because a fixed overlay cannot grow the document. The class screen stays locked to the window so the timer and controls remain on a TV-sized screen. The Class plan sheet still uses its own overlay; it already fits a 960×540 window.
 - **Tests:** `node --check` on the inline script and `sw.js`. Headless Chrome on `http://127.0.0.1:8080/`: at 960×540, home scrollHeight 1833, Settings 1203, Capture 1680, all taller than 540; window scroll reached Start, Settings, Capture, Cool-down, and the saved capture list. Class scrollHeight stayed 540, Pause was visible, and the countdown moved. At 390×844 the same document-scroll checks passed and class stayed 844 tall. iPad 820×1180 and phone landscape 844×390 also reached Start by window scroll; class still fit. Start played saved cue files including `5d97a0d6707f088e.mp3`. Local cache keys were `heavy-bag-coach-v11`. Favicon 404 unchanged. No JS exceptions. Not checked on a physical Fire Stick.
 - **Open questions / known issues:** Not checked on a physical Fire Stick, iPhone, or iPad. Live Pages still serves `v10` until merge. Pull requests `#4` and `#9` stay unmerged.
-- **Suggested next step:** Leave this pull request unmerged unless asked. After merge, reload Silk on the Fire Stick and confirm holding Down at the bottom of Home, Settings, and Capture moves the page.
+- **Suggested next step:** Leave pull request `#15` unmerged unless asked. After merge, reload Silk on the Fire Stick and confirm holding Down at the bottom of Home, Settings, and Capture moves the page.
 
 ## 2026-12-27 15:58 (EST) - Record chapter and word cues as merged and live
 
