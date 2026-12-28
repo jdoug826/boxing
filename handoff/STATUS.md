@@ -1,19 +1,18 @@
 # Status
 
-**Pages is live** with the 57-combo chapters, Workout time, and the 310-file Charon cue library. Pull request `#13` merged to `main` as `07ef2b0`. Document scrolling for Fire Stick Silk is in pull request `#15` and is not live yet.
+**Pages is live** with the previous coach, cache `heavy-bag-coach-v11`. The all-on combo planner is in pull request `#16` and is not live until that pull request is merged.
 
-- Live URL: `https://jdoug826.github.io/boxing-coach/`
-- Raw log: `https://raw.githubusercontent.com/jdoug826/boxing-coach/main/handoff/LOG.md`
-- Repo: public `https://github.com/jdoug826/boxing-coach`
-- Live branch: `main`, Pages folder `/` (root). Live cache is `heavy-bag-coach-v10`, including the cue files.
-- Branch cache for the document-scroll change: `heavy-bag-coach-v11`. Not live until that pull request is merged.
-- Workout: Heavy Bag Class — 3600 seconds (60:00), 92 segments, when no sub-routine is selected and Workout time is 60
-- Workout time: 30 to 90 minutes, default 60. Empty selection at 40 minutes plans 40:16. Combo clocks stay the same. Warm-up, stretch, jump rope, shadowboxing, and gloves-on stay.
-- Picker: 11 Tony Jeffries chapter sets, 43 combos, source `https://www.youtube.com/watch?v=93r6lz1pbcw`. Shuffle keeps chapter groups together.
-- Speech: class plays saved `en-GB-Chirp3-HD-Charon` files when a line is in the 310-file library. Safari speech is the fallback if a file is missing. The class does not call Google. Live `cues/manifest.json` lists 310 lines.
-- Word library: 58 reusable Charon clips for punch names, numbers one to ten, move cues, round cues, and short connectors. The class still looks up whole spoken lines. The word clips are saved for later reuse.
-- Jab check: Charon spoke `Jab.` as a word, not as spelled letters. A chapter line that contains jab also spoke jab as a word.
-- Session agenda, elapsed time, bag cycle, English voice list, Preview, and paste-first capture stay.
-- Known issues: Offline install needs HTTPS or localhost. iOS sound starts only after a tap. Newly captured lines outside the library use Safari speech. Not checked on a physical iPhone, iPad, or Fire Stick. A 40-minute plan can land within about 40 seconds of the target. Pull requests `#4` and `#9` stay unmerged. A home-screen copy may need one HTTPS reload to pick up a new cache after merge. Live Pages still serves `v10`.
-- Last updated: 2026-12-27 22:13 (EST)
+- Live URL: `https://jdoug826.github.io/boxing/`
+- Old URL `https://jdoug826.github.io/boxing-coach/` returns HTTP 404
+- Repo: public `https://github.com/jdoug826/boxing`
+- Live branch: `main`, Pages folder `/` (root). Live cache is `heavy-bag-coach-v11`.
+- Planner pull request: `https://github.com/jdoug826/boxing/pull/16` on branch `cursor/combo-planner-db77`. Branch cache `heavy-bag-coach-v14`. Not live until that pull request is merged. A fresh Advanced-only class plays the Advanced chapter.
+- Workout: Heavy Bag Class — 3600 seconds (60:00) by default. Included chapters stay together. A class uses some chapters, not every chapter.
+- Workout time: 30 to 90 minutes, default 60. Other lengths change combo count, not combo lengths, and land within 45 seconds of the target.
+- Picker: 11 bag routines, all on at load. 43 library combos, 38 unique. Unused chapters rotate into later classes.
+- Start screen: Start above the list, Resume beside Start when a class is saved, All on / All off, live summary.
+- Plank: 120 seconds. Shake-out is 140 minus lead-in seconds, minimum 30.
+- Speech: class plays saved `en-GB-Chirp3-HD-Charon` files when a line is in the 310-file library. 39 spoken lines have no clip and use Safari speech. No new audio was rendered.
+- Known issues: Offline install needs HTTPS or localhost. iOS sound starts only after a tap. Missing Charon lines use Safari speech. Not checked on a physical iPhone, iPad, or Fire Stick. The chain is available on a fresh load and is withheld only after it was actually used in the last two classes. A home-screen copy may need one HTTPS reload after a later merge. Live Pages still serves `v11`.
+- Last updated: 2026-12-28 00:49 (EST)
 - Full notes: `HANDOFF.md`

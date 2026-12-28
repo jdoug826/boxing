@@ -1,3 +1,67 @@
+## 2026-12-28 00:49 (EST) - Offer the Advanced chain on a fresh load
+
+- **Request:** Re-QC of pull request `#16` at `338f9e4`. With only Advanced Combos on, a fresh load dropped that chapter and played built-in combos while the start screen still showed Advanced as on. Offer the chain unless it was actually used in the last two classes. Keep chapter blocks together. Do not render speech. Do not merge.
+- **Result:** A fresh Advanced-only class now plays the Advanced chapter in source order. The chain is available when it has never been used. It is withheld only for the two classes after it was actually played. Chapter blocks stay together. No speech was rendered. The pull request was not merged.
+- **Files:**
+  - `index.html` — chain availability treats a missing or zero use record as never used
+  - `sw.js` — cache name `heavy-bag-coach-v14`
+  - `HANDOFF.md` — fresh-load chain rule and branch cache
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — Advanced-only fresh class and cache `v14`
+  - `handoff/FILES.md` — branch cache `v14` and the log archive
+  - `handoff/archive/LOG-2026-11.md` — oldest log entry moved out of `LOG.md`
+- **Deviations from spec:** When Advanced is the only routine on and the chain was used in the last two classes, the class uses built-in combos, because that chapter is withheld and no other library chapter is on.
+- **Tests:** `node --check` on the inline script and `sw.js`. Fresh Advanced-only plan stayed 60:00 and played the three Advanced combos in source order, repeated as whole chapter blocks, with no built-in combos. After that class was recorded, the next two Advanced-only plans withheld the chapter, and the following plan played it again. 30 all-on classes stayed 60:00 with chapter blocks intact. Chrome fresh load, All off, then Advanced on, started a 60:00 class whose bag groups were only `advanced`, in source order. No JS exceptions.
+- **Open questions / known issues:** 39 spoken lines still need Charon clips. Not checked on a physical phone. Live Pages still serves the previous picker.
+- **Suggested next step:** Leave pull request `#16` unmerged unless asked.
+
+## 2026-12-28 00:39 (EST) - Keep chapter combos together
+
+- **Request:** Update pull request `#16` so shuffled bag work keeps each chapter’s combos together. A workout does not have to include every chapter. Keep all bag routines on by default, easy-to-hard order, per-combo times, lead-ins, default 60:00, and target-time changes that change combo count without changing combo lengths. Leave warm-up, stretch, and shadowboxing. Do not render speech. Do not merge.
+- **Result:** Bag planning now chooses whole chapters, keeps each chosen chapter’s combos together in source order, and places easier chapters before harder ones. A 60-minute class still plans 60:00. Other lengths change how many combos are included. Warm-up, stretch, jump rope, and shadowboxing stayed 300, 180, 180, and 600 seconds. No speech was rendered. The pull request was not merged.
+- **Files:**
+  - `index.html` — chapter-block bag planner; unused individual-combo picker removed
+  - `sw.js` — cache name `heavy-bag-coach-v13`
+  - `HANDOFF.md` — chapter-together rule and branch cache
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — chapter grouping and cache `v13`
+  - `handoff/FILES.md` — branch cache `v13`
+- **Deviations from spec:** The uploaded prompt’s individual combo shuffle was not kept, because John chose the earlier chapter-together rule. Cycle lengths can differ from 150 seconds so a chapter is not split across other chapters. No cycle exceeds 180 seconds of combo work. When one chapter cannot fill the class, that chapter repeats as a whole block, then built-in filler stays in its own block.
+- **Tests:** `node --check` on the inline script and `sw.js`. 40 all-on 60:00 classes kept chapter blocks and source order, 0 fail. Each routine alone and all off stayed 60:00, 0 fail. 30/45/75/90 minute classes stayed within 45 seconds, 0 fail. 10 rotation runs used all 11 chapters and all 38 unique combos in 4 classes. Resume restored the same plan. Old empty settings still loaded with everything on. Chrome start opened a 60:00 class with chapters beginners, footwork, sparring, body, and impossible, none split. No JS exceptions.
+- **Open questions / known issues:** 39 spoken lines still need Charon clips. Not checked on a physical phone. Live Pages still serves the previous picker.
+- **Suggested next step:** Leave pull request `#16` unmerged unless asked.
+
+## 2026-12-27 23:31 (EST) - Open planner pull request 16
+
+- **Request:** Open the pull request for branch `cursor/combo-planner-db77` against `main` on `https://github.com/jdoug826/boxing`. Do not merge and do not publish to Pages.
+- **Result:** Pull request `#16` is open at `https://github.com/jdoug826/boxing/pull/16`. It was not merged. Live Pages was not updated and still serves `https://jdoug826.github.io/boxing/` with cache `heavy-bag-coach-v11`.
+- **Files:**
+  - `HANDOFF.md` — records pull request `#16` as open and unmerged
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — planner pull request URL and unmerged status
+- **Deviations from spec:** None. The app files were not changed in this step.
+- **Tests:** No new app tests. The pull request was created against `main`.
+- **Open questions / known issues:** 39 spoken lines still need Charon clips. Live Pages still serves the previous picker.
+- **Suggested next step:** Leave pull request `#16` unmerged unless asked.
+
+## 2026-12-27 23:29 (EST) - Plan bag combos by time and difficulty
+
+- **Request:** Turn every bag routine on at load, let the only start choice be turning routines off, give each combo its own time, progress from easy to hard, keep a default class at 60:00, add lead-ins and coaching calls, run the section 9 tests, and show the results before anything goes live.
+- **Result:** The start screen now lists every bag routine as an on/off row, all on, with All on, All off, a live summary, Start above the list, and Resume beside Start. A 60-minute class plans 5 cycles of timed combos, easy to hard, with lead-ins and a shake-out that keeps the class at 60:00. Seeded tests 1 through 8 passed. At 390 px, Start is visible without scrolling, and the first bag lead-in shows Get ready. 39 spoken lines have no Charon clip. The speech-service secret was not available, so those lines keep the Safari fallback. The change is on a branch and is not live.
+- **Files:**
+  - `index.html` — all-on picker, combo times and tiers, bag planner, lead-ins, coaching calls, capture timing, progress version 2
+  - `sw.js` — cache name `heavy-bag-coach-v12`
+  - `cues/manifest.json` — clip durations used to lengthen a lead-in when speech would overrun
+  - `tools/list-missing-cues.js` — lists spoken lines with no saved clip
+  - `HANDOFF.md` — planner behavior, live `/boxing/` URL, test status, missing lines
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — planner branch snapshot
+  - `handoff/FILES.md` — file tree, including the cue-check script
+- **Deviations from spec:** Lead-in speech reuses the existing period-separated number clips, such as `One, one, two. Step back. Step in. Two.`, rather than the comma example in the prompt. The Advanced chain is offered only after two classes without it, so the first classes do not use it. Missing Charon lines were listed and left on the Safari fallback because no speech-service secret was available. The live URL is `https://jdoug826.github.io/boxing/`; the old `/boxing-coach/` path returns 404. The planner pull request was not merged and was not published to Pages.
+- **Tests:** `node --check` on the inline script, `sw.js`, and `tools/list-missing-cues.js`. Seeded planner tests: 500 all-on 60:00 classes, 0 fail; tier table and nothing after shake-out, 0 fail; 50 runs of 10 classes used all 38 unique combos, average 4.32 classes, max 6; each routine alone and all off, 0 fail; 30/45/75/90 minutes within 45 seconds, 0 fail; chain together in the last cycle, 80 of 80 seen, 0 fail; frozen resume plan identical; old empty selection ignored. Extra rate check at 0.80, 1.05, and 1.30 kept 60:00 classes valid, with shake-out never under 30 seconds. Headless Chrome at 390×844: Start visible without scrolling, no horizontal overflow, All off / All on / one routine off updated the summary, Start opened the class, reload showed Resume beside Start, Resume returned to the session, and the first bag lead-in showed the combo, Get ready, and 0:05. No JS exceptions. Not checked on a physical phone.
+- **Open questions / known issues:** 39 spoken lines still need Charon clips. Not checked on a physical iPhone or iPad. Live Pages still serves `v11` and the previous picker.
+- **Suggested next step:** Leave the planner pull request unmerged unless asked. If John wants the missing lines in Charon, render those 39 lines after he approves. After a later merge, reload the live site and confirm a lead-in and a saved clip.
+
 ## 2026-12-27 22:13 (EST) - Make tall coach screens scroll as the document
 
 - **Request:** Make the boxing coach compatible with Fire Stick Silk hold-Down scrolling. Tall screens must scroll as the document so Home, the routine picker, Settings, and Capture are reachable. Keep class, agenda, Done, phone, and iPad working. Bump the service worker cache. Open a pull request and do not merge it.
@@ -315,15 +379,5 @@
 - **Files:** `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md`
 - **Deviations from spec:** Publishing stopped because GitHub CLI was not authenticated.
 - **Tests:** Device login was still pending when that session ended.
-- **Open questions / known issues:** No live Pages URL at that time.
-- **Suggested next step:** Publish the repo.
-
-## 2026-11-20 18:46 (EST) - Publish boxing coach **INCOMPLETE**
-
-- **Request:** Move the coach into a local `boxing-coach` git repo, create a public GitHub repo, push `main`, enable GitHub Pages from `main` at the root, and add the handoff rule plus handoff files.
-- **Result:** Recorded from the earlier session. The app files, the Claude handoff rule, and the handoff files were committed locally at `00727be`. The public repo was not created. That commit is no longer on this machine.
-- **Files:** `index.html`, `manifest.webmanifest`, `sw.js`, `.cursor/rules/claude-handoff.mdc`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md`
-- **Deviations from spec:** Publishing stopped before GitHub because `gh` was not authenticated.
-- **Tests:** `node --check` on the inline script passed in that session.
 - **Open questions / known issues:** No live Pages URL at that time.
 - **Suggested next step:** Publish the repo.
