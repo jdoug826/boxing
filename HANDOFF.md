@@ -35,11 +35,13 @@ Target devices: **iPhone 16 and iPad in Safari**, **desktop Chrome**, and **Amaz
 - Class speech plays saved MP3 files in `cues/`, voice `en-GB-Chirp3-HD-Charon`. The class looks up the exact spoken line. Missing lines use Safari speech.
 - The saved library has 349 unique lines. `cues/manifest.json` also stores each clip’s duration so a lead-in can grow when the clip is longer than 5 or 8 seconds.
 - `?fast=10` runs the clock 10 times faster. Omit it for a real class.
-- Offline: `manifest.webmanifest` plus `sw.js`. Live Pages currently serves cache `heavy-bag-coach-v11`. This planner branch uses cache `heavy-bag-coach-v14`.
+- Offline: `manifest.webmanifest` plus `sw.js`. `main` uses cache `heavy-bag-coach-v18`. Every change to a cached file raises that number by one. This branch uses `heavy-bag-coach-v19`.
 - Settings use `hbcoach-settings`. An unfinished class uses `hbcoach-progress` version 2, which stores the full ordered plan. An old version 1 session is rejected without crashing. Saved sub-routines use `hbcoach-subroutines`. Combo rotation uses `hbcoach-rotation`.
 - Capture uses the punch-and-movement timing table when the paste gives no time. Review can change seconds and tier before save.
 - Opening Settings during a class pauses the clock. Closing Settings resumes the class if it was running.
-- The Done screen shows the class-clock time that actually ran. A full default class still reads 60:00.
+- **End class** stops the clock and asks before ending. Keep going returns to the class as it was. An ended class shows `Class ended.`, plays no speech, and is not offered by Resume.
+- The Done screen shows time trained, which grows only while the clock runs. Skip, Back, and Class plan jumps do not add to it. A full default class still reads 60:00. Reaching the end with less than 90% of the planned time trained reads `Finished with skips` instead of `Class complete.` and plays no closing line.
+- Class history uses `hbcoach-history`, newest 50 classes, on this device only. Classes under a minute are not saved.
 
 ## Where the source of truth lives
 
@@ -70,7 +72,7 @@ Live public site: `https://jdoug826.github.io/boxing/`
 - The old URL `https://jdoug826.github.io/boxing-coach/` returns HTTP 404
 - Raw log, once this branch is on `main`: `https://raw.githubusercontent.com/jdoug826/boxing/main/handoff/LOG.md`
 
-Pages is live and currently serves the previous app, cache `heavy-bag-coach-v11`. The all-on combo planner is in pull request `#16` on branch `cursor/combo-planner-db77` and is not live until that pull request is merged.
+Pages is live and serves `main`. Cache `heavy-bag-coach-v18` is live after pull request `#22`. Pull requests `#16`, `#17`, `#18`, `#21`, and `#22` are merged. Pull request `#20` (this branch) is not live until it is merged.
 
 Local test, from the folder that contains `index.html`:
 
@@ -82,16 +84,17 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 
 ## Current status
 
-- Settings no longer lists voice names. There is one recorded coach voice, and **Preview coach voice** plays it. If a clip is missing or fails, the app picks the best installed English voice by itself. Old saved voice choices are ignored. This is on branch `cursor/hide-voice-picker-87be`, cache `heavy-bag-coach-v16`, in pull request `#18`, and is not live until that pull request is merged. Pull requests `#16` and `#17` are merged.
-- The app icon set is merged in pull request `#17` and live with cache `heavy-bag-coach-v15`. It fixes the favicon 404 and does not change the class.
-- Pull request `#16` turns every bag routine on at load, keeps each included chapter’s combos together, plans by each combo’s own time, adds lead-ins, and keeps a default class at exactly 60:00.
-- Chapter checks: 40 all-on classes stayed 60:00 with 750 seconds of work, kept each chapter in one block and in source order, used 3 to 5 chapters, and never ran more than 180 seconds of combo work without cardio. Each routine alone, and all off, stayed 60:00. 30, 45, 75, and 90 minute classes landed within 45 seconds. Rotation used all 11 chapters and all 38 unique combos in 4 classes. Resume restored the same plan. An old empty selection still loaded with everything on.
+- End class and class history are in pull request `#20`, cache `heavy-bag-coach-v19`. They go live when that pull request is merged.
+- Settings no longer lists voice names. There is one recorded coach voice, and **Preview coach voice** plays it. If a clip is missing or fails, the app picks the best installed English voice by itself. Old saved voice choices are ignored. This is merged in pull request `#18`.
+- The app icon set is merged in pull request `#17`. It fixes the favicon 404 and does not change the class.
+- The combo planner is merged in pull request `#16`. It turns every bag routine on at load, keeps each included chapter’s combos together, plans by each combo’s own time, adds lead-ins, and keeps a default class at exactly 60:00.
+- Chapter checks: 40 all-on classes stayed 60:00 with 750 seconds of work, kept each chapter in one block and in source order, used 3 to 5 chapters, and never ran more than 180 seconds of combo work without cardio. Each routine alone, and all off, stayed 60:00. Rotation used all 11 chapters and all 38 unique combos in 4 classes. Resume restored the same plan. An old empty selection still loaded with everything on.
 - In Chrome, a fresh load with only Advanced Combos on started a 60:00 class that played that chapter in source order, with no built-in filler. After that class, the chain stayed withheld for the next two classes and returned on the class after that.
 - In Chrome, Start opened a 60:00 class whose bag chapters stayed together. Warm-up, stretch, jump rope, and shadowboxing stayed 300, 180, 180, and 600 seconds.
-- The 39 missing spoken lines have Charon clips. That work is merged. `tools/list-missing-cues.js` reports 0 missing. No person has listened to the new clips.
-- Every routine mix from 30 to 90 minutes now totals that time exactly. A 90 minute plan finishes in a few milliseconds, and the shake-out stays at least 30 seconds. This is on this branch, cache `heavy-bag-coach-v18`, and is not live until its pull request is merged.
+- The 39 missing spoken lines now have Charon clips, merged in pull request `#21`. `tools/list-missing-cues.js` reports 0 missing. 400 default classes planned with the new clip durations all came to 60:00. The clips were checked by local transcription. No person has listened to them.
+- Every routine mix from 30 to 90 minutes now totals that time exactly. A 90 minute plan finishes in a few milliseconds, and the shake-out stays at least 30 seconds. That work is merged in pull request `#22`, live cache `heavy-bag-coach-v18`.
 - Live site: `https://jdoug826.github.io/boxing/`
-- Live cache: `heavy-bag-coach-v17`, until this branch is merged.
+- Live cache: `heavy-bag-coach-v18`. Pull request `#20` raises it to `heavy-bag-coach-v19`.
 
 ## Known limitations
 
@@ -101,7 +104,7 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 - Cardio shuffle and the bag plan are frozen for a class once it starts, including resume.
 - `file://` is not a supported way to run the app.
 - Capture needs a pasted list. A URL is stored as metadata only.
-- Saved sub-routines and rotation stay on one browser and one device.
+- Saved sub-routines, rotation, and class history stay on one browser and one device.
 - After a Pages update, a home-screen copy may keep the old cache until the new service worker activates. Reload once on HTTPS.
 - Newly captured combo lines use Safari speech until Charon clips are rendered.
 - `cues/a5e65792811a732c.mp3` says “Lead body hook” instead of “Lead hook” at 16.0 seconds, and `cues/81bb67569bd15bc0.mp3` does the same at 34.4 seconds. The class cuts both clips off before those points, so the wrong words are not heard in class.
@@ -112,8 +115,8 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 
 ## Next steps, in order
 
-1. Merge the class-time pull request, reload `https://jdoug826.github.io/boxing/` once, set 90 minutes, and confirm Start opens immediately at 90:00.
-2. Listen to the new Charon clips, starting with `cues/73c2163048ed8be5.mp3`. Rendering the two misread clips again needs John’s approval. Do not put a speech-service key in the public page or repo.
+1. QC pull request `#20`, End class and class history, now merged with exact class times from `#22`.
+2. Listen to the 39 new Charon clips, starting with `cues/73c2163048ed8be5.mp3`. Rendering the two misread clips again needs John’s approval. Do not put a speech-service key in the public page or repo.
 3. After a merge, reload `https://jdoug826.github.io/boxing/` once, leave every routine on, start a 60-minute class, and confirm a lead-in says the numbers, the screen shows Get ready, and a saved clip plays.
 4. On the iPhone and iPad, confirm Start is visible, routines can be turned off, Resume restores the same class, and airplane mode still works after one HTTPS load.
 5. Leave punch numbering unchanged unless John asks. Leave the 70-combo mitt video out.

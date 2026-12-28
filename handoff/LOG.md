@@ -1,3 +1,17 @@
+## 2026-12-28 11:40 (EST) - Merge main into End class after exact class times
+
+- **Request:** Merge current `main` into pull request `#20` after pull request `#22` landed. Keep both handoff log entries. Set the service worker cache one past `main`. Rerun the key checks, including that 30 to 90 minute classes still hit their target. Push. Do not merge the pull request. Leave pull request `#23` alone.
+- **Result:** Merged `main` at `25217c2` (exact class times, live cache `heavy-bag-coach-v18`) into `cursor/end-class-history-f1b4`. End class and class history stay. The cache on this branch is `heavy-bag-coach-v19`. Both log entries are kept. The pull request was not merged. Pull request `#23` was not changed.
+- **Files:**
+  - `index.html` — auto-merged: End class and history from this branch, exact class-time planner from `#22`
+  - `sw.js` — cache name `heavy-bag-coach-v19`, one past `v18` on `main`
+  - `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md` — both features, live `v18`, this branch `v19`
+  - `handoff/archive/LOG-2026-12.md` — two oldest log entries moved to keep `LOG.md` at 25
+- **Deviations from spec:** None. A few Advanced-only mixes still place that chapter in two bag blocks with cardio between them; that was already true on `main` after `#22`.
+- **Tests:** `node --check` on the inline script and `sw.js`. All 2,048 routine mixes at 30, 45, 60, 75, and 90 minutes totaled the target (10,240 plans), with warm-up 5:00, stretch 3:00, jump rope 3:00, shadowboxing 10:00, and shake-out 30–90 seconds. Default all-on 60:00. A 90 minute all-on plan took 13 ms and totaled 90:00. History checks: under a minute is dropped, 50-item cap, 53:59 of 60:00 is skips, 54:00 is completed. Punch map unchanged. No API key. No mitt work. Headless Chrome at 390×844, 844×390, 820×1180, and 960×540: default 60:00, setting 90/75/60/30 updated the clock in under 200 ms, Start opened Warm-up, End class confirm Keep going and End class, under-a-minute class not saved, history list and clear, class screen one window tall, cache `heavy-bag-coach-v19`. No Google requests. No page errors.
+- **Open questions / known issues:** Not checked on a physical iPhone, iPad, or Fire Stick. A class saved by the previous version has no trained time. Pull request `#23` still sits on the old `#20` head until it is restacked.
+- **Suggested next step:** QC pull request `#20`. Do not merge it from this pass. Restack `#23` only after this head is confirmed.
+
 ## 2026-12-28 10:43 (EST) - Make every class length exact
 
 - **Request:** Fix the long-class freeze and the classes that missed their target time. Combo lengths stay fixed. Warm-up, stretch, and shadowboxing stay. Chapters stay together in order.
@@ -11,6 +25,25 @@
 - **Tests:** The inline script parses. All 2,048 routine combinations at 30, 45, 60, 75, and 90 minutes totaled the target, with shake-out 30–90 seconds and the fixed intro unchanged. A 90 minute all-on plan took 13 ms and totaled 90:00. In headless Chrome at 390×844, setting 90, 75, 60, and 30 updated the clock in under 20 ms each, and Start with two routines off opened at 60:00 on Warm-up. No page errors.
 - **Open questions / known issues:** A few short selections still put more than 180 seconds of combo work between cardio breaks. Lead-ins are still cut off by the countdown beeps, and long calls are still cut at 10 seconds. Not checked on a physical phone.
 - **Suggested next step:** Merge, then reload the live site and confirm a 90 minute class opens immediately at 90:00.
+
+## 2026-12-28 10:05 (EST) - Add End class and class history
+
+- **Request:** In one pull request, add an End class control with a confirm step and a workout history kept on the device. Stop the clock while the confirm is open. Skipped moves must not count as time trained. Do not record starts of under a minute. Survive missing, corrupt, or full storage. No new spoken lines. Do not merge.
+- **Result:** The class screen has an **End class** button. It stops the clock and asks `End this class?`, with **Keep going** and **End class**. Keep going returns to the running or paused class. Ending goes to a Done screen that says `Class ended.` and shows the time trained, and Resume no longer offers that class. Completed and ended classes of a minute or more are saved on the device. The start screen shows the last class under Start, and **Class history** opens the list, with **Clear history** behind a confirm. Ending a class plays no speech. The pull request was not merged.
+- **Files:**
+  - `index.html` — End class, the shared confirm, trained-time tracking, class history, and Done wording
+  - `sw.js` — cache name `heavy-bag-coach-v18`, one past `main` after pull requests `#18` and `#21` merged
+  - `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md` — End class and history notes, and corrected lines that still called `v11` live or pull requests `#16`, `#17`, `#18`, and `#21` unmerged
+  - `handoff/archive/LOG-2026-12.md` — oldest log entries moved out of `LOG.md`
+- **Deviations from spec:**
+  - The Done screen now shows time trained for completed classes too. Before, it showed the class position, which counted skipped moves. A full class with no skips still reads 60:00.
+  - A class that reaches the end with less than 90% of its planned time trained is shown and saved as `Finished with skips`, with the real trained time. It plays no closing line, because the only recorded one says the class is complete. 90% or more is `Completed`.
+  - A bag routine is listed once one of its combos has been worked for 10 seconds, or half the combo if that is shorter. Ending early also marks those combos as used in the rotation, so the next class moves on to others.
+  - On short, wide screens, End class and Class plan share one row with the block buttons, so the clock keeps its room.
+  - The list keeps the newest 50 classes.
+- **Tests:** `node --check` on the inline script and `sw.js`. A headless Chrome script passed all 200 checks. At 390×844, 844×390, 820×1180, and 960×540 it covered complete, end early, cancel from running and paused, skip, reload, resume, reload during the confirm, history, and clear. It checked 53:59 (skips), 54:00, and 54:01 (completed) of 60:00, and a class saved by the previous version. It also covered keyboard only, corrupt history, corrupt saved class, full storage, and blocked storage. The class screen stayed one window tall in every size, and Start stayed visible at 390×844. 40 default plans stayed 60:00 with chapters together. The page reloaded offline from the new cache. All checks were run again after merging `main` with `#18` and `#21`.
+- **Open questions / known issues:** Not checked on a physical iPhone, iPad, or Fire Stick. A class saved by the previous version has no trained time, so after an update it counts only from the moment it is resumed, and it can read `Finished with skips` even when nothing was skipped. A class that is left without ending it, then replaced with a new start, is not recorded. History stays on one browser and one device. With `?fast=`, history records class-clock time.
+- **Suggested next step:** QC the pull request. If another pull request that changes `sw.js` merges first, raise this cache name to one past `main`.
 
 ## 2026-12-28 09:40 (EST) - Render the 39 missing Charon cues
 
@@ -361,36 +394,4 @@
 - **Tests:** `node --check` on the inline script and `sw.js`. Class still 92 segments and 3600 seconds. Headless Chrome with a fake voice list hid French, Zarvox, and Organ, kept Eddy, Flo, Samantha, and Daniel, marked Daniel as spelling jab, ranked Samantha first for Auto, and Preview still spoke the coach line. Capture and the 60:00 picker stayed in place. iPhone Settings showed Preview and the hint.
 - **Open questions / known issues:** Safari speech can still sound robotic. The jab timing check is not a hearing test. A home-screen copy may need one reload after the `v4` cache.
 - **Suggested next step:** John previews the English voices on the iPad. If he still wants smoother speech, record the cue lines.
-
-## 2026-12-26 23:06 (EST) - Add voice preview and better-voice hint
-
-- **Request:** Add a Settings Preview button and a hint for a clearer Enhanced or Premium English voice. Keep the coach a web app. Do not add recorded audio or a native app. Do not change the 60:00 class, punch numbering, or capture. Push so GitHub Pages updates.
-- **Result:** Settings now has Preview under the voice list. Preview unlocks speech, then speaks “Hands up. Jab, cross. Move your feet.” with the selected voice, rate, and volume. Auto still prefers an English UK or US Enhanced or Premium voice. If none is installed, Settings shows the iPad download path. If one is installed, Settings says a clearer voice is present. Heavy Bag Class is still 60:00 and 92 segments. Capture is unchanged.
-- **Files:**
-  - `index.html` — Preview button, voice hint, and iOS unlock on the Preview tap
-  - `sw.js` — cache name `heavy-bag-coach-v3`
-  - `HANDOFF.md` — Settings preview, hint, cache, and iPad check
-  - `handoff/LOG.md` — this entry
-  - `handoff/STATUS.md` — preview and hint in the snapshot
-  - `handoff/FILES.md` — `index.html` now mentions voice preview
-- **Deviations from spec:** The hint treats a better voice as an English UK or US voice whose name contains Enhanced or Premium, matching the existing Auto preference. The voice list was not filtered to English only.
-- **Tests:** `node --check` on the inline script and `sw.js`. Class still 92 segments and 3600 seconds. Punch map unchanged. Headless Chrome: start screen 60:00, Settings Preview and hint, Preview used rate 1.2 and volume 0.4, fake Enhanced UK voice flipped the hint, capture review still produced 2 steps, Start still opened Easy jog with Time left 60:00. iPhone and iPad viewports showed Preview and the hint without clipping. No JS console errors.
-- **Open questions / known issues:** Compact iOS voices stay robotic until John downloads an Enhanced or Premium voice. The iPad HTTPS check is still open. A home-screen copy may need one reload after the `v3` cache.
-- **Suggested next step:** On the iPad, open the Pages URL, tap Preview, install a better voice if the hint asks, then Start the class.
-
-## 2026-12-26 11:26 (EST) - Capture Tony Jeffries video 3
-
-- **Request:** Finish paste-first capture if needed, then capture only video 3 (`https://www.youtube.com/watch?v=lfNuwnRcVDg`). Do not scrape videos 2 or 1. Do not download the video. Store the combo list, not a transcript. Push capture to `main` if the UI is ready. Stop after video 3 for review.
-- **Result:** Capture UI was already in the working tree and is included in this push. Video 3 description and chapters were read. yt-dlp and the YouTube player API hit a bot check, so captions came from the public watch-page transcript instead. Four combos were mapped to the locked punch numbers and saved as a file for review, not into the public app. Videos 2 and 1 were not opened for capture.
-- **Files:**
-  - `index.html` — paste-first capture screen, parser, review, and `localStorage` save; `feint` added as a cue word
-  - `sw.js` — cache name `heavy-bag-coach-v2`
-  - `HANDOFF.md` — capture notes and video 3 review stop
-  - `handoff/LOG.md` — this entry
-  - `handoff/STATUS.md` — capture status and video 3 review
-  - `handoff/FILES.md` — capture noted on `index.html`
-- **Deviations from spec:** yt-dlp could not pull captions. The combo list was saved as a review file, not into John’s browser library, because `localStorage` is per device. Combo 3’s hook side was left as text. Combo 4’s six straight punches were inferred as `1-2-1-2-1-2`.
-- **Tests:** `node --check` on the inline script. Heavy Bag Class still 92 segments and 3600 seconds. Capture parser produced 4 bag steps at 40 seconds. Browser save of the video 3 list kept the start picker on Heavy Bag Class 60:00.
-- **Open questions / known issues:** John still needs to review combo 3’s hook and combo 4’s 8-punch length. Captions were auto-captions and noisy. The iPad HTTPS check is still open.
-- **Suggested next step:** John reviews the video 3 combos. Do not start video 2 until he says so.
 
