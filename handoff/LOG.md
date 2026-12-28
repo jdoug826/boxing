@@ -1,3 +1,19 @@
+## 2026-12-28 12:00 (EST) - Merge main into the custom domain branch
+
+- **Request:** Fetch origin `main` and merge it into pull request `#19`. Keep the `CNAME` file. Keep every handoff log entry. Correct stale lines that say an old cache is live or that later pull requests are unmerged. Record that John verified the domain and chose to start fresh. Do not bump the service worker cache unless a cached file changes. Push and report the new head SHA. Do not merge. Make no Google TTS calls. Do not change DNS.
+- **Result:** Merged `main` at `1982293` into `cursor/custom-domain-7787`. The `CNAME` file stays `boxing.penguin-tower.org`. Every earlier handoff log entry is kept: the Prepare entry is back in `LOG.md`, and the six older December entries stay in `handoff/archive/LOG-2026-12.md`. Live cache is `heavy-bag-coach-v20`. Pull requests `#20`, `#22`, and `#23` are recorded as merged. John verified `penguin-tower.org` and chose to start fresh, with no data copy. The service worker cache was not bumped. The pull request was not merged. DNS was not changed. No speech was rendered.
+- **Files:**
+  - `CNAME` — kept; custom domain for GitHub Pages
+  - `HANDOFF.md` — live cache `v20`; pull requests `#20`, `#22`, and `#23` merged; domain verified; start fresh
+  - `handoff/LOG.md` — this entry, plus every kept log entry
+  - `handoff/STATUS.md` — live `v20`; custom domain prepared; start fresh
+  - `handoff/FILES.md` — `CNAME` listed; live cache `v20`
+  - `handoff/archive/LOG-2026-12.md` — two oldest `LOG.md` entries moved here to keep 25
+- **Deviations from spec:** `LOG.md` keeps the 25 newest entries. The six older December entries that this branch still had in `LOG.md` were already on `main` in the archive, so they stay there.
+- **Tests:** `node --check` passed on `sw.js` and the inline script. All 359 service worker files exist, with no root-absolute paths. `CNAME` is not in the cache list. Cache remains `heavy-bag-coach-v20`. App files match `main`. Live `https://jdoug826.github.io/boxing/sw.js` serves `heavy-bag-coach-v20`. `http://boxing.penguin-tower.org/` still returns GitHub's 404. In headless Chrome at `http://127.0.0.1:8080/`, the start screen showed 11 of 11 routines on, the service worker registered at the root with cache `heavy-bag-coach-v20`, and Start opened Warm-up with End class visible. No page errors. No Google requests.
+- **Open questions / known issues:** The custom domain is not live until this pull request is merged. HTTP currently returns GitHub's 404 page. HTTPS does not yet have a matching certificate. Saved data stays with the old address. Installed copies on the old address stop updating after the switch. Not checked on a physical phone.
+- **Suggested next step:** QC pull request `#19`. Do not merge it from this pass.
+
 ## 2026-12-28 11:50 (EST) - Restack the playback fix onto main
 
 - **Request:** Pull request `#20` merged. Restack pull request `#23` onto current `main`. Keep every handoff log entry. Set the cache one past `main`. Rerun the speech-cut checks and a real-time lead-in. Do not merge. Do not undo the exact class times from pull request `#22`.
@@ -93,6 +109,22 @@
 - **Tests:** `node --check` on the inline script and `sw.js`. Headless Chrome at 390×844 and 960×540 with old saved settings: no voice list, Settings scrolled as the document, no sideways overflow, and Preview played the recorded clip at the saved rate and volume. With the Preview clip forced to fail as a 404 and as a corrupt file, and with five kinds of old saved voice, the line was spoken once by the best English voice. With every clip failing, the first class line also fell back. Beeps, sliders, class start, pause and resume from Settings, the 60:00 plan, cache `v16`, and an offline reload passed. After merging `main` with the icons, all checks were run again: the six icon files loaded online and offline, and there was no favicon 404. No page errors. The device voices were simulated, because the test browser has none installed.
 - **Open questions / known issues:** Fallback speech was not heard on a real device. Not checked on a physical iPhone, iPad, or Fire Stick. Older lines in `HANDOFF.md` and `handoff/STATUS.md` still call pull request `#16` unmerged; they were left alone to keep this change separate.
 - **Suggested next step:** QC this pull request before any merge.
+
+## 2026-12-28 09:25 (EST) - Prepare boxing.penguin-tower.org
+
+- **Request:** Set up `boxing.penguin-tower.org` for the coach at no cost. Check DNS and Pages, add one DNS-only CNAME if none exists, prepare the custom domain pull request without merging it, and work out what happens to saved data at the switch.
+- **Result:** DNS for `penguin-tower.org` is on Cloudflare. There was no `boxing` record, no wildcard, and no CAA record. One record was added: CNAME `boxing` to `jdoug826.github.io`, DNS only. The other 12 records are unchanged. Pages publishes from `main` / root, so this branch adds a `CNAME` file. The new address is **not live**. Nothing was merged or purchased, and no speech was rendered.
+- **Files:**
+  - `CNAME` — custom domain for GitHub Pages
+  - `HANDOFF.md` — custom domain plan; live cache and pull request `#16` status corrected
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — custom domain state; live cache corrected to `v14`
+  - `handoff/FILES.md` — `CNAME` added; live cache corrected
+  - `handoff/archive/LOG-2026-11.md` — oldest log entry moved out of `LOG.md`
+- **Deviations from spec:** The service worker cache was not bumped, because no cached file changed. The DNS record was added before Pages claims the domain, as requested. GitHub advises the opposite order, because an unclaimed hostname can be taken by another GitHub user until the domain is verified or attached.
+- **Tests:** Public DNS resolves the new name to GitHub's four Pages addresses, and the CAA answer allows Let's Encrypt. `node --check` passed on `sw.js`, and the inline script parsed. All 314 service worker files and all 310 cue files exist, with no root-absolute paths. In headless Chrome at a local domain root, the start URL and scope resolved to the root, the service worker cached 314 files, a 60:00 class started, and the page and a cue loaded offline. The only error was the missing `favicon.ico`. In a local copy of the switch, a browser with the old service worker stayed on the old cached app with its data, and its update failed because `sw.js` was redirected. A browser without the service worker was redirected and started with empty storage.
+- **Open questions / known issues:** Settings, captured sub-routines, combo rotation, an unfinished class, and jab voice marks do not move to the new address. There is no export. Installed copies on the old address stop updating after the switch. Not checked on a physical phone.
+- **Suggested next step:** Verify the domain on GitHub, decide on saved data, land the other pull requests, then merge this one last.
 
 ## 2026-12-28 09:21 (EST) - Add the app icon set
 
@@ -275,7 +307,6 @@
 - **Open questions / known issues:** Not checked on a physical iPhone or iPad. Live Pages does not have the cue files until this pull request is merged. PR 4 stays unmerged.
 - **Suggested next step:** Listen to the jab clip, review the pull request, and merge only if asked. After merge, reload the HTTPS site once and confirm class cues play offline.
 
-
 ## 2026-12-27 11:48 (EST) - Add 57-combo chapters and workout time
 
 - **Request:** Continue the interrupted boxing app work: put the reviewed 57-combo Tony Jeffries chapters in the picker, keep chapter groups together, and add a target workout time such as 40 minutes. Leave individual combo clocks, warm-up, stretch, and shadowboxing alone. Ignore the Google cue-library render; that was handed to a new agent.
@@ -363,35 +394,3 @@
 - **Tests:** Confirmed `https://jdoug826.github.io/boxing-coach/` HTTP 200, last-modified 2026-12-27 00:32 (EST). Live `sw.js` cache is `heavy-bag-coach-v5`. Live `index.html` contains the Settings pause note, Done planned-time line, and `min(26vh, 20vw)` countdown size. Raw `handoff/LOG.md` returned HTTP 200. No app code was edited, so no new browser layout run.
 - **Open questions / known issues:** Physical iPhone and iPad Safari are still unchecked. A home-screen copy may need one HTTPS reload to pick up `heavy-bag-coach-v5`.
 - **Suggested next step:** Recheck the live Pages URL on the iPhone and iPad in portrait and landscape.
-
-## 2026-12-27 00:19 (EST) - Fix iPhone and iPad layout bugs
-
-- **Request:** Fix the UI-review layout bugs on current main: tall iPhone countdown clipping, iPhone landscape Resume hiding Settings, Settings not pausing the class, SHADOWBOXING overlapping Settings, and Done always showing 60:00. Check iPhone and iPad portrait and landscape. Do not merge. Do not change punch numbering, locked class content, Google voice, billing, or recorded audio. Do not add the 57-combo or 70-combo sets.
-- **Result:** The countdown now sizes from width as well as height and shrinks if a clock such as 10:00 would overflow. The start screen can scroll, and short landscape tightens the title and buttons so Resume still leaves Settings on screen. Opening Settings during a class pauses the clock and says “Class paused while Settings is open.” Closing Settings resumes only if the class was running. The block chip stays clear of Settings, including SHADOWBOXING. Done shows elapsed class time and Planned 60:00. A full class still finishes at 60:00. Heavy Bag Class is still 60:00 and 92 segments. Punch numbering is unchanged.
-- **Files:**
-  - `index.html` — countdown fit, start-screen scroll, Settings pause, block chip spacing, elapsed Done time
-  - `sw.js` — cache name `heavy-bag-coach-v5`
-  - `HANDOFF.md` — layout behavior, cache, and pull-request status
-  - `handoff/LOG.md` — this entry
-  - `handoff/STATUS.md` — layout-fix snapshot
-  - `handoff/FILES.md` — `index.html` description
-- **Deviations from spec:** Done uses class-clock elapsed time, not wall-clock time that includes pauses. Planned 60:00 stays as a second line. The work is on `cursor/layout-fixes-1445` with a pull request, not pushed to `main`, and the pull request was not merged. Live Pages still serves the previous `main` until merge.
-- **Tests:** `node --check` on the inline script and `sw.js`. Class still 92 segments and 3600 seconds. Punch 1 is jab, punch 6 is lead body hook, plank is 185 seconds. Headless Chrome viewports 393×852, 390×844, 375×667, 852×393, 820×1180, and 1180×820: `0:30`, `1:30`, `3:05`, and `10:00` stayed fully visible; Settings paused the clock for 2.5s; closing Settings resumed a running class and left an already paused class paused; SHADOWBOXING did not overlap Settings; landscape Resume kept Settings on screen; skip-out from Cool-down showed 59:35 with Planned 60:00; a clock run-out from Cool-down showed 60:00. Favicon 404s are unchanged. No JS exceptions.
-- **Open questions / known issues:** Not checked on a physical iPhone or iPad, so Safari safe-area insets and on-device fonts are unverified. On iPhone landscape with Resume, Capture can sit below the fold; the start screen scrolls. Live Pages does not have these fixes until merge.
-- **Suggested next step:** Review the pull request. After merge, recheck the same screens on the iPhone and iPad against the Pages URL.
-
-## 2026-12-26 23:22 (EST) - Add sub-routine picker and ship Tony Jeffries short set
-
-- **Request:** Build a start-screen sub-routine picker similar to the voice menu. Ship the corrected Tony Jeffries short set with title `Tony Jeffries: 4 Realistic Boxing Combinations` and keep the source URL. Do not include the 70-combo mitt video or the 57-combo set. Let John select one or more saved sub-routines, keep order or shuffle, and fill the bag portion of a session. Keep Heavy Bag Class and the locked 60:00 default unless he picks sub-routines. Keep punch numbering and speech. Update handoff files. Push and open a PR if `main` cannot be pushed.
-- **Result:** The start screen lists saved sub-routines, including the shipped Tony Jeffries set. John can select one or more, keep the selected order, or shuffle. Chosen combos replace the original bag combo slots and are spread across the five bag cycles so cardio breaks stay. Empty selection still starts Heavy Bag Class at 60:00 and 92 segments. Selecting only the Tony set makes the class 50:10 and 77 segments. Punch numbers and first-time names-plus-numbers speech are unchanged. The 57-combo set and the 70-combo mitt video are not in the app.
-- **Files:**
-  - `index.html` — shipped Tony Jeffries set, start-screen picker, bag-portion fill, resume of a filled session
-  - `sw.js` — cache name `heavy-bag-coach-v5`
-  - `HANDOFF.md` — picker behavior, shipped set, and Pages note
-  - `handoff/LOG.md` — this entry
-  - `handoff/STATUS.md` — picker snapshot
-  - `handoff/FILES.md` — `index.html` description
-- **Deviations from spec:** The four Tony combos are spread across the five existing bag cycles, one combo in each of the first four cycles, so cardio still sits between cycles. Their 40-second clocks replace the original bag combo clocks, so the class is shorter than 60:00 when that set is selected. Combo 4 stays in the set even though it is over the suggested 5-punch limit, because John corrected it. The built-in set cannot be deleted from Capture.
-- **Tests:** `node --check` on the inline script and `sw.js`. Default class still 92 segments and 3600 seconds. Logic tests: shipped title and URL, keep order, shuffle keeps the same four combos, two selected sets concatenate in selection order, first speech says numbers and names, later speech is numbers only. Headless Chrome on localhost: empty picker 60:00 and Easy jog; selecting the Tony set shows 50:10; bag calls used the four corrected combos in order; shuffle changed the first bag combo; capture added a second list item; clearing the selection restored 60:00; Settings still had the voice menu and Preview. iPhone, iPad, and landscape start screens showed the picker. Start screen scrolls so Settings stays reachable. No JS console errors.
-- **Open questions / known issues:** The picker is on this branch and is not on the live Pages site until it is merged to `main`. Combo 4 is six counted punches. The 57-combo set still has open flags.
-- **Suggested next step:** Merge the picker, then on the iPad confirm empty picker still runs 60:00 and the Tony set fills the bag calls.

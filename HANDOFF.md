@@ -35,7 +35,7 @@ Target devices: **iPhone 16 and iPad in Safari**, **desktop Chrome**, and **Amaz
 - Class speech plays saved MP3 files in `cues/`, voice `en-GB-Chirp3-HD-Charon`. The class looks up the exact spoken line. Missing lines use Safari speech.
 - The saved library has 349 unique lines. `cues/manifest.json` also stores each clip’s duration so a lead-in can grow when the clip is longer than 5 or 8 seconds.
 - `?fast=10` runs the clock 10 times faster. Omit it for a real class.
-- Offline: `manifest.webmanifest` plus `sw.js`. `main` uses cache `heavy-bag-coach-v18`. Every change to a cached file raises that number by one. This branch uses `heavy-bag-coach-v19`.
+- Offline: `manifest.webmanifest` plus `sw.js`. Live Pages serves cache `heavy-bag-coach-v20`. Every change to a cached file raises that number by one. This branch keeps `heavy-bag-coach-v20`, because no cached file changed.
 - Settings use `hbcoach-settings`. An unfinished class uses `hbcoach-progress` version 2, which stores the full ordered plan. An old version 1 session is rejected without crashing. Saved sub-routines use `hbcoach-subroutines`. Combo rotation uses `hbcoach-rotation`.
 - Capture uses the punch-and-movement timing table when the paste gives no time. Review can change seconds and tier before save.
 - Opening Settings during a class pauses the clock. Closing Settings resumes the class if it was running.
@@ -51,6 +51,7 @@ Canonical app files, at the repo root:
 - `cues/manifest.json` and `cues/*.mp3` — saved Charon cue audio and clip durations
 - `manifest.webmanifest`
 - `sw.js`
+- `CNAME` — custom domain for GitHub Pages; takes effect when it reaches `main`
 - `icons/icon.svg` — app icon source. The PNGs in `icons/` and the root `favicon.ico` are rendered from it. Icon paths are relative, so they work under `/boxing/` and at a domain root.
 - `tools/list-missing-cues.js` — lists spoken lines with no saved clip
 
@@ -72,7 +73,18 @@ Live public site: `https://jdoug826.github.io/boxing/`
 - The old URL `https://jdoug826.github.io/boxing-coach/` returns HTTP 404
 - Raw log, once this branch is on `main`: `https://raw.githubusercontent.com/jdoug826/boxing/main/handoff/LOG.md`
 
-Pages is live and serves `main`. Cache `heavy-bag-coach-v18` is live after pull request `#22`. Pull requests `#16`, `#17`, `#18`, `#21`, and `#22` are merged. Pull request `#20` (this branch) is not live until it is merged.
+Pages is live and serves `main`. Cache `heavy-bag-coach-v20` is live after pull request `#23`. Pull requests `#16`, `#17`, `#18`, `#20`, `#21`, `#22`, and `#23` are merged. Pull request `#19` (this branch) is not live until it is merged.
+
+### Custom domain: prepared, not live
+
+The planned address is `boxing.penguin-tower.org`. It does not serve the app yet. HTTP returns GitHub's 404 page. HTTPS does not yet have a matching certificate.
+
+- DNS is on Cloudflare (free plan). The record exists: CNAME `boxing` to `jdoug826.github.io`, DNS only. Keep it unproxied so GitHub can issue the certificate. No CAA record blocks Let's Encrypt. This pass did not change DNS.
+- Pages publishes from a branch, so the `CNAME` file at the repo root sets the custom domain. Merging that file to `main` switches the live address.
+- John verified `penguin-tower.org` in GitHub. That stops another GitHub user claiming the unused hostname.
+- After the switch, wait for the certificate, then turn on Enforce HTTPS in the repo's Pages settings. Offline use needs HTTPS.
+- John chose to start fresh, with no data copy. Settings, captured sub-routines, combo rotation, class history, an unfinished class, and jab voice marks stay with the old address. Phones that already have the app keep opening the old cached copy at the old address, and that copy cannot update after the switch.
+- To undo the switch, remove the `CNAME` file and clear the custom domain in the repo's Pages settings.
 
 Local test, from the folder that contains `index.html`:
 
@@ -85,7 +97,7 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 ## Current status
 
 - End class and class history are merged in pull request `#20`.
-- Pull request `#23` lets a combo call finish. Countdown beeps play with the voice. Cache on this branch is `heavy-bag-coach-v20`.
+- Pull request `#23` is merged. A combo call can finish. Countdown beeps play with the voice. Live cache is `heavy-bag-coach-v20`.
 - Settings no longer lists voice names. There is one recorded coach voice, and **Preview coach voice** plays it. If a clip is missing or fails, the app picks the best installed English voice by itself. Old saved voice choices are ignored. This is merged in pull request `#18`.
 - The app icon set is merged in pull request `#17`. It fixes the favicon 404 and does not change the class.
 - The combo planner is merged in pull request `#16`. It turns every bag routine on at load, keeps each included chapter’s combos together, plans by each combo’s own time, adds lead-ins, and keeps a default class at exactly 60:00.
@@ -93,9 +105,11 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 - In Chrome, a fresh load with only Advanced Combos on started a 60:00 class that played that chapter in source order, with no built-in filler. After that class, the chain stayed withheld for the next two classes and returned on the class after that.
 - In Chrome, Start opened a 60:00 class whose bag chapters stayed together. Warm-up, stretch, jump rope, and shadowboxing stayed 300, 180, 180, and 600 seconds.
 - The 39 missing spoken lines now have Charon clips, merged in pull request `#21`. `tools/list-missing-cues.js` reports 0 missing. 400 default classes planned with the new clip durations all came to 60:00. The clips were checked by local transcription. No person has listened to them.
-- Every routine mix from 30 to 90 minutes now totals that time exactly. A 90 minute plan finishes in a few milliseconds, and the shake-out stays at least 30 seconds. That work is merged in pull request `#22`, live cache `heavy-bag-coach-v18`.
+- Every routine mix from 30 to 90 minutes now totals that time exactly. A 90 minute plan finishes in a few milliseconds, and the shake-out stays at least 30 seconds. That work is merged in pull request `#22`.
 - Live site: `https://jdoug826.github.io/boxing/`
-- Live cache on `main`: `heavy-bag-coach-v19`. This branch uses `heavy-bag-coach-v20`.
+- Live cache: `heavy-bag-coach-v20`. This branch keeps that cache.
+- Pull requests `#20`, `#22`, and `#23` are merged and live.
+- The custom domain is prepared but not live. John verified `penguin-tower.org` and chose to start fresh, with no data copy. See Deployment.
 
 ## Known limitations
 
@@ -108,16 +122,18 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 - Saved sub-routines, rotation, and class history stay on one browser and one device.
 - After a Pages update, a home-screen copy may keep the old cache until the new service worker activates. Reload once on HTTPS.
 - Newly captured combo lines use Safari speech until Charon clips are rendered.
-- On this branch a combo call is not cut off. Countdown beeps play with the voice, and a late shout is dropped. Pause, Skip, Back, End class, a jump and leaving the page still stop speech at once.
+- A combo call is not cut off. Countdown beeps play with the voice, and a late shout is dropped. Pause, Skip, Back, End class, a jump and leaving the page still stop speech at once.
 - `cues/a5e65792811a732c.mp3` and `cues/81bb67569bd15bc0.mp3` use a “Lead hook” spliced from the same voice. No person has listened to the splices.
 - A lead-in planned at speech rate 1.30 and then played at 0.80 can run into the work. With no saved clip and a slow device voice, the 30-second 6-7-3-8-6-7-3-8 call cannot finish before “Ten seconds”. Combo lengths were not changed.
 - The chain is withheld for the two classes after it is actually played. A fresh load offers it.
 - Layout checks used Chrome at 390×844. They did not run on a physical iPhone or iPad.
+- At the domain switch, saved data stays with the old address, and already-installed copies stop updating. John chose to start fresh, with no data copy.
 
 ## Next steps, in order
 
-1. QC pull request `#23`. Do not merge it unless asked. Pull requests `#20` and `#22` are merged.
-2. Listen to the 39 new Charon clips, starting with `cues/73c2163048ed8be5.mp3`. Rendering the two misread clips again needs John’s approval. Do not put a speech-service key in the public page or repo.
-3. After a merge, reload `https://jdoug826.github.io/boxing/` once, leave every routine on, start a 60-minute class, and confirm a lead-in says the numbers, the screen shows Get ready, and a saved clip plays.
-4. On the iPhone and iPad, confirm Start is visible, routines can be turned off, Resume restores the same class, and airplane mode still works after one HTTPS load.
-5. Leave punch numbering unchanged unless John asks. Leave the 70-combo mitt video out.
+1. Merge pull request `#19` when ready. That switches the live address to `boxing.penguin-tower.org`. Do not merge it from this pass.
+2. After the switch, wait for the certificate, then turn on Enforce HTTPS. Open the new address and add it to the home screen again.
+3. Listen to the 39 new Charon clips, starting with `cues/73c2163048ed8be5.mp3`. Rendering the two misread clips again needs John’s approval. Do not put a speech-service key in the public page or repo.
+4. Reload the live site once, leave every routine on, start a 60-minute class, and confirm a lead-in says the numbers, the screen shows Get ready, and a saved clip plays.
+5. On the iPhone and iPad, confirm Start is visible, routines can be turned off, Resume restores the same class, and airplane mode still works after one HTTPS load.
+6. Leave punch numbering unchanged unless John asks. Leave the 70-combo mitt video out.
