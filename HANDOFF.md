@@ -84,7 +84,8 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 
 ## Current status
 
-- End class and class history are in pull request `#20`, cache `heavy-bag-coach-v19`. They go live when that pull request is merged.
+- End class and class history are merged in pull request `#20`.
+- Pull request `#23` lets a combo call finish. Countdown beeps play with the voice. Cache on this branch is `heavy-bag-coach-v20`.
 - Settings no longer lists voice names. There is one recorded coach voice, and **Preview coach voice** plays it. If a clip is missing or fails, the app picks the best installed English voice by itself. Old saved voice choices are ignored. This is merged in pull request `#18`.
 - The app icon set is merged in pull request `#17`. It fixes the favicon 404 and does not change the class.
 - The combo planner is merged in pull request `#16`. It turns every bag routine on at load, keeps each included chapter’s combos together, plans by each combo’s own time, adds lead-ins, and keeps a default class at exactly 60:00.
@@ -94,7 +95,7 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 - The 39 missing spoken lines now have Charon clips, merged in pull request `#21`. `tools/list-missing-cues.js` reports 0 missing. 400 default classes planned with the new clip durations all came to 60:00. The clips were checked by local transcription. No person has listened to them.
 - Every routine mix from 30 to 90 minutes now totals that time exactly. A 90 minute plan finishes in a few milliseconds, and the shake-out stays at least 30 seconds. That work is merged in pull request `#22`, live cache `heavy-bag-coach-v18`.
 - Live site: `https://jdoug826.github.io/boxing/`
-- Live cache: `heavy-bag-coach-v18`. Pull request `#20` raises it to `heavy-bag-coach-v19`.
+- Live cache on `main`: `heavy-bag-coach-v19`. This branch uses `heavy-bag-coach-v20`.
 
 ## Known limitations
 
@@ -107,15 +108,15 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 - Saved sub-routines, rotation, and class history stay on one browser and one device.
 - After a Pages update, a home-screen copy may keep the old cache until the new service worker activates. Reload once on HTTPS.
 - Newly captured combo lines use Safari speech until Charon clips are rendered.
-- `cues/a5e65792811a732c.mp3` says “Lead body hook” instead of “Lead hook” at 16.0 seconds, and `cues/81bb67569bd15bc0.mp3` does the same at 34.4 seconds. The class cuts both clips off before those points, so the wrong words are not heard in class.
-- 11 of the 39 new clips run longer than 10 seconds. The next coaching call, 10 seconds later, cuts them off, so some or all of the punch names are not heard. The numbers are repeated by later calls.
-- The 3, 2, 1 countdown beeps cancel speech, so a lead-in stops about 3 seconds before it ends, even when the lead-in was lengthened to fit its clip. This was already so before the new clips.
+- On this branch a combo call is not cut off. Countdown beeps play with the voice, and a late shout is dropped. Pause, Skip, Back, End class, a jump and leaving the page still stop speech at once.
+- `cues/a5e65792811a732c.mp3` and `cues/81bb67569bd15bc0.mp3` use a “Lead hook” spliced from the same voice. No person has listened to the splices.
+- A lead-in planned at speech rate 1.30 and then played at 0.80 can run into the work. With no saved clip and a slow device voice, the 30-second 6-7-3-8-6-7-3-8 call cannot finish before “Ten seconds”. Combo lengths were not changed.
 - The chain is withheld for the two classes after it is actually played. A fresh load offers it.
 - Layout checks used Chrome at 390×844. They did not run on a physical iPhone or iPad.
 
 ## Next steps, in order
 
-1. QC pull request `#20`, End class and class history, now merged with exact class times from `#22`.
+1. QC pull request `#23`. Do not merge it unless asked. Pull requests `#20` and `#22` are merged.
 2. Listen to the 39 new Charon clips, starting with `cues/73c2163048ed8be5.mp3`. Rendering the two misread clips again needs John’s approval. Do not put a speech-service key in the public page or repo.
 3. After a merge, reload `https://jdoug826.github.io/boxing/` once, leave every routine on, start a 60-minute class, and confirm a lead-in says the numbers, the screen shows Get ready, and a saved clip plays.
 4. On the iPhone and iPad, confirm Start is visible, routines can be turned off, Resume restores the same class, and airplane mode still works after one HTTPS load.

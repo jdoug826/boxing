@@ -1,3 +1,20 @@
+## 2026-12-28 11:50 (EST) - Restack the playback fix onto main
+
+- **Request:** Pull request `#20` merged. Restack pull request `#23` onto current `main`. Keep every handoff log entry. Set the cache one past `main`. Rerun the speech-cut checks and a real-time lead-in. Do not merge. Do not undo the exact class times from pull request `#22`.
+- **Result:** The branch is rebased onto `main`. The diff is the playback fix, the two spliced clips, the cut checker, and these notes. Cache is `heavy-bag-coach-v20`, one past `v19` on `main`. Combo lengths and class times were not changed. The pull request was not merged.
+- **Files:**
+  - `index.html` — countdown beeps play with the voice; a combo call waits or a late shout is dropped
+  - `cues/a5e65792811a732c.mp3`, `cues/81bb67569bd15bc0.mp3` — spliced “Lead hook”
+  - `cues/manifest.json` — those two durations
+  - `sw.js` — cache `heavy-bag-coach-v20`
+  - `tools/check-speech-cuts.js` — virtual class that reports cut lines
+  - `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md` — restack notes
+  - `handoff/archive/LOG-2026-12.md` — oldest log entry moved out of `LOG.md`
+- **Deviations from spec:** The earlier handoff commit was a merge commit, so the rebase did not replay it. These notes were written again on top of `main`.
+- **Tests:** `node --check` on the inline script and `sw.js`. 61 classes, one at each target from 30 to 90 minutes, cut 0 lines at rates 1.05, 0.80, and 1.30. Four 60-minute classes with device speech cut 0 lines. Every target from 30 to 90 minutes still totals that time exactly. In Chrome at real speed, the lead-in “One, two. Roll. Three, two.” played all 4.0 seconds with 3 countdown beeps over it.
+- **Open questions / known issues:** No person has listened to the splices. Not checked on a physical phone. A lead-in planned at rate 1.30 and then played at 0.80 can run into the work. With no saved clip and a slow device voice, the 30-second 6-7-3-8-6-7-3-8 call cannot finish before “Ten seconds”.
+- **Suggested next step:** QC pull request `#23`. Do not merge it unless asked.
+
 ## 2026-12-28 11:40 (EST) - Merge main into End class after exact class times
 
 - **Request:** Merge current `main` into pull request `#20` after pull request `#22` landed. Keep both handoff log entries. Set the service worker cache one past `main`. Rerun the key checks, including that 30 to 90 minute classes still hit their target. Push. Do not merge the pull request. Leave pull request `#23` alone.
@@ -378,20 +395,3 @@
 - **Tests:** `node --check` on the inline script and `sw.js`. Default class still 92 segments and 3600 seconds. Logic tests: shipped title and URL, keep order, shuffle keeps the same four combos, two selected sets concatenate in selection order, first speech says numbers and names, later speech is numbers only. Headless Chrome on localhost: empty picker 60:00 and Easy jog; selecting the Tony set shows 50:10; bag calls used the four corrected combos in order; shuffle changed the first bag combo; capture added a second list item; clearing the selection restored 60:00; Settings still had the voice menu and Preview. iPhone, iPad, and landscape start screens showed the picker. Start screen scrolls so Settings stays reachable. No JS console errors.
 - **Open questions / known issues:** The picker is on this branch and is not on the live Pages site until it is merged to `main`. Combo 4 is six counted punches. The 57-combo set still has open flags.
 - **Suggested next step:** Merge the picker, then on the iPad confirm empty picker still runs 60:00 and the Tony set fills the bag calls.
-
-## 2026-12-26 23:15 (EST) - Keep English voices and flag spelled jab
-
-- **Request:** After John tried the voices, show only English voices, hide other languages and novelty voices, prefer a voice that says “jab” as a word, and stop claiming a downloaded Enhanced voice will sound natural. Write a note on more natural speech while staying a web app. Do not add a paid service or recorded files. Push if the app changes.
-- **Result:** Settings now lists English voices only. Novelty voices such as Zarvox and Whisper are hidden. Auto skips a voice that takes too long to say “jab,” and Preview checks the selected voice. The hint says Safari voices can still sound robotic and asks John to keep a voice that says jab as a word. Heavy Bag Class is still 60:00 and 92 segments. Capture is unchanged. No recorded files or speech service were added.
-- **Files:**
-  - `index.html` — English voice filter, novelty hide list, jab timing check, and honest Safari hint
-  - `sw.js` — cache name `heavy-bag-coach-v4`
-  - `HANDOFF.md` — English-only voices, jab check, and robotic Safari limit
-  - `handoff/LOG.md` — this entry
-  - `handoff/STATUS.md` — voice-list snapshot
-  - `handoff/FILES.md` — `index.html` description
-- **Deviations from spec:** The app cannot hear the spoken audio, so it treats a slow “jab” as spelling. A voice John picks can still spell jab; Auto will not choose that voice once the check has marked it. The natural-speech note lives in the Project store, not in this public repo.
-- **Tests:** `node --check` on the inline script and `sw.js`. Class still 92 segments and 3600 seconds. Headless Chrome with a fake voice list hid French, Zarvox, and Organ, kept Eddy, Flo, Samantha, and Daniel, marked Daniel as spelling jab, ranked Samantha first for Auto, and Preview still spoke the coach line. Capture and the 60:00 picker stayed in place. iPhone Settings showed Preview and the hint.
-- **Open questions / known issues:** Safari speech can still sound robotic. The jab timing check is not a hearing test. A home-screen copy may need one reload after the `v4` cache.
-- **Suggested next step:** John previews the English voices on the iPad. If he still wants smoother speech, record the cue lines.
-

@@ -5235,17 +5235,31 @@ function tone(freq, when, dur, vol) {
   osc.stop(when + dur + 0.02);
 }
 
+// Beeps never stop the coach. Over a spoken line they are softer and the voice dips under them.
+function duckVoice(seconds) {
+  if (!cueGain) return;
+  var level = clampVol(settings.volume);
+  var now = audioCtx.currentTime;
+  cueGain.gain.cancelScheduledValues(now);
+  cueGain.gain.setValueAtTime(level, now);
+  cueGain.gain.linearRampToValueAtTime(level * 0.7, now + 0.02);
+  cueGain.gain.setValueAtTime(level * 0.7, now + seconds);
+  cueGain.gain.linearRampToValueAtTime(level, now + seconds + 0.08);
+}
+
 function segmentChime() {
   if (!audioCtx || !settings.beeps || !(settings.volume > 0)) return;
   var start = audioCtx.currentTime;
-  var vol = settings.volume * 0.5;
+  var vol = settings.volume * (nowSpeaking ? 0.25 : 0.5);
+  duckVoice(0.25);
   tone(988, start, 0.09, vol);
   tone(1480, start + 0.12, 0.13, vol);
 }
 
 function countBeep() {
   if (!audioCtx || !settings.beeps || !(settings.volume > 0)) return;
-  tone(740, audioCtx.currentTime, 0.12, settings.volume * 0.42);
+  duckVoice(0.12);
+  tone(740, audioCtx.currentTime, 0.12, settings.volume * (nowSpeaking ? 0.25 : 0.42));
 }
 
 var JAB_MARKS_KEY = "hbcoach-jab-voices";
@@ -5405,6 +5419,12 @@ var cueDurations = {};
 var cueBuffers = {};
 var cueLoads = {};
 var cueSource = null;
+var cueGain = null;
+// One line plays and at most one waits, so no line is cut off and no backlog builds up.
+var nowSpeaking = null;
+var waitingLine = null;
+var RANK = { shout: 1, time: 2, combo: 3, announce: 4 };
+var LOAD_LIMIT_MS = 8000;
 var cueManifestReady = loadCueManifest();
 
 function loadCueManifest() {
@@ -5425,6 +5445,7 @@ function stopCueClip() {
   try { cueSource.stop(); } catch (err) {}
   try { cueSource.disconnect(); } catch (err) {}
   cueSource = null;
+  cueGain = null;
 }
 
 function loadCueBuffer(url) {
@@ -5461,10 +5482,13 @@ function preloadCueClips() {
   });
 }
 
-function playCueBuffer(buffer) {
+function playCueBuffer(buffer, token) {
   if (!audioCtx || !buffer) return false;
   var vol = clampVol(settings.volume);
-  if (!(vol > 0)) return true;
+  if (!(vol > 0)) {
+    lineEnded(token);
+    return true;
+  }
   stopCueClip();
   var gain = audioCtx.createGain();
   gain.gain.value = vol;
@@ -5474,20 +5498,30 @@ function playCueBuffer(buffer) {
   src.connect(gain);
   gain.connect(audioCtx.destination);
   cueSource = src;
+  cueGain = gain;
   src.onended = function () {
-    if (cueSource === src) cueSource = null;
+    if (cueSource === src) {
+      cueSource = null;
+      cueGain = null;
+    }
+    lineEnded(token);
   };
   try {
     src.start();
+    nowSpeaking.giveUpAt = performance.now() + buffer.duration / src.playbackRate.value * 1000 + 1500;
     return true;
   } catch (err) {
     cueSource = null;
+    cueGain = null;
     return false;
   }
 }
 
 function speakSafari(text, token) {
-  if (!text || !window.speechSynthesis) return;
+  if (!window.speechSynthesis) {
+    lineEnded(token);
+    return;
+  }
   var synth = window.speechSynthesis;
   var utter = new SpeechSynthesisUtterance(text);
   var voice = chosenVoice();
@@ -5499,22 +5533,26 @@ function speakSafari(text, token) {
   } else {
     utter.lang = "en-GB";
   }
+  utter.onend = utter.onerror = function () { lineEnded(token); };
+  // Chrome can drop an utterance, and its end event, when nothing else refers to it.
+  nowSpeaking.utter = utter;
+  nowSpeaking.giveUpAt = performance.now() + lineSeconds(text) * 3000 + 4000;
   setTimeout(function () {
     if (token !== speakToken) return;
     try {
       synth.resume();
       synth.speak(utter);
-    } catch (err) {}
+    } catch (err) {
+      lineEnded(token);
+    }
   }, 40);
 }
 
 function speak(text) {
   if (!text) return;
-  var token = ++speakToken;
-  stopCueClip();
-  try {
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-  } catch (err) {}
+  cancelSpeech();
+  var token = speakToken;
+  nowSpeaking = { token: token, giveUpAt: performance.now() + LOAD_LIMIT_MS };
   cueManifestReady.then(function () {
     if (token !== speakToken) return;
     var url = cueFiles[text];
@@ -5524,13 +5562,15 @@ function speak(text) {
     }
     loadCueBuffer(url).then(function (buffer) {
       if (token !== speakToken) return;
-      if (!playCueBuffer(buffer)) speakSafari(text, token);
+      if (!playCueBuffer(buffer, token)) speakSafari(text, token);
     });
   });
 }
 
 function cancelSpeech() {
   speakToken += 1;
+  nowSpeaking = null;
+  waitingLine = null;
   stopCueClip();
   try {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
@@ -5540,6 +5580,116 @@ function cancelSpeech() {
 function cancelAnnounce() {
   announceToken += 1;
   cancelSpeech();
+}
+
+function lineEnded(token) {
+  if (nowSpeaking && nowSpeaking.token === token) nowSpeaking = null;
+}
+
+// The limit only matters when the browser never reports the end, such as after a phone call or a stalled download.
+function lineBusy() {
+  if (!nowSpeaking) return false;
+  if (performance.now() < nowSpeaking.giveUpAt) return true;
+  var waiting = waitingLine;
+  cancelSpeech();
+  waitingLine = waiting;
+  return false;
+}
+
+function lineSeconds(text) {
+  var rate = clampRate(settings.rate);
+  if (cueFiles[text] && cueDurations[text] > 0) return cueDurations[text] / rate;
+  var pauses = (text.match(/[.!,]/g) || []).length;
+  return estimateSpeechSeconds(text, rate) + pauses * 0.25 / rate;
+}
+
+// The length of a line on the class clock, which ?fast= speeds up.
+function lineMs(text) {
+  return lineSeconds(text) * 1000 * SPEED;
+}
+
+// startBy and endBy are class-clock times. A line that would miss them is dropped, not queued.
+function offerLine(line) {
+  if (waitingLine && RANK[waitingLine.kind] > RANK[line.kind]) return;
+  waitingLine = line;
+}
+
+function playWaitingLine(elapsed) {
+  if (!waitingLine) return;
+  if (elapsed > waitingLine.startBy) {
+    waitingLine = null;
+    return;
+  }
+  if (lineBusy()) return;
+  var line = waitingLine;
+  waitingLine = null;
+  for (var i = 0; i < line.texts.length; i++) {
+    if (line.endBy != null && elapsed + lineMs(line.texts[i]) > line.endBy) continue;
+    if (line.onStart) line.onStart(line.texts[i]);
+    speak(line.texts[i]);
+    return;
+  }
+}
+
+function showShout(text) {
+  state.shout = text;
+}
+
+// "Ten seconds" is spoken here, so calls about the combo should be over by then.
+function callsEndMs(seg) {
+  return seg.seconds * 1000 - (seg.seconds >= 20 ? 10000 : 0);
+}
+
+// The full call normally starts 10 seconds in. One too long to finish before "Ten seconds" starts early instead.
+function fullCallDueEarly(seg, segElapsedMs) {
+  if (seg.type !== "bag" || seg.lead || seg.seconds <= 24 || segElapsedMs >= 10000) return false;
+  if (state.seenCombos && state.seenCombos[comboIdentity(seg)]) return false;
+  var latestStart = callsEndMs(seg) - lineMs(comboCallSpeech(seg)) - 250;
+  return latestStart >= 3000 && segElapsedMs >= latestStart;
+}
+
+function offerCue(seg, startMs, elapsed, cue) {
+  var endMs = startMs + seg.seconds * 1000;
+  if (cue === "__FIRST__") {
+    var id = comboIdentity(seg);
+    if (!state.seenCombos) state.seenCombos = {};
+    if (!state.seenCombos[id]) {
+      offerLine({
+        kind: "combo",
+        texts: [comboCallSpeech(seg), leadInSpeech(seg)],
+        startBy: endMs,
+        endBy: endMs,
+        onStart: function () {
+          state.seenCombos[id] = true;
+          state.shout = "";
+        }
+      });
+      return;
+    }
+    offerLine({ kind: "shout", texts: ["Again!"], startBy: elapsed + 3000, onStart: function () { state.shout = ""; } });
+    return;
+  }
+  if (cue !== "__COMBO__" && cue !== "__SHOUT__") {
+    offerLine({ kind: "time", texts: [cue], startBy: elapsed + 1000, onStart: showShout });
+    return;
+  }
+  // Combo numbers and shouts take turns. When the numbers would run into "Ten seconds", they swap with the shout before them.
+  var numbers = leadInSpeech(seg);
+  var callsEnd = startMs + callsEndMs(seg);
+  var fitsNow = elapsed + lineMs(numbers) <= callsEnd;
+  var nextCall = elapsed + 10000;
+  var lastChance = nextCall < endMs - 14000 && nextCall + lineMs(numbers) > callsEnd;
+  if (fitsNow && (cue === "__COMBO__" || lastChance)) {
+    offerLine({
+      kind: "combo",
+      texts: [numbers],
+      startBy: elapsed + 3000,
+      endBy: callsEnd,
+      onStart: function () { state.shout = ""; }
+    });
+  } else {
+    offerLine({ kind: "shout", texts: [nextCoachShout(seg)], startBy: elapsed + 3000, endBy: callsEnd, onStart: showShout });
+  }
 }
 
 function nextCoachShout(seg) {
@@ -5561,10 +5711,16 @@ function announce(seg) {
   segmentChime();
   if (seg && seg.type === "bag" && !seg.lead) return;
   var text = spokenLine(seg, state.seen);
+  if (!text) return;
+  var endMs = segmentStartMs(session.segments, state.index) + seg.seconds * 1000;
+  // A lead-in may still start, or finish, just after its work begins. That is better than losing the combo.
+  var line = { kind: "announce", texts: [text], startBy: seg.lead ? endMs + 5000 : endMs };
+  var tight = lineMs(text) + 170 * SPEED > seg.seconds * 1000;
   setTimeout(function () {
     if (token !== announceToken) return;
-    speak(text);
-  }, 170);
+    offerLine(line);
+    playWaitingLine(elapsedNow());
+  }, tight ? 0 : 170);
 }
 
 function announceIndex(index, alreadyIntroduced) {
@@ -5708,29 +5864,10 @@ function tick() {
   var remain = seg.seconds * 1000 - loc.segElapsedMs;
   if (state.running) {
     var cue = cuesForCross(seg, state.cueRemain, remain);
-    if (cue.beep) {
-      cancelSpeech();
-      countBeep();
-    } else if (cue.speak === "__FIRST__") {
-      state.shout = "";
-      var firstId = comboIdentity(seg);
-      if (state.seenCombos && state.seenCombos[firstId]) speak("Again!");
-      else {
-        if (!state.seenCombos) state.seenCombos = {};
-        state.seenCombos[firstId] = true;
-        speak(comboCallSpeech(seg));
-      }
-    } else if (cue.speak === "__COMBO__") {
-      state.shout = "";
-      speak(leadInSpeech(seg));
-    } else if (cue.speak === "__SHOUT__") {
-      var shout = nextCoachShout(seg);
-      state.shout = shout;
-      speak(shout);
-    } else if (cue.speak) {
-      state.shout = cue.speak;
-      speak(cue.speak);
-    }
+    if (cue.beep) countBeep();
+    else if (cue.speak) offerCue(seg, loc.segStartMs, elapsed, cue.speak);
+    else if (fullCallDueEarly(seg, loc.segElapsedMs)) offerCue(seg, loc.segStartMs, elapsed, "__FIRST__");
+    playWaitingLine(elapsed);
     if (seg.type === "bag" && !seg.lead && loc.segElapsedMs >= Math.min(10000, seg.seconds * 500)) {
       session.worked[state.index] = true;
     }
@@ -6578,6 +6715,7 @@ document.addEventListener("visibilitychange", function () {
 window.addEventListener("pageshow", resyncAnchor);
 window.addEventListener("pagehide", function () {
   if (session && state.screen === "session") saveProgress();
+  cancelAnnounce();
 });
 window.addEventListener("resize", function () {
   if (state.screen === "session") fitClock(el.time);
