@@ -40,7 +40,7 @@ Target devices: **iPhone 16 and iPad in Safari**, **desktop Chrome**, and **Amaz
 - Capture uses the punch-and-movement timing table when the paste gives no time. Review can change seconds and tier before save.
 - Opening Settings during a class pauses the clock. Closing Settings resumes the class if it was running.
 - **End class** stops the clock and asks before ending. Keep going returns to the class as it was. An ended class shows `Class ended.`, plays no speech, and is not offered by Resume.
-- The Done screen shows time trained, which grows only while the clock runs. Skip, Back, and Class plan jumps do not add to it. A full default class still reads 60:00.
+- The Done screen shows time trained, which grows only while the clock runs. Skip, Back, and Class plan jumps do not add to it. A full default class still reads 60:00. Reaching the end with less than 90% of the planned time trained reads `Finished with skips` instead of `Class complete.` and plays no closing line.
 - Class history uses `hbcoach-history`, newest 50 classes, on this device only. Classes under a minute are not saved.
 
 ## Where the source of truth lives

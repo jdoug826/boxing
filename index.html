@@ -4563,6 +4563,12 @@ var PROGRESS_KEY = "hbcoach-progress";
 var HISTORY_KEY = "hbcoach-history";
 var HISTORY_MAX = 50;
 var HISTORY_MIN_SECONDS = 60;
+var COMPLETED_SHARE = 0.9;
+var OUTCOMES = {
+  completed: { history: "Completed", heading: "Great work.", status: "Class complete.", page: "Class complete" },
+  skips: { history: "Finished with skips", heading: "Class finished.", status: "Finished with skips.", page: "Class finished" },
+  ended: { history: "Ended early", heading: "Class ended.", status: "Ended early.", page: "Class ended" }
+};
 var STAGE = {
   warmup: "#1a4f8a",
   stretch: "#1a4f8a",
@@ -4601,7 +4607,7 @@ var state = {
   seen: new Set(),
   shout: "",
   shownType: "",
-  endedEarly: false
+  outcome: "completed"
 };
 
 var el = {
@@ -4829,7 +4835,7 @@ function validHistoryItem(item) {
   if (typeof item.at !== "string" || isNaN(new Date(item.at).getTime())) return false;
   if (!Number.isFinite(item.trained) || item.trained < HISTORY_MIN_SECONDS) return false;
   if (!Number.isFinite(item.planned) || item.planned <= 0) return false;
-  return typeof item.endedEarly === "boolean";
+  return Object.keys(OUTCOMES).indexOf(item.outcome) !== -1;
 }
 
 function loadHistory() {
@@ -4881,7 +4887,7 @@ function historyDate(iso) {
 
 function historyDetail(item) {
   return formatElapsed(item.trained * 1000) + " of " + formatClock(item.planned * 1000) +
-    " · " + (item.endedEarly ? "Ended early" : "Completed");
+    " · " + OUTCOMES[item.outcome].history;
 }
 
 function setHistoryOpen(open) {
@@ -5655,7 +5661,7 @@ function showScreen(name) {
     if (name === "start") renderHistory();
     el.app.setAttribute("data-type", "idle");
     el.theme.setAttribute("content", "#09090b");
-    document.title = name === "done" ? (state.endedEarly ? "Class ended" : "Class complete") : name === "capture" ? "Capture sub-routine" : "Heavy Bag Coach";
+    document.title = name === "done" ? OUTCOMES[state.outcome].page : name === "capture" ? "Capture sub-routine" : "Heavy Bag Coach";
   }
 }
 
@@ -5837,13 +5843,13 @@ function toggleRun() {
 function finish() {
   if (state.screen === "done") return;
   closeClass(false);
-  speak("Great work. Class complete.");
+  if (state.outcome === "completed") speak("Great work. Class complete.");
 }
 
 function closeClass(endedEarly) {
   syncAnchor();
   state.running = false;
-  state.endedEarly = endedEarly;
+  state.outcome = endedEarly ? "ended" : "completed";
   settingsHeldRun = false;
   stopLoop();
   cancelAnnounce();
@@ -5853,11 +5859,12 @@ function closeClass(endedEarly) {
     // Float rounding across pauses can land a full class a hair under its last second.
     var trained = Math.floor((session.trainedMs + 20) / 1000);
     var planned = Math.round(session.totalMs / 1000);
+    if (!endedEarly && trained < planned * COMPLETED_SHARE) state.outcome = "skips";
     var worked = session.segments.filter(function (seg, index) { return session.worked[index]; });
     if (!endedEarly) recordPlayedCombos(session.segments);
     else if (worked.length) recordPlayedCombos(worked);
-    el.doneTitle.textContent = endedEarly ? "Class ended." : "Great work.";
-    el.doneStatus.textContent = endedEarly ? "Ended early." : "Class complete.";
+    el.doneTitle.textContent = OUTCOMES[state.outcome].heading;
+    el.doneStatus.textContent = OUTCOMES[state.outcome].status;
     el.doneTime.textContent = formatElapsed(trained * 1000);
     el.donePlan.textContent = "Planned " + formatClock(session.totalMs);
     if (trained < HISTORY_MIN_SECONDS) {
@@ -5867,14 +5874,14 @@ function closeClass(endedEarly) {
         at: new Date().toISOString(),
         trained: trained,
         planned: planned,
-        endedEarly: endedEarly,
+        outcome: state.outcome,
         routines: routineTitles(worked)
       }) ? "Added to your class history." : "Could not add to your class history. This browser's storage is full or turned off.";
     }
     fitClock(el.doneTime);
   }
   showScreen("done");
-  if (endedEarly) el.doneTitle.focus({ preventScroll: true });
+  if (state.outcome !== "completed") el.doneTitle.focus({ preventScroll: true });
 }
 
 function beginFresh(atIndex) {
