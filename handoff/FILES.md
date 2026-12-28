@@ -5,7 +5,7 @@ boxing-coach/
 ├── HANDOFF.md                         Tool-agnostic project handoff: product rules, deploy, status
 ├── index.html                         The coach app: all-on combo picker, timed bag planner, lead-ins, saved Charon cues, Safari fallback, capture, End class, class history
 ├── manifest.webmanifest               Web app manifest for Add to Home Screen
-├── sw.js                              Service worker that caches the app files and saved cue audio; this branch uses heavy-bag-coach-v19; live main is heavy-bag-coach-v18 until this branch merges
+├── sw.js                              Service worker that caches the app files and saved cue audio; this branch uses heavy-bag-coach-v20; main uses heavy-bag-coach-v19
 ├── favicon.ico                        Favicon, 16, 32, and 48 px
 ├── icons/
 │   ├── icon.svg                       App icon source, also the SVG favicon
@@ -14,7 +14,8 @@ boxing-coach/
 │   ├── icon-512.png                   512×512 manifest icon
 │   └── icon-maskable-512.png          512×512 maskable manifest icon with safe-zone padding
 ├── tools/
-│   └── list-missing-cues.js           Lists spoken class lines that have no saved Charon clip
+│   ├── list-missing-cues.js           Lists spoken class lines that have no saved Charon clip
+│   └── check-speech-cuts.js           Runs a class on a virtual clock and reports cut spoken lines
 ├── cues/
 │   ├── manifest.json                  Map of spoken cue lines to saved Charon MP3 files, plus clip durations
 │   ├── 00d8c7ce9d4c30a5.mp3         Saved Charon cue audio

@@ -1,3 +1,19 @@
+## 2026-12-26 23:15 (EST) - Keep English voices and flag spelled jab
+
+- **Request:** After John tried the voices, show only English voices, hide other languages and novelty voices, prefer a voice that says “jab” as a word, and stop claiming a downloaded Enhanced voice will sound natural. Write a note on more natural speech while staying a web app. Do not add a paid service or recorded files. Push if the app changes.
+- **Result:** Settings now lists English voices only. Novelty voices such as Zarvox and Whisper are hidden. Auto skips a voice that takes too long to say “jab,” and Preview checks the selected voice. The hint says Safari voices can still sound robotic and asks John to keep a voice that says jab as a word. Heavy Bag Class is still 60:00 and 92 segments. Capture is unchanged. No recorded files or speech service were added.
+- **Files:**
+  - `index.html` — English voice filter, novelty hide list, jab timing check, and honest Safari hint
+  - `sw.js` — cache name `heavy-bag-coach-v4`
+  - `HANDOFF.md` — English-only voices, jab check, and robotic Safari limit
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — voice-list snapshot
+  - `handoff/FILES.md` — `index.html` description
+- **Deviations from spec:** The app cannot hear the spoken audio, so it treats a slow “jab” as spelling. A voice John picks can still spell jab; Auto will not choose that voice once the check has marked it. The natural-speech note lives in the Project store, not in this public repo.
+- **Tests:** `node --check` on the inline script and `sw.js`. Class still 92 segments and 3600 seconds. Headless Chrome with a fake voice list hid French, Zarvox, and Organ, kept Eddy, Flo, Samantha, and Daniel, marked Daniel as spelling jab, ranked Samantha first for Auto, and Preview still spoke the coach line. Capture and the 60:00 picker stayed in place. iPhone Settings showed Preview and the hint.
+- **Open questions / known issues:** Safari speech can still sound robotic. The jab timing check is not a hearing test. A home-screen copy may need one reload after the `v4` cache.
+- **Suggested next step:** John previews the English voices on the iPad. If he still wants smoother speech, record the cue lines.
+
 ## 2026-12-26 23:06 (EST) - Add voice preview and better-voice hint
 
 - **Request:** Add a Settings Preview button and a hint for a clearer Enhanced or Premium English voice. Keep the coach a web app. Do not add recorded audio or a native app. Do not change the 60:00 class, punch numbering, or capture. Push so GitHub Pages updates.
