@@ -3,11 +3,13 @@
 ```
 boxing-coach/
 ├── HANDOFF.md                         Tool-agnostic project handoff: product rules, deploy, status
-├── index.html                         The coach app: class player, saved Charon cues, Safari fallback, chapter picker, workout time, combo notes, agenda, capture
+├── index.html                         The coach app: all-on combo picker, timed bag planner, lead-ins, saved Charon cues, Safari fallback, capture
 ├── manifest.webmanifest               Web app manifest for Add to Home Screen
-├── sw.js                              Service worker that caches the app files and saved cue audio; live cache is heavy-bag-coach-v10; this branch uses heavy-bag-coach-v11
+├── sw.js                              Service worker that caches the app files and saved cue audio; live cache is heavy-bag-coach-v11; this branch uses heavy-bag-coach-v12
+├── tools/
+│   └── list-missing-cues.js           Lists spoken class lines that have no saved Charon clip
 ├── cues/
-│   ├── manifest.json                  Map of spoken cue lines to saved Charon MP3 files
+│   ├── manifest.json                  Map of spoken cue lines to saved Charon MP3 files, plus clip durations
 │   ├── 00d8c7ce9d4c30a5.mp3         Saved Charon cue audio
 │   ├── 01c19192a2411b52.mp3         Saved Charon cue audio
 │   ├── 01f8113a78eb85e1.mp3         Saved Charon cue audio
@@ -318,11 +320,12 @@ boxing-coach/
 │   ├── fc7c83e7a85c3f0a.mp3         Saved Charon cue audio
 │   ├── fdedcdb3b848b464.mp3         Saved Charon cue audio
 │   └── fed85ccbafea0cab.mp3         Saved Charon cue audio
-├── .cursor/rules/
-│   ├── claude-handoff.mdc             Claude-format log, status, and file list after each task
-│   └── project-handoff.mdc            Keep HANDOFF.md and the handoff files current for any tool
-└── handoff/
-    ├── LOG.md                         Task log, newest entry first
-    ├── STATUS.md                      Current snapshot: live URL, chapters, workout time, saved cues, cache, issues
-    └── FILES.md                       This file
+├── handoff/
+│   ├── LOG.md                         Claude-format task log, newest first
+│   ├── STATUS.md                      Current live snapshot
+│   └── FILES.md                       This file tree
+└── .cursor/
+    └── rules/
+        ├── claude-handoff.mdc         Claude handoff update rule
+        └── project-handoff.mdc        Tool-agnostic handoff update rule
 ```

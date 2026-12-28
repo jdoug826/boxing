@@ -1,3 +1,21 @@
+## 2026-12-27 23:29 (EST) - Plan bag combos by time and difficulty
+
+- **Request:** Turn every bag routine on at load, let the only start choice be turning routines off, give each combo its own time, progress from easy to hard, keep a default class at 60:00, add lead-ins and coaching calls, run the section 9 tests, and show the results before anything goes live.
+- **Result:** The start screen now lists every bag routine as an on/off row, all on, with All on, All off, a live summary, Start above the list, and Resume beside Start. A 60-minute class plans 5 cycles of timed combos, easy to hard, with lead-ins and a shake-out that keeps the class at 60:00. Seeded tests 1 through 8 passed. At 390 px, Start is visible without scrolling, and the first bag lead-in shows Get ready. 39 spoken lines have no Charon clip. The speech-service secret was not available, so those lines keep the Safari fallback. The change is on a branch and is not live.
+- **Files:**
+  - `index.html` — all-on picker, combo times and tiers, bag planner, lead-ins, coaching calls, capture timing, progress version 2
+  - `sw.js` — cache name `heavy-bag-coach-v12`
+  - `cues/manifest.json` — clip durations used to lengthen a lead-in when speech would overrun
+  - `tools/list-missing-cues.js` — lists spoken lines with no saved clip
+  - `HANDOFF.md` — planner behavior, live `/boxing/` URL, test status, missing lines
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — planner branch snapshot
+  - `handoff/FILES.md` — file tree, including the cue-check script
+- **Deviations from spec:** Lead-in speech reuses the existing period-separated number clips, such as `One, one, two. Step back. Step in. Two.`, rather than the comma example in the prompt. The Advanced chain is offered only after two classes without it, so the first classes do not use it. Missing Charon lines were listed and left on the Safari fallback because no speech-service secret was available. The live URL is `https://jdoug826.github.io/boxing/`; the old `/boxing-coach/` path returns 404. The planner pull request was not merged and was not published to Pages.
+- **Tests:** `node --check` on the inline script, `sw.js`, and `tools/list-missing-cues.js`. Seeded planner tests: 500 all-on 60:00 classes, 0 fail; tier table and nothing after shake-out, 0 fail; 50 runs of 10 classes used all 38 unique combos, average 4.32 classes, max 6; each routine alone and all off, 0 fail; 30/45/75/90 minutes within 45 seconds, 0 fail; chain together in the last cycle, 80 of 80 seen, 0 fail; frozen resume plan identical; old empty selection ignored. Extra rate check at 0.80, 1.05, and 1.30 kept 60:00 classes valid, with shake-out never under 30 seconds. Headless Chrome at 390×844: Start visible without scrolling, no horizontal overflow, All off / All on / one routine off updated the summary, Start opened the class, reload showed Resume beside Start, Resume returned to the session, and the first bag lead-in showed the combo, Get ready, and 0:05. No JS exceptions. Not checked on a physical phone.
+- **Open questions / known issues:** 39 spoken lines still need Charon clips. Not checked on a physical iPhone or iPad. Live Pages still serves `v11` and the previous picker.
+- **Suggested next step:** Leave the planner pull request unmerged unless asked. If John wants the missing lines in Charon, render those 39 lines after he approves. After a later merge, reload the live site and confirm a lead-in and a saved clip.
+
 ## 2026-12-27 22:13 (EST) - Make tall coach screens scroll as the document
 
 - **Request:** Make the boxing coach compatible with Fire Stick Silk hold-Down scrolling. Tall screens must scroll as the document so Home, the routine picker, Settings, and Capture are reachable. Keep class, agenda, Done, phone, and iPad working. Bump the service worker cache. Open a pull request and do not merge it.

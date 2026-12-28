@@ -633,8 +633,34 @@
     font-variant-numeric: tabular-nums;
     flex: 0 0 auto;
   }
-  #subroutine-hint, #time-hint { text-align: left; }
+  #subroutine-hint, #time-hint, #combo-summary { text-align: left; }
   #target-minutes { width: 6.5rem; }
+  #start-actions {
+    display: flex;
+    gap: 0.55rem;
+    align-items: stretch;
+  }
+  #start-actions .primary { flex: 1 1 auto; }
+  #start-actions #resume {
+    flex: 1 1 auto;
+    margin: 0;
+  }
+  #combo-toolbar {
+    display: flex;
+    gap: 0.45rem;
+    justify-content: flex-start;
+  }
+  #combo-toolbar .ghost { min-height: 2.4rem; }
+  .combo-head {
+    margin: 0.2rem 0 0;
+    text-align: left;
+    font-size: clamp(1.05rem, 2.6vh, 1.35rem);
+  }
+  .sub-source {
+    color: #9ad2ff;
+    font-weight: 700;
+    font-size: 0.82em;
+  }
   #combo-note {
     margin: 0;
     max-width: 36rem;
@@ -655,25 +681,24 @@
         <input id="target-minutes" type="number" min="30" max="90" step="1" value="60" inputmode="numeric">
         minutes
       </label>
-      <p id="time-hint" class="fine">Default is 60 minutes. Combo clocks stay the same. About two thirds of a time change comes from bag rounds, and one third from cardio and cool-down. Warm-up, stretch, jump rope, and shadowboxing stay.</p>
+      <p id="time-hint" class="fine">Default is 60 minutes. Each combo keeps its own work time. A shorter or longer class changes whole bag cycles first, then cardio, cool-down, and core. Warm-up, stretch, jump rope, and shadowboxing stay.</p>
+      <div id="start-actions">
+        <div id="resume" hidden>
+          <p id="resume-text"></p>
+          <button type="button" id="resume-btn" class="primary">Resume</button>
+        </div>
+        <button type="button" id="start-btn" class="primary">Start</button>
+      </div>
       <div id="subroutine-panel">
-        <label class="field">Sub-routines
-          <select id="subroutine-menu" aria-label="Saved sub-routines"></select>
-        </label>
+        <h2 class="combo-head">Combos in today's class</h2>
+        <p id="subroutine-hint" class="fine">Everything is on. Tap to turn off what you don't want.</p>
+        <div id="combo-toolbar">
+          <button type="button" id="combos-all-on" class="ghost">All on</button>
+          <button type="button" id="combos-all-off" class="ghost">All off</button>
+        </div>
+        <p id="combo-summary" class="fine"></p>
         <div id="subroutine-list"></div>
-        <label class="field">Combo order
-          <select id="combo-order">
-            <option value="keep">Keep selected order</option>
-            <option value="shuffle">Shuffle</option>
-          </select>
-        </label>
-        <p id="subroutine-hint" class="fine">Leave every sub-routine unselected to keep Heavy Bag Class at 60:00. Selected combos fill the bag portion of the class you start.</p>
       </div>
-      <div id="resume" hidden>
-        <p id="resume-text"></p>
-        <button type="button" id="resume-btn" class="primary">Resume</button>
-      </div>
-      <button type="button" id="start-btn" class="primary">Start</button>
       <button type="button" id="start-settings" class="ghost">Settings</button>
       <button type="button" id="open-capture" class="ghost">Capture sub-routine</button>
       <p class="fine">Tap start so sound can play. Add to your home screen. After the first load it works offline.</p>
@@ -819,9 +844,8 @@
 </div>
 
 <!--
-Core plank is 185 seconds (3:05), not 120. Listed core work is 15s + 10×40s + 120s plank = 535s.
-The extra 65s is on the plank so the core block is 10:00 (600s).
-"One minute left" and "thirty seconds" are timed from the end of that 185s plank.
+Core plank is 120 seconds. The 65 seconds taken from the old 185-second plank pay for combo lead-ins.
+"One minute left" and "thirty seconds" are timed from the end of that 120s plank.
 -->
 <script>
 "use strict";
@@ -885,8 +909,13 @@ function cap(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function comboSpeech(nums, seen) {
-  var key = nums.join("-");
+function spokenMove(text) {
+  var value = String(text || "").trim();
+  if (!value) return "";
+  return /[.!]$/.test(value) ? value : value + ".";
+}
+
+function comboNumberSpeech(nums) {
   var words = [];
   var i;
   for (i = 0; i < nums.length; i++) {
@@ -894,27 +923,56 @@ function comboSpeech(nums, seen) {
     if (!word) throw new Error("Bad punch number " + nums[i]);
     words.push(word);
   }
-  var numbers = cap(words.join(", "));
-  if (!seen.has(key)) {
-    seen.add(key);
-    var names = [];
-    for (i = 0; i < nums.length; i++) names.push(PUNCH[nums[i]]);
-    return numbers + ". " + cap(names.join(", ")) + ".";
+  return cap(words.join(", ")) + ".";
+}
+
+function comboNameSpeech(nums) {
+  var names = [];
+  var i;
+  for (i = 0; i < nums.length; i++) names.push(PUNCH[nums[i]]);
+  return cap(names.join(", ")) + ".";
+}
+
+function leadInSpeech(seg) {
+  if (!seg) return "";
+  if (seg.leadSpeech) return seg.leadSpeech;
+  var parts = seg.parts || [];
+  if (!parts.length) return seg.speech || seg.label || "";
+  var out = [];
+  var i;
+  for (i = 0; i < parts.length; i++) {
+    if (parts[i].nums) out.push(comboNumberSpeech(parts[i].nums));
+    else if (parts[i].text) out.push(spokenMove(parts[i].text));
   }
-  return numbers + ".";
+  return out.join(" ").replace(/\s+/g, " ").trim();
+}
+
+function comboCallSpeech(seg) {
+  if (!seg) return "";
+  if (seg.callSpeech) return seg.callSpeech;
+  var parts = seg.parts || [];
+  if (!parts.length) return seg.speech || seg.label || "";
+  var numbers = [];
+  var names = [];
+  var i;
+  for (i = 0; i < parts.length; i++) {
+    if (parts[i].nums) {
+      numbers.push(comboNumberSpeech(parts[i].nums));
+      names.push(comboNameSpeech(parts[i].nums));
+    } else if (parts[i].text) {
+      numbers.push(spokenMove(parts[i].text));
+      names.push(spokenMove(parts[i].text));
+    }
+  }
+  return (numbers.join(" ") + " " + names.join(" ")).replace(/\s+/g, " ").trim();
+}
+
+function comboSpeech(nums, seen) {
+  return comboNumberSpeech(nums);
 }
 
 function phraseSpeech(parts, seen) {
-  var out = [];
-  for (var i = 0; i < parts.length; i++) {
-    var part = parts[i];
-    if (part.nums) out.push(comboSpeech(part.nums, seen));
-    else if (part.text) {
-      var text = String(part.text).trim();
-      out.push(/[.!]$/.test(text) ? text : text + ".");
-    }
-  }
-  return out.join(" ").replace(/\s+/g, " ").trim();
+  return leadInSpeech({ parts: parts });
 }
 
 function markSeen(seg, seen) {
@@ -925,6 +983,9 @@ function markSeen(seg, seen) {
 }
 
 function spokenLine(seg, seen) {
+  if (!seg) return "";
+  if (seg.lead) return leadInSpeech(seg);
+  if (seg.type === "bag") return leadInSpeech(seg);
   if (seg.parts && seg.parts.length) return phraseSpeech(seg.parts, seen);
   return seg.speech || seg.label;
 }
@@ -991,6 +1052,13 @@ function materialize(workout, plan) {
     if (seg.power) copy.power = true;
     if (seg.note) copy.note = seg.note;
     if (seg.group) copy.group = seg.group;
+    if (seg.tier) copy.tier = seg.tier;
+    if (seg.style) copy.style = seg.style;
+    if (seg.comboId) copy.comboId = seg.comboId;
+    if (seg.lead) copy.lead = true;
+    if (seg.leadSpeech) copy.leadSpeech = seg.leadSpeech;
+    if (seg.callSpeech) copy.callSpeech = seg.callSpeech;
+    if (seg.workSeconds) copy.workSeconds = seg.workSeconds;
     if (seg.parts) {
       copy.parts = seg.parts.map(function (part) {
         var next = {};
@@ -1048,16 +1116,15 @@ function cuesForCross(seg, prevRemainMs, remainMs) {
       events.push({ at: atMark, type: "speak", text: milestone.text });
     }
   }
-  if (seg.type === "bag") {
+  if (seg.type === "bag" && !seg.lead) {
     var prevElapsed = dur - prevRemainMs;
     var elapsed = dur - remainMs;
     var prevBucket = Math.floor(prevElapsed / 10000);
     var bucket = Math.floor(elapsed / 10000);
     if (bucket > prevBucket && bucket >= 1) {
       var atCall = dur - bucket * 10000;
-      if (atCall > 10000) {
-        var rot = BAG_ROTATION[bucket % BAG_ROTATION.length];
-        events.push({ at: atCall, type: "speak", text: rot === "combo" ? "__COMBO__" : rot });
+      if (atCall > 14000) {
+        events.push({ at: atCall, type: "speak", text: bucket === 1 ? "__FIRST__" : (bucket % 2 === 0 ? "__COMBO__" : "__SHOUT__") });
       }
     }
   }
@@ -1254,7 +1321,7 @@ var WORKOUTS = {
 
       add("Core", "Gloves off, to the mat", 15, "core", { speech: "Gloves off. To the mat." });
       for (i = 0; i < coreMoves.length; i++) add("Core", coreMoves[i][0], 40, "core", { speech: coreMoves[i][1] });
-      add("Core", "Plank", 185, "core", {
+      add("Core", "Plank", 120, "core", {
         speech: "Plank. Stay tall.",
         milestones: [
           { remain: 60, text: "One minute left" },
@@ -1655,6 +1722,11 @@ function makeWorkSegment(block, label, seconds, type, parts) {
     key: keyFromLabel(label)
   };
   if (parts && parts.length) item.parts = parts;
+  if (type === "bag") {
+    var inferred = inferComboTiming(item);
+    item.tier = inferred.tier;
+    item.style = comboHasMove(item) ? "footwork" : "basic";
+  }
   return item;
 }
 
@@ -1678,6 +1750,8 @@ function cloneSegment(seg) {
     type: seg.type
   };
   if (seg.key) copy.key = seg.key;
+  if (seg.tier) copy.tier = seg.tier;
+  if (seg.style) copy.style = seg.style;
   if (seg.parts) {
     copy.parts = seg.parts.map(function (part) {
       var next = {};
@@ -1775,7 +1849,8 @@ function parseCaptureText(text, options) {
     if (!looksLikeStep(original, parts)) continue;
     var light = /\blight\b/i.test(original);
     var lineSeconds = extractLineSeconds(original);
-    var seconds = lineSeconds || globals.seconds || defaultSeconds(category || "bag", light);
+    var inferredCombo = inferComboTiming({ label: line, parts: parts });
+    var seconds = lineSeconds || globals.seconds || ((category === "bag" || category === "mixed" || !category) ? inferredCombo.seconds : defaultSeconds(category || "bag", light));
     if (lineSeconds) inferredTiming = false;
     var label = labelFromParts(parts, stripTimingWords(line) || "Step");
     var type = workType;
@@ -3433,6 +3508,8 @@ var BUILTIN_SUBROUTINES = [
   }
 ];
 
+/* library times applied after planner helpers */
+
 function cloneWorkoutSegment(seg) {
   var copy = {
     block: seg.block,
@@ -3445,6 +3522,13 @@ function cloneWorkoutSegment(seg) {
   if (seg.power) copy.power = true;
   if (seg.note) copy.note = seg.note;
   if (seg.group) copy.group = seg.group;
+  if (seg.tier) copy.tier = seg.tier;
+  if (seg.style) copy.style = seg.style;
+  if (seg.comboId) copy.comboId = seg.comboId;
+  if (seg.lead) copy.lead = true;
+  if (seg.leadSpeech) copy.leadSpeech = seg.leadSpeech;
+  if (seg.callSpeech) copy.callSpeech = seg.callSpeech;
+  if (seg.workSeconds) copy.workSeconds = seg.workSeconds;
   if (seg.parts) {
     copy.parts = seg.parts.map(function (part) {
       var next = {};
@@ -3505,187 +3589,695 @@ function cleanSubroutineIds(ids) {
   return out;
 }
 
-function collectBagCombos(ids, shuffle, rng) {
-  var groups = [];
+
+var LIBRARY_COMBO_META = {
+  "sr-2026-12-27-tony-jeffries-4-realistic": [
+    { label: "1-1-2, Step back, Step in, 2", seconds: 60, tier: "M", style: "footwork" },
+    { label: "1-2-1-8", seconds: 45, tier: "E", style: "basic" },
+    { label: "9-9, Feint, 3, 2", seconds: 60, tier: "M", style: "footwork" },
+    { label: "1-2-1-2-1-2, 6-8", seconds: 60, tier: "H", style: "long" }
+  ],
+  "sr-2026-12-27-tony-jeffries-beginners": [
+    { label: "1-2-1-1-2", seconds: 45, tier: "E", style: "basic" },
+    { label: "1-1-10, 3", seconds: 45, tier: "E", style: "basic" },
+    { label: "1-2-1-2", seconds: 30, tier: "E", style: "speed" }
+  ],
+  "sr-2026-12-27-tony-jeffries-speed": [
+    { label: "1-2-1-1-2", seconds: 45, tier: "E", style: "basic" },
+    { label: "6-7-3-8-6-7-3-8", seconds: 30, tier: "H", style: "speed" },
+    { label: "1-2-1-2-3-2-6-7", seconds: 60, tier: "H", style: "long" },
+    { label: "1-2, 6, 6, 6, 3, 2", seconds: 60, tier: "H", style: "long" }
+  ],
+  "sr-2026-12-27-tony-jeffries-body": [
+    { label: "1-1, Step in, 10", seconds: 45, tier: "E", style: "footwork" },
+    { label: "5, 6", seconds: 30, tier: "E", style: "power" },
+    { label: "1-2, 3, 2, 3, 2, 6", seconds: 60, tier: "H", style: "long" },
+    { label: "1, Slip their right, 6, 3, 2, 6, 6", seconds: 60, tier: "H", style: "long" }
+  ],
+  "sr-2026-12-27-tony-jeffries-uppercut": [
+    { label: "5, 6", seconds: 30, tier: "E", style: "power" },
+    { label: "1, 8, 4-2", seconds: 45, tier: "M", style: "basic" },
+    { label: "3-5-3", seconds: 30, tier: "M", style: "power" },
+    { label: "5, 3, Step back, 2, 3", seconds: 60, tier: "M", style: "footwork" },
+    { label: "4, 5, 3, 8", seconds: 45, tier: "M", style: "basic" },
+    { label: "1, Slip left, 4-2", seconds: 45, tier: "M", style: "defense" },
+    { label: "1, Step right, 5-3", seconds: 45, tier: "M", style: "footwork" },
+    { label: "5, 3, 6", seconds: 30, tier: "M", style: "power" }
+  ],
+  "sr-2026-12-27-tony-jeffries-footwork": [
+    { label: "1-2-1, Step with punches", seconds: 45, tier: "E", style: "footwork" },
+    { label: "1-2-1-7-3", seconds: 45, tier: "M", style: "basic" }
+  ],
+  "sr-2026-12-27-tony-jeffries-fights": [
+    { label: "1-2-1-1-2", seconds: 45, tier: "E", style: "basic" },
+    { label: "1-2, Lean back, 10, 3", seconds: 60, tier: "M", style: "defense" },
+    { label: "Feint lead hand to head, 10-6-3", seconds: 45, tier: "M", style: "footwork" }
+  ],
+  "sr-2026-12-27-tony-jeffries-impossible": [
+    { label: "1-2, 3, 8, 6, 7, 3, 8", seconds: 60, tier: "H", style: "long" },
+    { label: "1-1, Slip, 6", seconds: 45, tier: "H", style: "defense" },
+    { label: "1-2-1, 5, 6", seconds: 45, tier: "M", style: "basic" }
+  ],
+  "sr-2026-12-27-tony-jeffries-power": [
+    { label: "1-2-1-8", seconds: 45, tier: "E", style: "basic" },
+    { label: "1-2, Sidestep right, Power two, Power 3", seconds: 60, tier: "M", style: "footwork" },
+    { label: "1-10, 3, 3", seconds: 30, tier: "E", style: "power" },
+    { label: "Long lead step-in 3, 2", seconds: 30, tier: "E", style: "power" },
+    { label: "3, 6", seconds: 30, tier: "E", style: "power" }
+  ],
+  "sr-2026-12-27-tony-jeffries-advanced": [
+    { label: "3, 7, 6, 8, Sidestep right", seconds: 45, tier: "H", style: "chain" },
+    { label: "2, 3, 2, 6, 7, 3, 8", seconds: 60, tier: "H", style: "chain" },
+    { label: "3, 7, 6, 8, Sidestep right, 2, 3, 2, 6, 7, 3, 8", seconds: 75, tier: "H", style: "chain" }
+  ],
+  "sr-2026-12-27-tony-jeffries-sparring": [
+    { label: "5, 6", seconds: 30, tier: "E", style: "power" },
+    { label: "1-2-3-6", seconds: 45, tier: "E", style: "basic" },
+    { label: "1, Step slip the 2, 6, 6, 3", seconds: 60, tier: "M", style: "defense" },
+    { label: "1, Lean back, Step in, 1-2-1", seconds: 60, tier: "M", style: "defense" }
+  ]
+};
+
+var BUILTIN_BAG_COMBOS = [
+  { label: "1-2 light", seconds: 30, tier: "E", style: "basic", parts: [{ nums: [1, 2] }, { text: "Light" }] },
+  { label: "2-3-2", seconds: 30, tier: "E", style: "basic", parts: [{ nums: [2, 3, 2] }] },
+  { label: "3-8", seconds: 30, tier: "E", style: "basic", parts: [{ nums: [3, 8] }] },
+  { label: "Jab, circle the bag", seconds: 45, tier: "E", style: "footwork", speech: "Jab. Circle the bag.", parts: [{ text: "Jab" }, { text: "Circle the bag" }] },
+  { label: "1-1-2", seconds: 45, tier: "E", style: "basic", parts: [{ nums: [1, 1, 2] }] },
+  { label: "1-2, step back, 2", seconds: 45, tier: "E", style: "footwork", parts: [{ nums: [1, 2] }, { text: "Step back" }, { nums: [2] }] },
+  { label: "1-2-3", seconds: 45, tier: "E", style: "basic", parts: [{ nums: [1, 2, 3] }] },
+  { label: "1-9-2", seconds: 45, tier: "E", style: "basic", parts: [{ nums: [1, 9, 2] }] },
+  { label: "1-2-3-2", seconds: 45, tier: "E", style: "basic", parts: [{ nums: [1, 2, 3, 2] }] },
+  { label: "1-2-6-3", seconds: 45, tier: "E", style: "basic", parts: [{ nums: [1, 2, 6, 3] }] },
+  { label: "1-10-3", seconds: 45, tier: "E", style: "basic", parts: [{ nums: [1, 10, 3] }] },
+  { label: "9-3-2", seconds: 45, tier: "E", style: "basic", parts: [{ nums: [9, 3, 2] }] },
+  { label: "1-2-5-3-2", seconds: 45, tier: "M", style: "basic", parts: [{ nums: [1, 2, 5, 3, 2] }] },
+  { label: "1-2, slip, 2-3", seconds: 60, tier: "M", style: "defense", parts: [{ nums: [1, 2] }, { text: "Slip" }, { nums: [2, 3] }] },
+  { label: "1-2-3-8, pivot", seconds: 60, tier: "M", style: "footwork", parts: [{ nums: [1, 2, 3, 8] }, { text: "Pivot" }] },
+  { label: "1-2, roll, 3-2", seconds: 60, tier: "M", style: "defense", parts: [{ nums: [1, 2] }, { text: "Roll" }, { nums: [3, 2] }] }
+];
+
+var CHAIN_LABELS = [
+  "3, 7, 6, 8, Sidestep right",
+  "2, 3, 2, 6, 7, 3, 8",
+  "3, 7, 6, 8, Sidestep right, 2, 3, 2, 6, 7, 3, 8"
+];
+var ROTATION_KEY = "hbcoach-rotation";
+var MOVE_CUE = /\b(slip|roll|step|pivot|lean|feint)\b/i;
+var TEXT_PUNCH = {
+  one: 1, two: 2, three: 3, four: 4, five: 5,
+  six: 6, seven: 7, eight: 8, nine: 9, ten: 10
+};
+
+function applyLibraryComboMeta() {
   var i;
   var j;
+  for (i = 0; i < BUILTIN_SUBROUTINES.length; i++) {
+    var item = BUILTIN_SUBROUTINES[i];
+    var meta = LIBRARY_COMBO_META[item.id];
+    if (!meta) continue;
+    for (j = 0; j < item.segments.length; j++) {
+      var row = meta[j];
+      if (!row || item.segments[j].label !== row.label) continue;
+      item.segments[j].seconds = row.seconds;
+      item.segments[j].tier = row.tier;
+      item.segments[j].style = row.style;
+    }
+  }
+}
+
+function comboIdentity(seg) {
+  if (!seg) return "";
+  if (seg.comboId) return seg.comboId;
+  var parts = seg.parts || [];
+  if (!parts.length) return "label:" + String(seg.label || "").toLowerCase().replace(/\s+/g, " ").trim();
+  var bits = [];
+  var i;
+  for (i = 0; i < parts.length; i++) {
+    if (parts[i].nums) bits.push(parts[i].nums.join("-"));
+    else if (parts[i].text) bits.push(String(parts[i].text).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
+  }
+  return bits.join("|");
+}
+
+function comboTier(seg) {
+  if (seg && (seg.tier === "E" || seg.tier === "M" || seg.tier === "H")) return seg.tier;
+  return inferComboTiming(seg).tier;
+}
+
+function comboStyle(seg) {
+  return (seg && seg.style) || "basic";
+}
+
+function leadSecondsFor(seg) {
+  return comboTier(seg) === "H" ? 8 : 5;
+}
+
+function estimateSpeechSeconds(text, rate) {
+  var words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
+  var spoken = words * 0.42;
+  var speed = rate > 0 ? rate : 1.05;
+  return spoken / speed;
+}
+
+function leadSpeechSeconds(seg) {
+  var base = leadSecondsFor(seg);
+  var text = leadInSpeech(seg);
+  var rate = 1.05;
+  try {
+    if (typeof settings !== "undefined" && settings) rate = clampRate(settings.rate);
+  } catch (err) {}
+  var clip = cueDurations && cueDurations[text];
+  var spoken = clip > 0 ? clip / rate : estimateSpeechSeconds(text, rate);
+  var need = Math.ceil(spoken);
+  if (need < base) need = base;
+  return need;
+}
+
+function countTextPunches(text) {
+  var value = String(text || "").toLowerCase();
+  var count = 0;
+  var match;
+  var nums = value.match(/\b([1-9]|10)\b/g);
+  if (nums) count += nums.length;
+  var words = value.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/g);
+  if (words) count += words.length;
+  return count;
+}
+
+function countComboPunches(seg) {
+  var parts = (seg && seg.parts) || [];
+  var count = 0;
+  var i;
+  var sawNums = false;
+  for (i = 0; i < parts.length; i++) {
+    if (parts[i].nums && parts[i].nums.length) {
+      count += parts[i].nums.length;
+      sawNums = true;
+    } else if (parts[i].text) {
+      count += countTextPunches(parts[i].text);
+    }
+  }
+  if (!sawNums) count += countTextPunches(seg && seg.label);
+  return count;
+}
+
+function comboHasMove(seg) {
+  var text = String((seg && seg.label) || "");
+  var parts = (seg && seg.parts) || [];
+  var i;
+  for (i = 0; i < parts.length; i++) if (parts[i].text) text += " " + parts[i].text;
+  return MOVE_CUE.test(text);
+}
+
+function inferComboTiming(seg) {
+  var punches = countComboPunches(seg);
+  var moved = comboHasMove(seg);
+  if (punches >= 10) return { seconds: 75, tier: "H" };
+  if (punches >= 6) return { seconds: 60, tier: "H" };
+  if (punches >= 4 && moved) return { seconds: 60, tier: "M" };
+  if (punches >= 1 && punches <= 3 && moved) return { seconds: 45, tier: "M" };
+  if (punches >= 4) return { seconds: 45, tier: "M" };
+  if (punches === 3) return { seconds: 45, tier: "E" };
+  return { seconds: 30, tier: "E" };
+}
+
+function stampCombo(seg) {
+  var copy = cloneWorkoutSegment(seg);
+  if (!copy.tier || !copy.seconds) {
+    var inferred = inferComboTiming(copy);
+    if (!copy.tier) copy.tier = inferred.tier;
+    if (!(copy.seconds >= 1)) copy.seconds = inferred.seconds;
+  }
+  if (!copy.style) copy.style = comboHasMove(copy) ? "footwork" : "basic";
+  copy.comboId = comboIdentity(copy);
+  copy.leadSpeech = leadInSpeech(copy);
+  copy.callSpeech = comboCallSpeech(copy);
+  copy.block = "Bag rounds";
+  copy.type = "bag";
+  return copy;
+}
+
+function builtinBagPool() {
+  return BUILTIN_BAG_COMBOS.map(function (row) {
+    return stampCombo({
+      block: "Bag rounds",
+      label: row.label,
+      seconds: row.seconds,
+      speech: row.speech || row.label,
+      type: "bag",
+      tier: row.tier,
+      style: row.style,
+      parts: row.parts,
+      key: captureSlug(row.label)
+    });
+  });
+}
+
+function bagRoutines() {
+  return librarySubroutines().filter(function (item) {
+    if (!item || item.category !== "bag") return false;
+    return (item.segments || []).some(function (seg) { return seg.type === "bag"; });
+  });
+}
+
+function defaultOnIds() {
+  return bagRoutines().map(function (item) { return item.id; });
+}
+
+function activeBagIds(offIds) {
+  var off = {};
+  var i;
+  for (i = 0; i < (offIds || []).length; i++) off[offIds[i]] = true;
+  return defaultOnIds().filter(function (id) { return !off[id]; });
+}
+
+function collectUniqueCombos(ids) {
   var clean = cleanSubroutineIds(ids);
+  var map = {};
+  var order = [];
+  var i;
+  var j;
   for (i = 0; i < clean.length; i++) {
     var item = subroutineById(clean[i]);
-    if (!item) continue;
-    var group = [];
+    if (!item || item.category !== "bag") continue;
     for (j = 0; j < item.segments.length; j++) {
-      var combo = cloneWorkoutSegment(item.segments[j]);
-      if (!combo.group) combo.group = item.id;
-      group.push(combo);
-    }
-    if (group.length) groups.push(group);
-  }
-  if (shuffle && groups.length > 1) {
-    var random = typeof rng === "function" ? rng : Math.random;
-    for (i = groups.length - 1; i > 0; i--) {
-      j = Math.floor(random() * (i + 1));
-      var tmp = groups[i];
-      groups[i] = groups[j];
-      groups[j] = tmp;
-    }
-  }
-  var combos = [];
-  for (i = 0; i < groups.length; i++) {
-    for (j = 0; j < groups[i].length; j++) combos.push(groups[i][j]);
-  }
-  return combos;
-}
-
-function bagComboRuns(segments) {
-  var runs = [];
-  var current = null;
-  var i;
-  for (i = 0; i < segments.length; i++) {
-    if (segments[i].type === "bag") {
-      if (!current) {
-        current = [];
-        runs.push(current);
+      if (item.segments[j].type !== "bag") continue;
+      var combo = stampCombo(item.segments[j]);
+      if (!map[combo.comboId]) {
+        map[combo.comboId] = combo;
+        order.push(combo.comboId);
       }
-      current.push(i);
-    } else {
-      current = null;
     }
   }
-  return runs;
+  return order.map(function (id) { return map[id]; });
 }
 
-function splitCombosAcrossRuns(combos, runCount) {
-  var buckets = [];
+function loadRotation() {
+  var empty = { classNumber: 0, lastUsed: {}, chainClass: 0 };
+  try {
+    var raw = localStorage.getItem(ROTATION_KEY);
+    if (!raw) return empty;
+    var data = JSON.parse(raw);
+    if (!data || typeof data !== "object") return empty;
+    var lastUsed = {};
+    if (data.lastUsed && typeof data.lastUsed === "object") {
+      Object.keys(data.lastUsed).forEach(function (key) {
+        var n = Number(data.lastUsed[key]);
+        if (Number.isFinite(n) && n >= 0) lastUsed[key] = n;
+      });
+    }
+    return {
+      classNumber: Number.isFinite(Number(data.classNumber)) ? Math.max(0, Math.round(Number(data.classNumber))) : 0,
+      lastUsed: lastUsed,
+      chainClass: Number.isFinite(Number(data.chainClass)) ? Math.max(0, Math.round(Number(data.chainClass))) : 0
+    };
+  } catch (err) {
+    return empty;
+  }
+}
+
+function saveRotation(data) {
+  try { localStorage.setItem(ROTATION_KEY, JSON.stringify(data)); } catch (err) {}
+}
+
+function recordPlayedCombos(segments) {
+  var rotation = loadRotation();
+  rotation.classNumber += 1;
   var i;
-  for (i = 0; i < runCount; i++) buckets.push([]);
-  if (!runCount) return buckets;
-  var base = Math.floor(combos.length / runCount);
-  var extra = combos.length % runCount;
-  var cursor = 0;
-  for (i = 0; i < runCount; i++) {
-    var take = base + (i < extra ? 1 : 0);
-    buckets[i] = combos.slice(cursor, cursor + take);
-    cursor += take;
+  var usedChain = false;
+  for (i = 0; i < (segments || []).length; i++) {
+    var seg = segments[i];
+    if (!seg || seg.type !== "bag" || seg.lead) continue;
+    var id = comboIdentity(seg);
+    if (!id) continue;
+    rotation.lastUsed[id] = rotation.classNumber;
+    if (CHAIN_LABELS.indexOf(seg.label) !== -1) usedChain = true;
   }
-  return buckets;
+  if (usedChain) rotation.chainClass = rotation.classNumber;
+  saveRotation(rotation);
 }
 
-function workoutWithBagCombos(base, combos) {
-  var source = (base && base.segments) || [];
-  var runs = bagComboRuns(source);
-  if (!combos || !combos.length || !runs.length) {
-    return { id: base.id, segments: source.map(cloneWorkoutSegment) };
+function shuffleList(list, rng) {
+  var out = list.slice();
+  var i;
+  for (i = out.length - 1; i > 0; i--) {
+    var j = Math.floor(rng() * (i + 1));
+    var tmp = out[i];
+    out[i] = out[j];
+    out[j] = tmp;
   }
-  var buckets = splitCombosAcrossRuns(combos, runs.length);
-  var runAt = {};
-  var skip = {};
-  var r;
-  var k;
-  for (r = 0; r < runs.length; r++) {
-    runAt[runs[r][0]] = r;
-    for (k = 0; k < runs[r].length; k++) skip[runs[r][k]] = true;
+  return out;
+}
+
+function rotationScore(combo, rotation, rng) {
+  var last = rotation.lastUsed[combo.comboId] || 0;
+  var age = rotation.classNumber - last;
+  return age * 10 + rng();
+}
+
+function tierRank(tier) {
+  if (tier === "E") return 0;
+  if (tier === "M") return 1;
+  return 2;
+}
+
+function orderCycle(combos, rng) {
+  var groups = { E: [], M: [], H: [] };
+  var i;
+  for (i = 0; i < combos.length; i++) groups[comboTier(combos[i])].push(combos[i]);
+  return shuffleList(groups.E, rng).concat(shuffleList(groups.M, rng), shuffleList(groups.H, rng));
+}
+
+function mixOk(combos, spec) {
+  var counts = { E: 0, M: 0, H: 0 };
+  var i;
+  for (i = 0; i < combos.length; i++) counts[comboTier(combos[i])] += 1;
+  if (spec.only) {
+    if (spec.only === "E" && (counts.M || counts.H)) return false;
+    if (spec.only === "M" && (counts.E || counts.H)) return false;
   }
+  if (spec.needE && counts.E < 1) return false;
+  if (spec.needM && counts.M < 1) return false;
+  if (spec.exactH != null && counts.H !== spec.exactH) return false;
+  if (spec.minH && counts.H < spec.minH) return false;
+  return combos.length > 0;
+}
+
+function findBudgetSet(pool, budget, spec, used, rng, rotation, preferFewer) {
+  var candidates = pool.filter(function (combo) {
+    if (used[combo.comboId]) return false;
+    if (spec.allowed && spec.allowed.indexOf(comboTier(combo)) === -1) return false;
+    return combo.seconds <= budget;
+  });
+  candidates.sort(function (a, b) { return rotationScore(b, rotation, rng) - rotationScore(a, rotation, rng); });
+  var best = null;
+  var bestScore = -Infinity;
+  var guard = 0;
+  function search(start, chosen, sum) {
+    guard += 1;
+    if (guard > 8000) return;
+    if (sum === budget) {
+      if (!mixOk(chosen, spec)) return;
+      var score = 0;
+      var i;
+      for (i = 0; i < chosen.length; i++) score += rotationScore(chosen[i], rotation, rng);
+      if (preferFewer) score += (8 - chosen.length) * 3;
+      if (score > bestScore) {
+        bestScore = score;
+        best = chosen.slice();
+      }
+      return;
+    }
+    if (sum > budget || chosen.length >= 6) return;
+    var i;
+    for (i = start; i < candidates.length; i++) {
+      chosen.push(candidates[i]);
+      search(i + 1, chosen, sum + candidates[i].seconds);
+      chosen.pop();
+      if (best && guard > 8000) return;
+    }
+  }
+  search(0, [], 0);
+  return best;
+}
+
+function nearestTierPool(pool, allowed) {
+  var order = ["E", "M", "H"];
   var out = [];
   var i;
-  for (i = 0; i < source.length; i++) {
-    if (runAt[i] != null) {
-      var bucket = buckets[runAt[i]];
-      for (k = 0; k < bucket.length; k++) {
-        var combo = cloneWorkoutSegment(bucket[k]);
-        combo.block = "Bag rounds";
-        out.push(combo);
+  for (i = 0; i < pool.length; i++) {
+    if (allowed.indexOf(comboTier(pool[i])) !== -1) out.push(pool[i]);
+  }
+  if (out.length) return out;
+  var want = allowed[0] || "M";
+  var bestDist = 9;
+  for (i = 0; i < pool.length; i++) {
+    var dist = Math.abs(tierRank(comboTier(pool[i])) - tierRank(want));
+    if (dist < bestDist) bestDist = dist;
+  }
+  for (i = 0; i < pool.length; i++) {
+    if (Math.abs(tierRank(comboTier(pool[i])) - tierRank(want)) === bestDist) out.push(pool[i]);
+  }
+  return out;
+}
+
+function fillCycle(pool, builtins, budget, spec, used, rng, rotation, previousId) {
+  var chosen = findBudgetSet(pool, budget, spec, used, rng, rotation, true);
+  if (!chosen) {
+    var relaxed = { allowed: null };
+    chosen = findBudgetSet(nearestTierPool(pool, spec.allowed || ["E", "M", "H"]), budget, relaxed, used, rng, rotation, true);
+  }
+  if (!chosen) chosen = findBudgetSet(pool.concat(builtins), budget, { allowed: null }, used, rng, rotation, true);
+  if (!chosen) {
+    chosen = [];
+    var sum = 0;
+    var source = pool.concat(builtins);
+    var guard = 0;
+    while (sum < budget && guard < 40) {
+      guard += 1;
+      var pick = null;
+      var i;
+      for (i = 0; i < source.length; i++) {
+        var combo = source[i];
+        if (previousId && combo.comboId === previousId && chosen.length === 0) continue;
+        if (chosen.length && chosen[chosen.length - 1].comboId === combo.comboId) continue;
+        if (sum + combo.seconds > budget) continue;
+        pick = combo;
+        if (!used[combo.comboId]) break;
+      }
+      if (!pick) break;
+      chosen.push(pick);
+      sum += pick.seconds;
+      previousId = pick.comboId;
+    }
+    if (sum !== budget) {
+      var filler = source.filter(function (combo) { return combo.seconds === 30 || combo.seconds === 45; });
+      chosen = [];
+      sum = 0;
+      guard = 0;
+      while (sum < budget && guard < 40 && filler.length) {
+        guard += 1;
+        var next = filler[guard % filler.length];
+        if (chosen.length && chosen[chosen.length - 1].comboId === next.comboId) {
+          next = filler[(guard + 1) % filler.length];
+        }
+        if (chosen.length && chosen[chosen.length - 1].comboId === next.comboId) continue;
+        if (sum + next.seconds > budget) continue;
+        chosen.push(next);
+        sum += next.seconds;
+      }
+    }
+  }
+  var ordered = avoidBackToBack(orderCycle(chosen || [], rng), previousId);
+  var i;
+  for (i = 0; i < ordered.length; i++) used[ordered[i].comboId] = true;
+  return ordered;
+}
+
+function hasBackToBack(combos, previousId) {
+  var i;
+  if (previousId && combos.length && combos[0].comboId === previousId) return true;
+  for (i = 1; i < combos.length; i++) {
+    if (combos[i].comboId === combos[i - 1].comboId) return true;
+  }
+  return false;
+}
+
+function avoidBackToBack(combos, previousId) {
+  if (!hasBackToBack(combos, previousId)) return combos.slice();
+  var best = null;
+  var used = [];
+  var i;
+  for (i = 0; i < combos.length; i++) used.push(false);
+  function walk(path) {
+    if (best) return;
+    if (path.length === combos.length) {
+      if (!hasBackToBack(path, previousId)) best = path.slice();
+      return;
+    }
+    var j;
+    for (j = 0; j < combos.length; j++) {
+      if (used[j]) continue;
+      used[j] = true;
+      path.push(combos[j]);
+      walk(path);
+      path.pop();
+      used[j] = false;
+      if (best) return;
+    }
+  }
+  walk([]);
+  return best || combos.slice();
+}
+
+function cycleSpecs(count, useChain) {
+  var specs = [];
+  var i;
+  for (i = 0; i < count; i++) {
+    var t = count === 1 ? 1 : i / (count - 1);
+    var spec = { budget: 150, allowed: ["E", "M", "H"] };
+    if (t < 0.2) spec = { budget: 150, allowed: ["E"], only: "E" };
+    else if (t < 0.4) spec = { budget: 150, allowed: ["E", "M"], needE: true, needM: true };
+    else if (t < 0.6) spec = { budget: 150, allowed: ["M"], only: "M" };
+    else if (t < 0.8) spec = { budget: 150, allowed: ["M", "H"], exactH: 1 };
+    else spec = { budget: 150, allowed: ["M", "H"], minH: 2 };
+    specs.push(spec);
+  }
+  if (count === 5) {
+    specs = [
+      { budget: 150, allowed: ["E"], only: "E" },
+      { budget: 150, allowed: ["E", "M"], needE: true, needM: true },
+      { budget: 150, allowed: ["M"], only: "M" },
+      { budget: useChain ? 120 : 150, allowed: ["M", "H"], exactH: 1 },
+      { budget: useChain ? 180 : 150, allowed: ["M", "H"], minH: useChain ? 3 : 2, chain: useChain }
+    ];
+  }
+  return specs;
+}
+
+function chainCombos(pool) {
+  var found = [];
+  var i;
+  for (i = 0; i < CHAIN_LABELS.length; i++) {
+    var match = null;
+    var j;
+    for (j = 0; j < pool.length; j++) {
+      if (pool[j].label === CHAIN_LABELS[i]) match = pool[j];
+    }
+    if (!match) return null;
+    found.push(match);
+  }
+  return found;
+}
+
+function makeLeadSegment(combo) {
+  var lead = stampCombo(combo);
+  lead.lead = true;
+  lead.seconds = leadSpeechSeconds(combo);
+  lead.workSeconds = combo.seconds;
+  lead.label = combo.label;
+  lead.speech = lead.leadSpeech;
+  return lead;
+}
+
+function makeWorkSegmentFromCombo(combo) {
+  var work = stampCombo(combo);
+  work.seconds = combo.seconds;
+  work.speech = work.leadSpeech;
+  return work;
+}
+
+function bagSectionFromCycles(cycles) {
+  var segments = [];
+  var leadTotal = 0;
+  var c;
+  var i;
+  for (c = 0; c < cycles.length; c++) {
+    for (i = 0; i < cycles[c].length; i++) {
+      var lead = makeLeadSegment(cycles[c][i]);
+      leadTotal += lead.seconds;
+      segments.push(lead);
+      segments.push(makeWorkSegmentFromCombo(cycles[c][i]));
+    }
+    segments.push.apply(segments, cardioTrio(c));
+  }
+  var shake = 140 - leadTotal;
+  segments.push(segment("Bag rounds", "Shake out, breathe", shake, "break", { speech: "Shake out. Breathe." }));
+  return { segments: segments, leadTotal: leadTotal, shake: shake };
+}
+
+function planBagCycles(ids, rng, options) {
+  options = options || {};
+  var random = typeof rng === "function" ? rng : Math.random;
+  var rotation = options.rotation || loadRotation();
+  var onIds = ids && ids.length ? cleanSubroutineIds(ids) : [];
+  var pool = onIds.length ? collectUniqueCombos(onIds) : [];
+  var builtins = builtinBagPool();
+  if (!pool.length) pool = builtins.slice();
+  var cycleCount = options.cycleCount || 5;
+  var chain = chainCombos(pool);
+  var useChain = !!(chain && cycleCount >= 5 && rotation.classNumber - (rotation.chainClass || 0) > 2);
+  if (options.forceChain === false) useChain = false;
+  if (options.forceChain === true && chain && cycleCount >= 5) useChain = true;
+  var specs = cycleSpecs(cycleCount, useChain);
+  var used = {};
+  var cycles = [];
+  var previousId = "";
+  var i;
+  for (i = 0; i < specs.length; i++) {
+    var chosen;
+    if (specs[i].chain && chain) {
+      chosen = chain.map(stampCombo);
+      var k;
+      for (k = 0; k < chosen.length; k++) used[chosen[k].comboId] = true;
+    } else {
+      chosen = fillCycle(pool, builtins, specs[i].budget, specs[i], used, random, rotation, previousId);
+    }
+    if (chosen.length) previousId = chosen[chosen.length - 1].comboId;
+    cycles.push(chosen);
+  }
+  var built = bagSectionFromCycles(cycles);
+  var guard = 0;
+  while (built.shake < 30 && guard < 6) {
+    guard += 1;
+    used = {};
+    cycles = [];
+    previousId = "";
+    for (i = 0; i < specs.length; i++) {
+      var again = specs[i].chain && chain ? chain.map(stampCombo) : fillCycle(pool, builtins, specs[i].budget, specs[i], used, random, rotation, previousId);
+      if (again.length) previousId = again[again.length - 1].comboId;
+      cycles.push(again);
+    }
+    built = bagSectionFromCycles(cycles);
+  }
+  built.cycles = cycles;
+  built.useChain = useChain;
+  built.poolSize = pool.length;
+  return built;
+}
+
+function replaceBagSection(baseSegments, bagSegments) {
+  var out = [];
+  var i;
+  var inserted = false;
+  for (i = 0; i < baseSegments.length; i++) {
+    if (baseSegments[i].block === "Bag rounds") {
+      if (!inserted) {
+        out.push.apply(out, bagSegments.map(cloneWorkoutSegment));
+        inserted = true;
       }
       continue;
     }
-    if (skip[i]) continue;
-    out.push(cloneWorkoutSegment(source[i]));
+    out.push(cloneWorkoutSegment(baseSegments[i]));
   }
-  return { id: base.id, segments: out };
+  return out;
 }
 
-function validBagCombos(list) {
-  if (!Array.isArray(list)) return false;
-  var i;
-  for (i = 0; i < list.length; i++) {
-    var seg = list[i];
-    if (!seg || typeof seg.label !== "string" || !seg.label) return false;
-    if (!(seg.seconds >= 1) || seg.seconds !== Math.round(seg.seconds)) return false;
-    if (SEGMENT_TYPES.indexOf(seg.type) === -1) return false;
-    if (!validParts(seg.parts)) return false;
-  }
-  return true;
+function cycleCountForTarget(targetSeconds) {
+  if (targetSeconds === 3600) return 5;
+  var delta = targetSeconds - 3600;
+  var bagDelta = Math.round(delta * 2 / 3);
+  var count = 5 + Math.round(bagDelta / 225);
+  if (count < 1) count = 1;
+  if (count > 12) count = 12;
+  return count;
 }
 
-function clampTargetMinutes(value) {
-  var minutes = Math.round(Number(value));
-  if (!Number.isFinite(minutes)) return 60;
-  if (minutes < 30) minutes = 30;
-  if (minutes > 90) minutes = 90;
-  return minutes;
-}
-
-function segmentGroupKey(seg, index) {
-  if (seg && seg.group) return "g:" + seg.group;
-  return "i:" + index;
-}
-
-function bagUnits(segments) {
-  var units = [];
-  var current = null;
-  var i;
-  for (i = 0; i < segments.length; i++) {
-    var seg = segments[i];
-    if (seg.type !== "bag") {
-      current = null;
-      continue;
-    }
-    var key = segmentGroupKey(seg, i);
-    if (!current || current.key !== key) {
-      current = { key: key, indexes: [], seconds: 0 };
-      units.push(current);
-    }
-    current.indexes.push(i);
-    current.seconds += seg.seconds;
-  }
-  return units;
-}
-
-function bagSecondsOf(segments) {
-  var n = 0;
-  var i;
-  for (i = 0; i < segments.length; i++) if (segments[i].type === "bag") n += segments[i].seconds;
-  return n;
-}
-
-function bagFloorSeconds(segments) {
-  var units = bagUnits(segments);
-  if (!units.length) return 0;
-  var floor = 240;
-  if (units[0].seconds > floor) floor = units[0].seconds;
-  var have = bagSecondsOf(segments);
-  return have < floor ? have : floor;
-}
-
-function dropBagUnit(segments, unit) {
-  var drop = {};
-  var k;
-  for (k = 0; k < unit.indexes.length; k++) drop[unit.indexes[k]] = true;
-  return segments.filter(function (_seg, index) { return !drop[index]; });
-}
-
-function insertBagGroup(segments, group) {
+function nudgeToTarget(segments, target) {
   var out = segments.map(cloneWorkoutSegment);
-  var insertAt = out.length;
-  var s;
-  for (s = 0; s < out.length; s++) {
-    if (out[s].block === "Bag rounds") insertAt = s + 1;
-  }
-  for (s = group.length - 1; s >= 0; s--) {
-    var extra = cloneWorkoutSegment(group[s]);
-    extra.block = "Bag rounds";
-    extra.type = "bag";
-    out.splice(insertAt, 0, extra);
+  var total = sumSeconds(out);
+  var i;
+  if (total === target) return out;
+  for (i = 0; i < out.length; i++) {
+    if (out[i].label === "Shake out, breathe") {
+      var room = target - total;
+      var next = out[i].seconds + room;
+      if (next >= 30 && next <= 90) {
+        out[i].seconds = next;
+        return out;
+      }
+    }
   }
   return out;
 }
@@ -3717,7 +4309,7 @@ function removeOtherSlice(segments, allowPlank) {
     }
   }
   for (i = out.length - 1; i >= 0; i--) {
-    if (out[i].type === "core" && (allowPlank || out[i].seconds !== 185)) {
+    if (out[i].type === "core" && (allowPlank || out[i].label !== "Plank")) {
       out.splice(i, 1);
       return out;
     }
@@ -3763,7 +4355,7 @@ function addOtherSlice(segments, preferCardio) {
       if (out[i].cardioBreak > maxBreak) maxBreak = out[i].cardioBreak;
     }
   }
-  if (maxBreak >= 7) {
+  if (maxBreak >= 15) {
     if (lastCooldown < 0) return null;
     out.splice(lastCooldown + 1, 0, cloneWorkoutSegment(out[lastCooldown]));
     return out;
@@ -3777,140 +4369,53 @@ function addOtherSlice(segments, preferCardio) {
   return out;
 }
 
-function fitSegmentsToTarget(segments, targetSeconds, spareGroups) {
+function fitOtherLength(segments, target) {
   var out = segments.map(cloneWorkoutSegment);
-  var target = targetSeconds;
-  var spare = (spareGroups || []).map(function (group) {
-    return group.map(cloneWorkoutSegment);
-  });
-  var startTotal = sumSeconds(out);
-  if (startTotal === target) return out;
-  var bagFloor = bagFloorSeconds(out);
   var guard = 0;
-  if (startTotal > target) {
-    var cut = startTotal - target;
-    var bagBudget = Math.round(cut * 2 / 3);
-    var bagRemoved = 0;
-    while (guard < 400) {
-      guard += 1;
-      var units = bagUnits(out);
-      if (units.length < 2) break;
-      var pick = -1;
-      var u;
-      for (u = units.length - 1; u >= 0; u--) {
-        if (bagSecondsOf(out) - units[u].seconds < bagFloor) continue;
-        if (bagRemoved + units[u].seconds <= bagBudget + 45) {
-          pick = u;
-          break;
-        }
-      }
-      if (pick < 0) break;
-      bagRemoved += units[pick].seconds;
-      out = dropBagUnit(out, units[pick]);
-      if (sumSeconds(out) <= target) break;
-    }
-    guard = 0;
-    while (sumSeconds(out) > target + 20 && guard < 400) {
-      guard += 1;
-      var trimmed = removeOtherSlice(out, false);
-      if (!trimmed) break;
-      if (sumSeconds(out) - sumSeconds(trimmed) > sumSeconds(out) - target + 45 && sumSeconds(out) - target < 45) break;
-      out = trimmed;
-    }
-    guard = 0;
-    while (sumSeconds(out) > target + 45 && guard < 200) {
-      guard += 1;
-      var left = bagUnits(out);
-      if (left.length < 2 || bagSecondsOf(out) - left[left.length - 1].seconds < bagFloor) break;
-      out = dropBagUnit(out, left[left.length - 1]);
-    }
-    guard = 0;
-    while (sumSeconds(out) > target + 45 && guard < 200) {
-      guard += 1;
-      var tighter = removeOtherSlice(out, true);
-      if (tighter) {
-        out = tighter;
-        continue;
-      }
-      var lastUnits = bagUnits(out);
-      if (lastUnits.length < 2) break;
-      out = dropBagUnit(out, lastUnits[lastUnits.length - 1]);
-    }
-  } else {
-    var need = target - startTotal;
-    var bagNeed = Math.round(need * 2 / 3);
-    var bagAdded = 0;
-    guard = 0;
-    while (spare.length && bagAdded < bagNeed && guard < 100) {
-      guard += 1;
-      var group = spare[0];
-      var groupSeconds = sumSeconds(group);
-      if (sumSeconds(out) + groupSeconds > target + 45) break;
-      spare.shift();
-      out = insertBagGroup(out, group);
-      bagAdded += groupSeconds;
-    }
-    guard = 0;
-    while (bagAdded < bagNeed && guard < 100) {
-      guard += 1;
-      var have = bagUnits(out);
-      if (!have.length) break;
-      var repeat = have[have.length - 1].indexes.map(function (index) { return out[index]; });
-      var repeatSeconds = sumSeconds(repeat);
-      if (sumSeconds(out) + repeatSeconds > target + 45) break;
-      out = insertBagGroup(out, repeat);
-      bagAdded += repeatSeconds;
-    }
-    guard = 0;
-    while (sumSeconds(out) < target - 20 && guard < 200) {
-      guard += 1;
-      var grown = addOtherSlice(out, guard % 2 === 0);
-      if (!grown) break;
-      if (sumSeconds(grown) > target + 45) break;
-      out = grown;
-    }
-    guard = 0;
-    while (sumSeconds(out) < target - 45 && guard < 100) {
-      guard += 1;
-      var again = bagUnits(out);
-      if (!again.length) break;
-      var more = again[again.length - 1].indexes.map(function (index) { return out[index]; });
-      if (sumSeconds(out) + sumSeconds(more) > target + 60) break;
-      out = insertBagGroup(out, more);
-    }
+  while (sumSeconds(out) > target + 45 && guard < 80) {
+    guard += 1;
+    var trimmed = removeOtherSlice(out, true);
+    if (!trimmed) break;
+    out = trimmed;
   }
-  return out;
-}
-
-function spareChapterGroups(ids, usedCombos) {
-  var used = {};
-  var i;
-  for (i = 0; i < (usedCombos || []).length; i++) {
-    if (usedCombos[i].group) used[usedCombos[i].group] = true;
+  guard = 0;
+  while (sumSeconds(out) < target - 45 && guard < 80) {
+    guard += 1;
+    var grown = addOtherSlice(out, guard % 2 === 0);
+    if (!grown) break;
+    out = grown;
   }
-  var groups = [];
-  var items = librarySubroutines();
-  var selected = cleanSubroutineIds(ids);
-  var pool = selected.length ? selected.map(subroutineById) : items;
-  for (i = 0; i < pool.length; i++) {
-    var item = pool[i];
-    if (!item || !item.segments.length) continue;
-    var key = item.segments[0].group || item.id;
-    if (used[key]) continue;
-    groups.push(item.segments.map(cloneWorkoutSegment));
-  }
-  return groups;
+  return nudgeToTarget(out, target);
 }
 
 function plannedWorkout(ids, shuffle, rng, frozenCombos) {
   var base = WORKOUTS[selectedId] || WORKOUTS["Heavy Bag Class"];
-  var combos = frozenCombos && frozenCombos.length ? frozenCombos.map(cloneWorkoutSegment) : collectBagCombos(ids, shuffle, rng);
-  var workout = combos.length ? workoutWithBagCombos(base, combos) : { id: base.id, segments: base.segments.map(cloneWorkoutSegment) };
+  if (frozenCombos && frozenCombos.length && frozenCombos[0] && frozenCombos[0].block) {
+    return { id: base.id, segments: frozenCombos.map(cloneWorkoutSegment) };
+  }
   var target = clampTargetMinutes(settings && settings.targetMinutes) * 60;
-  if (sumSeconds(workout.segments) === target) return workout;
-  var fitted = fitSegmentsToTarget(workout.segments, target, spareChapterGroups(ids, combos));
-  return { id: workout.id, segments: fitted };
+  var cycles = cycleCountForTarget(target);
+  var planned = planBagCycles(ids, rng, { cycleCount: cycles });
+  var segments = replaceBagSection(base.segments, planned.segments);
+  if (target !== 3600) segments = fitOtherLength(segments, target);
+  else segments = nudgeToTarget(segments, 3600);
+  return {
+    id: base.id,
+    segments: segments,
+    bagPlan: planned
+  };
 }
+
+function clampTargetMinutes(value) {
+  var minutes = Math.round(Number(value));
+  if (!Number.isFinite(minutes)) return 60;
+  if (minutes < 30) minutes = 30;
+  if (minutes > 90) minutes = 90;
+  return minutes;
+}
+
+applyLibraryComboMeta();
+
 /*PICKER_END*/
 
 
@@ -3961,10 +4466,11 @@ var el = {
   theme: document.getElementById("theme-color"),
   start: document.getElementById("start"),
   picker: document.getElementById("picker"),
-  subroutineMenu: document.getElementById("subroutine-menu"),
   subroutineList: document.getElementById("subroutine-list"),
-  comboOrder: document.getElementById("combo-order"),
   subroutineHint: document.getElementById("subroutine-hint"),
+  comboSummary: document.getElementById("combo-summary"),
+  combosAllOn: document.getElementById("combos-all-on"),
+  combosAllOff: document.getElementById("combos-all-off"),
   resume: document.getElementById("resume"),
   resumeText: document.getElementById("resume-text"),
   resumeBtn: document.getElementById("resume-btn"),
@@ -4063,7 +4569,8 @@ function loadSettings() {
     beeps: true,
     shuffle: true,
     subroutineIds: [],
-    comboShuffle: false,
+    comboOffIds: [],
+    comboShuffle: true,
     targetMinutes: 60
   };
   try {
@@ -4075,10 +4582,9 @@ function loadSettings() {
     stored.volume = clampVol(data.volume);
     stored.beeps = data.beeps !== false;
     stored.shuffle = data.shuffle !== false;
-    stored.subroutineIds = Array.isArray(data.subroutineIds) ? data.subroutineIds.filter(function (id) {
-      return typeof id === "string" && id;
-    }) : [];
-    stored.comboShuffle = data.comboShuffle === true;
+    stored.subroutineIds = [];
+    stored.comboOffIds = [];
+    stored.comboShuffle = true;
     stored.targetMinutes = clampTargetMinutes(data.targetMinutes);
   } catch (err) {}
   return stored;
@@ -4089,7 +4595,7 @@ function saveSettings() {
 }
 
 function validPlan(plan) {
-  if (!Array.isArray(plan) || plan.length < 1 || plan.length > 8) return false;
+  if (!Array.isArray(plan) || plan.length < 1 || plan.length > 16) return false;
   var i;
   var j;
   for (i = 0; i < plan.length; i++) {
@@ -4115,13 +4621,12 @@ function loadProgress() {
     var raw = localStorage.getItem(PROGRESS_KEY);
     if (!raw) return null;
     var data = JSON.parse(raw);
-    if (!data || data.v !== 1 || !WORKOUTS[data.workoutId]) return null;
+    if (!data || data.v !== 2 || !WORKOUTS[data.workoutId]) return null;
     if (!validPlan(data.cardio)) return null;
     if (!(data.offsetMs >= 0) || typeof data.segmentLabel !== "string") return null;
-    if (data.bagCombos && !validBagCombos(data.bagCombos)) return null;
+    if (!Array.isArray(data.planSegments) || !data.planSegments.length) return null;
     if (data.targetMinutes) settings.targetMinutes = clampTargetMinutes(data.targetMinutes);
-    var workout = plannedWorkout(data.subroutineIds || [], false, Math.random, data.bagCombos && data.bagCombos.length ? data.bagCombos : []);
-    var total = sumSeconds(workout.segments) * 1000;
+    var total = sumSeconds(data.planSegments) * 1000;
     if (data.offsetMs >= total - 400) return null;
     return data;
   } catch (err) {
@@ -4138,7 +4643,7 @@ function saveProgress() {
     var seg = session.segments[loc.index];
     if (!seg) return;
     localStorage.setItem(PROGRESS_KEY, JSON.stringify({
-      v: 1,
+      v: 2,
       workoutId: session.id,
       offsetMs: elapsed,
       segmentIndex: loc.index,
@@ -4146,8 +4651,9 @@ function saveProgress() {
       shuffle: session.shuffle,
       cardio: session.plan,
       subroutineIds: session.subroutineIds || [],
-      comboShuffle: !!session.comboShuffle,
-      bagCombos: session.bagCombos || [],
+      comboOffIds: session.comboOffIds || [],
+      comboShuffle: true,
+      planSegments: session.planSegments || session.segments,
       targetMinutes: clampTargetMinutes(settings.targetMinutes)
     }));
   } catch (err) {}
@@ -4281,8 +4787,17 @@ function bagCycleNumber(segments, index) {
       inBag = false;
     }
   }
-  if (seg.type === "break") return 5;
+  if (seg.type === "break") return bagCycleCount(segments);
   return cycle > 0 ? cycle : 1;
+}
+
+function bagCycleCount(segments) {
+  var count = 0;
+  var i;
+  for (i = 0; i < (segments || []).length; i++) {
+    if (segments[i].type === "cardio" && segments[i].cardioBreak + 1 > count) count = segments[i].cardioBreak + 1;
+  }
+  return count || 1;
 }
 
 function agendaButton(block, currentName, compact) {
@@ -4343,7 +4858,7 @@ function renderAgenda(seg) {
   if (el.cycle) {
     if (cycle) {
       el.cycle.hidden = false;
-      el.cycle.textContent = "Cycle " + cycle + " of 5";
+      el.cycle.textContent = "Cycle " + cycle + " of " + bagCycleCount(segments);
     } else {
       el.cycle.hidden = true;
       el.cycle.textContent = "";
@@ -4596,6 +5111,7 @@ function chosenVoice() {
 }
 
 var cueFiles = {};
+var cueDurations = {};
 var cueBuffers = {};
 var cueLoads = {};
 var cueSource = null;
@@ -4607,8 +5123,10 @@ function loadCueManifest() {
     return res.json();
   }).then(function (data) {
     cueFiles = data && data.lines && typeof data.lines === "object" ? data.lines : {};
+    cueDurations = data && data.durations && typeof data.durations === "object" ? data.durations : {};
   }).catch(function () {
     cueFiles = {};
+    cueDurations = {};
   });
 }
 
@@ -4734,9 +5252,24 @@ function cancelAnnounce() {
   cancelSpeech();
 }
 
+function nextCoachShout(seg) {
+  if (!session) session = {};
+  if (session.shoutCursor == null) session.shoutCursor = 0;
+  var style = comboStyle(seg);
+  var preferred = [];
+  if (style === "speed") preferred = ["Faster!"];
+  else if (style === "power") preferred = ["Power!"];
+  else if (style === "footwork" || style === "defense") preferred = ["Move your feet!", "Hands up!"];
+  var pool = ["Faster!", "Power!", "Hands up!", "Move your feet!"];
+  var pick = preferred.length ? preferred[session.shoutCursor % preferred.length] : pool[session.shoutCursor % pool.length];
+  session.shoutCursor += 1;
+  return pick;
+}
+
 function announce(seg) {
   var token = ++announceToken;
   segmentChime();
+  if (seg && seg.type === "bag" && !seg.lead) return;
   var text = spokenLine(seg, state.seen);
   setTimeout(function () {
     if (token !== announceToken) return;
@@ -4798,11 +5331,15 @@ function render(loc, remainMs) {
   }
   el.block.textContent = seg.block;
   var primary = state.shout || seg.label;
+  if (seg.lead && !state.shout) primary = seg.label;
   el.cue.textContent = primary;
   el.cue.style.setProperty("--cue-size", cueSize(primary));
   if (state.shout) {
     el.subcue.hidden = false;
     el.subcue.textContent = seg.label;
+  } else if (seg.lead) {
+    el.subcue.hidden = false;
+    el.subcue.textContent = "Get ready";
   } else {
     el.subcue.hidden = true;
     el.subcue.textContent = "";
@@ -4883,9 +5420,22 @@ function tick() {
     if (cue.beep) {
       cancelSpeech();
       countBeep();
+    } else if (cue.speak === "__FIRST__") {
+      state.shout = "";
+      var firstId = comboIdentity(seg);
+      if (state.seenCombos && state.seenCombos[firstId]) speak("Again!");
+      else {
+        if (!state.seenCombos) state.seenCombos = {};
+        state.seenCombos[firstId] = true;
+        speak(comboCallSpeech(seg));
+      }
     } else if (cue.speak === "__COMBO__") {
       state.shout = "";
-      speak(spokenLine(seg, state.seen));
+      speak(leadInSpeech(seg));
+    } else if (cue.speak === "__SHOUT__") {
+      var shout = nextCoachShout(seg);
+      state.shout = shout;
+      speak(shout);
     } else if (cue.speak) {
       state.shout = cue.speak;
       speak(cue.speak);
@@ -4953,6 +5503,7 @@ function finish() {
   stopLoop();
   cancelAnnounce();
   clearProgress();
+  if (session && session.segments) recordPlayedCombos(session.segments);
   releaseWakeLock();
   if (session) {
     el.doneTime.textContent = formatElapsed(elapsed);
@@ -4965,9 +5516,14 @@ function finish() {
 
 function beginFresh(atIndex) {
   unlockAudio();
-  var ids = cleanSubroutineIds(settings.subroutineIds);
-  var bagCombos = collectBagCombos(ids, !!settings.comboShuffle, Math.random);
-  var workout = plannedWorkout(ids, false, Math.random, bagCombos);
+  cueManifestReady.then(function () {
+    startFreshClass(atIndex);
+  });
+}
+
+function startFreshClass(atIndex) {
+  var ids = activeBagIds(settings.comboOffIds);
+  var workout = plannedWorkout(ids, true, Math.random, null);
   var plan = planCardio(Math.max(1, cardioBreakCount(workout)), 3, settings.shuffle, Math.random);
   var segments = materialize(workout, plan);
   session = {
@@ -4976,10 +5532,14 @@ function beginFresh(atIndex) {
     plan: plan,
     shuffle: !!settings.shuffle,
     subroutineIds: ids,
-    comboShuffle: !!settings.comboShuffle,
-    bagCombos: bagCombos,
+    comboOffIds: (settings.comboOffIds || []).slice(),
+    comboShuffle: true,
+    planSegments: segments.map(cloneWorkoutSegment),
+    bagCombos: [],
+    shoutCursor: 0,
     totalMs: sumSeconds(segments) * 1000
   };
+  state.seenCombos = {};
   state.running = true;
   state.anchorElapsed = 0;
   state.anchorPerf = performance.now();
@@ -4995,20 +5555,22 @@ function beginFresh(atIndex) {
 function beginResume(saved) {
   unlockAudio();
   selectedId = saved.workoutId;
-  var frozen = saved.bagCombos && saved.bagCombos.length ? saved.bagCombos : [];
   if (saved.targetMinutes) settings.targetMinutes = clampTargetMinutes(saved.targetMinutes);
-  var workout = plannedWorkout(saved.subroutineIds || [], false, Math.random, frozen);
-  var segments = materialize(workout, saved.cardio);
+  var segments = (saved.planSegments || []).map(cloneWorkoutSegment);
   session = {
     id: saved.workoutId,
     segments: segments,
     plan: saved.cardio,
     shuffle: !!saved.shuffle,
     subroutineIds: Array.isArray(saved.subroutineIds) ? saved.subroutineIds : [],
-    comboShuffle: !!saved.comboShuffle,
-    bagCombos: frozen,
+    comboOffIds: Array.isArray(saved.comboOffIds) ? saved.comboOffIds : [],
+    comboShuffle: true,
+    planSegments: segments.map(cloneWorkoutSegment),
+    bagCombos: [],
+    shoutCursor: 0,
     totalMs: sumSeconds(segments) * 1000
   };
+  state.seenCombos = {};
   var offset = Math.min(saved.offsetMs, session.totalMs - 1);
   var loc = locate(segments, offset);
   state.running = true;
@@ -5031,7 +5593,7 @@ function jumpToBlock(name) {
   closeAgendaSheet();
   ensureAudio();
   if (!session || state.screen !== "session") {
-    var preview = plannedWorkout(settings.subroutineIds, false, Math.random, collectBagCombos(settings.subroutineIds, false, Math.random));
+    var preview = plannedWorkout(activeBagIds(settings.comboOffIds), true, Math.random, null);
     var freshIndex = indexOfBlock(preview.segments, name);
     beginFresh(freshIndex < 0 ? 0 : freshIndex);
     return;
@@ -5042,7 +5604,7 @@ function jumpToBlock(name) {
 }
 
 function sessionClockLabel() {
-  var workout = plannedWorkout(settings.subroutineIds, false, Math.random, collectBagCombos(settings.subroutineIds, false, Math.random));
+  var workout = plannedWorkout(activeBagIds(settings.comboOffIds), true, Math.random, null);
   return formatClock(sumSeconds(workout.segments) * 1000);
 }
 
@@ -5074,46 +5636,44 @@ function renderPicker() {
   }
 }
 
+function difficultyMix(segments) {
+  var counts = { E: 0, M: 0, H: 0 };
+  var i;
+  for (i = 0; i < (segments || []).length; i++) {
+    if (segments[i].type !== "bag") continue;
+    counts[comboTier(segments[i])] += 1;
+  }
+  var bits = [];
+  if (counts.E) bits.push(counts.E + " easy");
+  if (counts.M) bits.push(counts.M + " medium");
+  if (counts.H) bits.push(counts.H + " hard");
+  return bits.join(", ") || "no bag combos";
+}
+
 function toggleSubroutine(id) {
-  var ids = cleanSubroutineIds(settings.subroutineIds);
-  var index = ids.indexOf(id);
-  if (index === -1) ids.push(id);
-  else ids.splice(index, 1);
-  settings.subroutineIds = ids;
-  saveSettings();
+  var off = (settings.comboOffIds || []).slice();
+  var index = off.indexOf(id);
+  if (index === -1) off.push(id);
+  else off.splice(index, 1);
+  settings.comboOffIds = off;
   renderPicker();
   renderSubroutinePicker();
   renderResume();
 }
 
 function renderSubroutinePicker() {
-  settings.subroutineIds = cleanSubroutineIds(settings.subroutineIds);
-  var items = librarySubroutines();
-  var selected = settings.subroutineIds;
-  el.subroutineMenu.textContent = "";
-  var none = document.createElement("option");
-  none.value = "";
-  none.textContent = selected.length ? "Add or remove a sub-routine" : "None · Heavy Bag Class combos";
-  el.subroutineMenu.appendChild(none);
+  if (!settings.comboOffIds) settings.comboOffIds = [];
+  var items = bagRoutines();
+  var off = settings.comboOffIds;
+  el.subroutineList.textContent = "";
   var i;
   for (i = 0; i < items.length; i++) {
-    var item = items[i];
-    var option = document.createElement("option");
-    option.value = item.id;
-    var order = selected.indexOf(item.id);
-    option.textContent = (order === -1 ? "" : (order + 1) + ". ") + item.title;
-    el.subroutineMenu.appendChild(option);
-  }
-  el.subroutineMenu.value = "";
-  el.comboOrder.value = settings.comboShuffle ? "shuffle" : "keep";
-  el.subroutineList.textContent = "";
-  for (i = 0; i < items.length; i++) {
     (function (entry) {
+      var on = off.indexOf(entry.id) === -1;
       var button = document.createElement("button");
       button.type = "button";
-      var order = selected.indexOf(entry.id);
-      button.className = "sub-pick" + (order === -1 ? "" : " on");
-      button.setAttribute("aria-pressed", order === -1 ? "false" : "true");
+      button.className = "sub-pick" + (on ? " on" : "");
+      button.setAttribute("aria-pressed", on ? "true" : "false");
       var name = document.createElement("span");
       name.className = "sub-pick-name";
       var title = document.createElement("span");
@@ -5121,31 +5681,41 @@ function renderSubroutinePicker() {
       name.appendChild(title);
       var meta = document.createElement("span");
       meta.className = "sub-pick-meta";
-      meta.textContent = entry.segments.length + " combos · " + formatClock(sumSeconds(entry.segments) * 1000);
+      var bagCount = entry.segments.filter(function (seg) { return seg.type === "bag"; }).length;
+      meta.textContent = bagCount + " combos · " + difficultyMix(entry.segments);
       name.appendChild(meta);
       if (entry.source && entry.source.url) {
-        var url = document.createElement("span");
-        url.className = "sub-pick-url";
-        url.textContent = entry.source.url;
+        var url = document.createElement("a");
+        url.className = "sub-source";
+        url.href = entry.source.url;
+        url.target = "_blank";
+        url.rel = "noopener noreferrer";
+        url.textContent = "Source";
+        url.addEventListener("click", function (event) { event.stopPropagation(); });
         name.appendChild(url);
       }
       button.appendChild(name);
       var mark = document.createElement("span");
       mark.className = "sub-order";
-      mark.textContent = order === -1 ? "Off" : String(order + 1);
+      mark.textContent = on ? "On" : "Off";
       button.appendChild(mark);
       button.addEventListener("click", function () { toggleSubroutine(entry.id); });
       el.subroutineList.appendChild(button);
     })(items[i]);
   }
-  if (!items.length) {
-    el.subroutineHint.textContent = "No saved sub-routines yet. Capture one, or use Heavy Bag Class as it is.";
-  } else if (!selected.length) {
-    el.subroutineHint.textContent = "Leave every sub-routine unselected to use Heavy Bag Class combos. Selected chapter groups fill the bag portion and stay together.";
-  } else {
-    el.subroutineHint.textContent = selected.length + " selected. Combos " +
-      (settings.comboShuffle ? "shuffle" : "keep the selected order") +
-      " and fill the bag portion. Chapter groups stay together. Workout time can add or remove bag groups, then cardio and cool-down.";
+  el.subroutineHint.textContent = "Everything is on. Tap to turn off what you don't want.";
+  var onIds = activeBagIds(off);
+  var unique = onIds.length ? collectUniqueCombos(onIds) : builtinBagPool();
+  var preview = plannedWorkout(onIds, true, Math.random, null);
+  var used = {};
+  var s;
+  for (s = 0; s < preview.segments.length; s++) {
+    if (preview.segments[s].type === "bag" && !preview.segments[s].lead) used[comboIdentity(preview.segments[s])] = true;
+  }
+  var usedCount = Object.keys(used).length;
+  if (el.comboSummary) {
+    el.comboSummary.textContent = onIds.length + " of " + items.length + " routines on · about " +
+      usedCount + " of " + unique.length + " combos in this class · the rest rotate into later classes";
   }
 }
 
@@ -5191,7 +5761,7 @@ function fillJumps() {
   el.jumps.textContent = "";
   var segments = session && state.screen === "session"
     ? session.segments
-    : plannedWorkout(settings.subroutineIds, false, Math.random, collectBagCombos(settings.subroutineIds, false, Math.random)).segments;
+    : plannedWorkout(activeBagIds(settings.comboOffIds), true, Math.random, null).segments;
   var names = [];
   var i;
   for (i = 0; i < segments.length; i++) {
@@ -5385,6 +5955,18 @@ function renderReviewSteps() {
       type.addEventListener("change", function () {
         captureDraft.segments[index].type = type.value;
       });
+      var tier = document.createElement("select");
+      tier.setAttribute("aria-label", "Step " + (index + 1) + " tier");
+      ["E", "M", "H"].forEach(function (value) {
+        var option = document.createElement("option");
+        option.value = value;
+        option.textContent = value === "E" ? "Easy" : value === "M" ? "Medium" : "Hard";
+        tier.appendChild(option);
+      });
+      tier.value = seg.tier === "M" || seg.tier === "H" ? seg.tier : "E";
+      tier.addEventListener("change", function () {
+        captureDraft.segments[index].tier = tier.value;
+      });
       var tools = document.createElement("div");
       tools.className = "step-tools";
       function tool(text, fn) {
@@ -5416,6 +5998,7 @@ function renderReviewSteps() {
       });
       row.appendChild(label);
       row.appendChild(seconds);
+      row.appendChild(tier);
       row.appendChild(type);
       row.appendChild(tools);
       el.reviewSteps.appendChild(row);
@@ -5549,7 +6132,8 @@ el.reviewAdd.addEventListener("click", function () {
   captureDraft.segments.push({
     block: captureDraft.title,
     label: "1-2",
-    seconds: 40,
+    seconds: 30,
+    tier: "E",
     speech: "1-2",
     type: "bag",
     key: "1-2",
@@ -5628,16 +6212,22 @@ el.voice.addEventListener("change", function () {
   saveSettings();
 });
 el.previewVoice.addEventListener("click", previewVoice);
-el.subroutineMenu.addEventListener("change", function () {
-  var id = el.subroutineMenu.value;
-  el.subroutineMenu.value = "";
-  if (id) toggleSubroutine(id);
-});
-el.comboOrder.addEventListener("change", function () {
-  settings.comboShuffle = el.comboOrder.value === "shuffle";
-  saveSettings();
-  renderSubroutinePicker();
-});
+if (el.combosAllOn) {
+  el.combosAllOn.addEventListener("click", function () {
+    settings.comboOffIds = [];
+    renderPicker();
+    renderSubroutinePicker();
+    renderResume();
+  });
+}
+if (el.combosAllOff) {
+  el.combosAllOff.addEventListener("click", function () {
+    settings.comboOffIds = defaultOnIds();
+    renderPicker();
+    renderSubroutinePicker();
+    renderResume();
+  });
+}
 if (el.targetMinutes) {
   el.targetMinutes.value = String(clampTargetMinutes(settings.targetMinutes));
   el.targetMinutes.addEventListener("change", function () {
