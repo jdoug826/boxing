@@ -5,7 +5,7 @@ boxing-coach/
 ├── HANDOFF.md                         Tool-agnostic project handoff: product rules, deploy, status
 ├── index.html                         The coach app: all-on combo picker, timed bag planner, lead-ins, saved Charon cues, Safari fallback, capture
 ├── manifest.webmanifest               Web app manifest for Add to Home Screen
-├── sw.js                              Service worker that caches the app files and saved cue audio; live cache is heavy-bag-coach-v11; main uses heavy-bag-coach-v15; the cue branch uses heavy-bag-coach-v17
+├── sw.js                              Service worker that caches the app files and saved cue audio; this branch uses heavy-bag-coach-v18; live main is heavy-bag-coach-v17 until this branch merges
 ├── favicon.ico                        Favicon, 16, 32, and 48 px
 ├── icons/
 │   ├── icon.svg                       App icon source, also the SVG favicon

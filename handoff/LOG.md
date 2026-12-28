@@ -1,3 +1,17 @@
+## 2026-12-28 10:43 (EST) - Make every class length exact
+
+- **Request:** Fix the long-class freeze and the classes that missed their target time. Combo lengths stay fixed. Warm-up, stretch, and shadowboxing stay. Chapters stay together in order.
+- **Result:** Planning a 90 minute class no longer locks the page. The shake-out stays at least 30 seconds, so it shows up and the finisher keeps its full time. Every on/off mix from 30 to 90 minutes now totals that time exactly. A 60 minute class with every routine on is unchanged. Cache on this branch is `heavy-bag-coach-v18`. Not live until the pull request is merged.
+- **Files:**
+  - `index.html` — planner remembers failed splits, keeps the shake-out, and fits the leftover seconds onto it
+  - `sw.js` — cache name `heavy-bag-coach-v18`
+  - `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md` — current class-time notes
+  - `handoff/archive/LOG-2026-12.md` — oldest log entry moved here
+- **Deviations from spec:** When every routine is off at 30 minutes, the built-in filler list is shortened from the end so the class can be 30:00. Without that, that one class was 36:20. A long class that is over time drops a cardio break before it drops a cool-down pose.
+- **Tests:** The inline script parses. All 2,048 routine combinations at 30, 45, 60, 75, and 90 minutes totaled the target, with shake-out 30–90 seconds and the fixed intro unchanged. A 90 minute all-on plan took 13 ms and totaled 90:00. In headless Chrome at 390×844, setting 90, 75, 60, and 30 updated the clock in under 20 ms each, and Start with two routines off opened at 60:00 on Warm-up. No page errors.
+- **Open questions / known issues:** A few short selections still put more than 180 seconds of combo work between cardio breaks. Lead-ins are still cut off by the countdown beeps, and long calls are still cut at 10 seconds. Not checked on a physical phone.
+- **Suggested next step:** Merge, then reload the live site and confirm a 90 minute class opens immediately at 90:00.
+
 ## 2026-12-28 09:40 (EST) - Render the 39 missing Charon cues
 
 - **Request:** John approved one paid render of the 39 missing lines, 3,029 characters. Render each line once with `en-GB-Chirp3-HD-Charon`, add the clips, update the manifest and service worker, and open a pull request without merging it.
@@ -380,14 +394,3 @@
 - **Open questions / known issues:** John still needs to review combo 3’s hook and combo 4’s 8-punch length. Captions were auto-captions and noisy. The iPad HTTPS check is still open.
 - **Suggested next step:** John reviews the video 3 combos. Do not start video 2 until he says so.
 
-## 2026-12-26 11:24 (EST) - Add paste-first sub-routine capture
-
-- **Request:** Add paste-first capture: paste text, optional YouTube or website URL as metadata, parse combos into current segment fields, infer missing timing, review before save, store date/source/title/category. Leave Heavy Bag Class, 60:00, punch numbering, and the start picker unchanged. Do not build A–G slots.
-- **Result:** The start screen has Capture sub-routine. Paste is parsed into draft segments, missing clocks use 40 seconds (30 if light), one pass, and no rest unless the paste says otherwise. Review can edit title, category, date, source, order, labels, and seconds. Save writes `hbcoach-subroutines`. The picker still lists only Heavy Bag Class.
-- **Files:**
-  - `index.html` — capture screen and save path
-  - `sw.js` — cache bump so the new screen can replace the old cache
-- **Deviations from spec:** Capture does not fetch YouTube captions or web pages. A URL is metadata only.
-- **Tests:** Parser checks for the 8-combo example. Browser flow on localhost: empty paste error, 8×40s review, edit seconds, save, reload, picker still 60:00.
-- **Open questions / known issues:** Saved sub-routines are not playable yet.
-- **Suggested next step:** Use capture on a real combo list.

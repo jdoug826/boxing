@@ -27,7 +27,7 @@ Target devices: **iPhone 16 and iPad in Safari**, **desktop Chrome**, and **Amaz
 - Advanced combos 1, 2, and 3 stay together in that chapter’s order. A fresh load has not used the chain, so the advanced chapter is available, including when it is the only routine on. The chain is withheld only when it was actually used in the last two classes. When it is used, it is placed last.
 - Warm-up, stretch, jump rope, and shadowboxing stay at 5:00, 3:00, 3:00, and 10:00.
 - Core plank is **120 seconds**. “One minute left” and “thirty seconds” are timed from the end of that plank.
-- Shake-out is `140` minus the total lead-in seconds, and at least 30 seconds. If a mix would make the shake-out shorter, the planner chooses fewer combos.
+- Shake-out is `140` minus the total lead-in seconds, and at least 30 seconds. Any seconds still needed to hit the class time go on the shake-out. If that would put it under 30 or far past 90, the planner adds or removes a cardio break or a cool-down pose, then fits the rest on the shake-out.
 - Punch numbers stay: 1 jab, 2 cross, 3 lead hook, 4 lead uppercut, 5 rear uppercut, 6 lead body hook, 7 rear body hook, 8 rear hook, 9 jab to body, 10 cross to body.
 - Lead-in speech uses numbers and movements only, reusing the existing period-separated number clips. The first work call, 10 seconds in, speaks one fixed numbers-then-names line the first time that combo appears, otherwise “Again!”. Later calls alternate combo numbers and a coaching shout.
 - Cardio breaks draw 3 moves from an 11-move pool. Shuffle cardio is a setting and applies on the next start.
@@ -88,10 +88,10 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 - Chapter checks: 40 all-on classes stayed 60:00 with 750 seconds of work, kept each chapter in one block and in source order, used 3 to 5 chapters, and never ran more than 180 seconds of combo work without cardio. Each routine alone, and all off, stayed 60:00. 30, 45, 75, and 90 minute classes landed within 45 seconds. Rotation used all 11 chapters and all 38 unique combos in 4 classes. Resume restored the same plan. An old empty selection still loaded with everything on.
 - In Chrome, a fresh load with only Advanced Combos on started a 60:00 class that played that chapter in source order, with no built-in filler. After that class, the chain stayed withheld for the next two classes and returned on the class after that.
 - In Chrome, Start opened a 60:00 class whose bag chapters stayed together. Warm-up, stretch, jump rope, and shadowboxing stayed 300, 180, 180, and 600 seconds.
-- The 39 missing spoken lines now have Charon clips, on branch `cursor/render-missing-cues-a3e7`, cache `heavy-bag-coach-v17`. They are not live until that pull request is merged. `tools/list-missing-cues.js` reports 0 missing. 400 default classes planned with the new clip durations all came to 60:00. The clips were checked by local transcription. No person has listened to them.
+- The 39 missing spoken lines have Charon clips. That work is merged. `tools/list-missing-cues.js` reports 0 missing. No person has listened to the new clips.
+- Every routine mix from 30 to 90 minutes now totals that time exactly. A 90 minute plan finishes in a few milliseconds, and the shake-out stays at least 30 seconds. This is on this branch, cache `heavy-bag-coach-v18`, and is not live until its pull request is merged.
 - Live site: `https://jdoug826.github.io/boxing/`
-- Live cache: `heavy-bag-coach-v11`. This branch: `heavy-bag-coach-v14`.
-- Pull request `#16` is open at `https://github.com/jdoug826/boxing/pull/16`. It is not merged.
+- Live cache: `heavy-bag-coach-v17`, until this branch is merged.
 
 ## Known limitations
 
@@ -112,8 +112,8 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 
 ## Next steps, in order
 
-1. Review pull request `#16`. Do not merge it unless asked. Do not publish it to Pages unless asked.
-2. Review the pull request with the 39 new Charon clips and listen to them, starting with `cues/73c2163048ed8be5.mp3`. Rendering the two misread clips again needs John’s approval. Do not put a speech-service key in the public page or repo.
+1. Merge the class-time pull request, reload `https://jdoug826.github.io/boxing/` once, set 90 minutes, and confirm Start opens immediately at 90:00.
+2. Listen to the new Charon clips, starting with `cues/73c2163048ed8be5.mp3`. Rendering the two misread clips again needs John’s approval. Do not put a speech-service key in the public page or repo.
 3. After a merge, reload `https://jdoug826.github.io/boxing/` once, leave every routine on, start a 60-minute class, and confirm a lead-in says the numbers, the screen shows Get ready, and a saved clip plays.
 4. On the iPhone and iPad, confirm Start is visible, routines can be turned off, Resume restores the same class, and airplane mode still works after one HTTPS load.
 5. Leave punch numbering unchanged unless John asks. Leave the 70-combo mitt video out.

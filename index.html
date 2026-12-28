@@ -3881,8 +3881,9 @@ function collectChapterGroups(ids) {
   return groups;
 }
 
-function builtinChapterGroup() {
+function builtinChapterGroup(maxWork) {
   var combos = builtinBagPool();
+  while (maxWork && combos.length > 1 && sumSeconds(combos) > maxWork) combos.pop();
   var seconds = 0;
   var tierSum = 0;
   var i;
@@ -3971,7 +3972,7 @@ function packChapterCycles(combos, cycleCount, maxWork) {
   var memo = {};
   function bestFrom(start, left) {
     var key = start + ":" + left;
-    if (memo[key]) return memo[key];
+    if (memo[key] !== undefined) return memo[key];
     if (left === 1) {
       if (start >= n) return null;
       var sum = 0;
@@ -4031,7 +4032,7 @@ function chooseChapterPlan(groups, targetWork, cycleCount, rng, rotation, allowC
   if (!allowChain) {
     pool = pool.filter(function (group) { return String(group.id).indexOf("advanced") === -1; });
   }
-  if (!pool.length) pool = [builtinChapterGroup()];
+  if (!pool.length) pool = [builtinChapterGroup(targetWork)];
   var best = null;
   var bestScore = -Infinity;
   function consider(pick) {
@@ -4246,7 +4247,7 @@ function bagSectionFromCycles(cycles) {
     }
     segments.push.apply(segments, cardioTrio(c));
   }
-  var shake = 140 - leadTotal;
+  var shake = Math.max(30, 140 - leadTotal);
   segments.push(segment("Bag rounds", "Shake out, breathe", shake, "break", { speech: "Shake out. Breathe." }));
   return { segments: segments, leadTotal: leadTotal, shake: shake };
 }
@@ -4273,18 +4274,10 @@ function planBagCycles(ids, rng, options) {
   if (options.forceChain === true) allowChain = true;
   var chosen = chooseChapterPlan(groups, targetWork, cycleCount, random, rotation, allowChain);
   if (!chosen) {
-    chosen = chooseChapterPlan([builtinChapterGroup()], targetWork, cycleCount, random, rotation, false);
+    chosen = chooseChapterPlan([builtinChapterGroup(targetWork)], targetWork, cycleCount, random, rotation, false);
   }
-  var cycles = chosen ? chosen.cycles : [builtinChapterGroup().combos];
+  var cycles = chosen ? chosen.cycles : [builtinChapterGroup(targetWork).combos];
   var built = bagSectionFromCycles(cycles);
-  var guard = 0;
-  while (built.shake < 30 && guard < 6) {
-    guard += 1;
-    chosen = chooseChapterPlan(groups, targetWork, cycleCount, random, rotation, allowChain);
-    if (!chosen) break;
-    cycles = chosen.cycles;
-    built = bagSectionFromCycles(cycles);
-  }
   built.cycles = cycles;
   built.useChain = !!(chosen && chosen.groups && chosen.groups.some(function (group) {
     return String(group.id).indexOf("advanced") !== -1;
@@ -4320,30 +4313,12 @@ function cycleCountForTarget(targetSeconds) {
   return count;
 }
 
-function nudgeToTarget(segments, target) {
-  var out = segments.map(cloneWorkoutSegment);
-  var total = sumSeconds(out);
-  var i;
-  if (total === target) return out;
-  for (i = 0; i < out.length; i++) {
-    if (out[i].label === "Shake out, breathe") {
-      var room = target - total;
-      var next = out[i].seconds + room;
-      if (next >= 30 && next <= 90) {
-        out[i].seconds = next;
-        return out;
-      }
-    }
-  }
-  return out;
-}
-
-function removeOtherSlice(segments, allowPlank) {
+function removeOtherSlice(segments, allowPlank, preferCardio) {
   var out = segments.map(cloneWorkoutSegment);
   var i;
   var cooldown = [];
   for (i = 0; i < out.length; i++) if (out[i].type === "cooldown") cooldown.push(i);
-  if (cooldown.length > 1) {
+  if (cooldown.length > 1 && !preferCardio) {
     out.splice(cooldown[cooldown.length - 1], 1);
     return out;
   }
@@ -4371,12 +4346,6 @@ function removeOtherSlice(segments, allowPlank) {
     }
   }
   if (allowPlank) {
-    for (i = out.length - 1; i >= 0; i--) {
-      if (out[i].type === "break" && out[i].block === "Bag rounds") {
-        out.splice(i, 1);
-        return out;
-      }
-    }
     if (lastBreak >= 0) {
       return out.filter(function (seg) { return !(seg.type === "cardio" && seg.cardioBreak === lastBreak); });
     }
@@ -4427,21 +4396,26 @@ function addOtherSlice(segments, preferCardio) {
 
 function fitOtherLength(segments, target) {
   var out = segments.map(cloneWorkoutSegment);
-  var guard = 0;
-  while (sumSeconds(out) > target + 45 && guard < 80) {
-    guard += 1;
-    var trimmed = removeOtherSlice(out, true);
-    if (!trimmed) break;
-    out = trimmed;
+  var guard;
+  for (guard = 1; guard <= 160; guard++) {
+    var shake = null;
+    var i;
+    for (i = 0; i < out.length; i++) {
+      if (out[i].label === "Shake out, breathe") shake = out[i];
+    }
+    if (!shake) return out;
+    var next = shake.seconds + target - sumSeconds(out);
+    if (next >= 30 && next <= Math.max(90, shake.seconds)) {
+      shake.seconds = next;
+      return out;
+    }
+    var changed = next < 30
+      ? removeOtherSlice(out, true, target >= 3600 && next <= -20)
+      : addOtherSlice(out, guard % 2 === 0 && next >= 105);
+    if (!changed) return out;
+    out = changed;
   }
-  guard = 0;
-  while (sumSeconds(out) < target - 45 && guard < 80) {
-    guard += 1;
-    var grown = addOtherSlice(out, guard % 2 === 0);
-    if (!grown) break;
-    out = grown;
-  }
-  return nudgeToTarget(out, target);
+  return out;
 }
 
 function plannedWorkout(ids, shuffle, rng, frozenCombos) {
@@ -4453,8 +4427,7 @@ function plannedWorkout(ids, shuffle, rng, frozenCombos) {
   var cycles = cycleCountForTarget(target);
   var planned = planBagCycles(ids, rng, { cycleCount: cycles });
   var segments = replaceBagSection(base.segments, planned.segments);
-  if (target !== 3600) segments = fitOtherLength(segments, target);
-  else segments = nudgeToTarget(segments, 3600);
+  segments = fitOtherLength(segments, target);
   return {
     id: base.id,
     segments: segments,
