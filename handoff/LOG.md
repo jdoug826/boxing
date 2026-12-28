@@ -1,3 +1,22 @@
+## 2026-12-28 09:32 (EST) - Add End class and class history
+
+- **Request:** In one pull request, add an End class control with a confirm step and a workout history kept on the device. Stop the clock while the confirm is open. Skipped moves must not count as time trained. Do not record starts of under a minute. Survive missing, corrupt, or full storage. No new spoken lines. Do not merge.
+- **Result:** The class screen has an **End class** button. It stops the clock and asks `End this class?`, with **Keep going** and **End class**. Keep going returns to the running or paused class. Ending goes to a Done screen that says `Class ended.` and shows the time trained, and Resume no longer offers that class. Completed and ended classes of a minute or more are saved on the device. The start screen shows the last class under Start, and **Class history** opens the list, with **Clear history** behind a confirm. Ending a class plays no speech. The pull request was not merged.
+- **Files:**
+  - `index.html` — End class, the shared confirm, trained-time tracking, class history, and Done wording
+  - `sw.js` — cache name `heavy-bag-coach-v16`
+  - `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md` — End class and history notes
+  - `handoff/archive/LOG-2026-12.md` — oldest log entry moved out of `LOG.md`
+- **Deviations from spec:**
+  - The Done screen now shows time trained for completed classes too. Before, it showed the class position, which counted skipped moves. A full class with no skips still reads 60:00.
+  - Reaching the end by skipping is still `Completed`. The trained time beside it shows how much was done.
+  - A bag routine is listed once one of its combos has been worked for 10 seconds, or half the combo if that is shorter. Ending early also marks those combos as used in the rotation, so the next class moves on to others.
+  - On short, wide screens, End class and Class plan share one row with the block buttons, so the clock keeps its room.
+  - The list keeps the newest 50 classes.
+- **Tests:** `node --check` on the inline script and `sw.js`. A headless Chrome script passed all 169 checks. At 390×844, 844×390, 820×1180, and 960×540 it covered complete, end early, cancel from running and paused, skip, reload, resume, reload during the confirm, history, and clear. It also covered keyboard only, corrupt history, corrupt saved class, full storage, and blocked storage. The class screen stayed one window tall in every size, and Start stayed visible at 390×844. 40 default plans stayed 60:00 with chapters together. The page reloaded offline from the new cache.
+- **Open questions / known issues:** Not checked on a physical iPhone, iPad, or Fire Stick. A class saved by the previous version has no trained time, so after an update it counts only from the moment it is resumed. A class that is left without ending it, then replaced with a new start, is not recorded. History stays on one browser and one device. With `?fast=`, history records class-clock time.
+- **Suggested next step:** QC the pull request. If another pull request that changes `sw.js` merges first, raise this cache name to one past `main`.
+
 ## 2026-12-28 09:21 (EST) - Add the app icon set
 
 - **Request:** The app had no icons and logged a favicon 404. Add an original glove or heavy bag icon set, wire it into the page, the manifest, and the service worker with relative paths, and open one pull request. Do not merge. Do not change class behavior or spoken lines.
@@ -372,22 +391,3 @@
 - **Tests:** Pages API status `built`. Site HTTP 200, title `Heavy Bag Coach`. Raw log HTTP 200. Remote `main` contains `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, and `handoff/FILES.md`.
 - **Open questions / known issues:** The iPad has not yet been rechecked on the HTTPS Pages URL. Offline install still needs that HTTPS visit.
 - **Suggested next step:** Open the Pages URL on the iPad, tap Start, confirm speech, then Add to Home Screen and retry in airplane mode.
-
-## 2026-12-25 15:54 (EST) - Restore repo and write handoff
-
-- **Request:** Create `HANDOFF.md`, keep `handoff/LOG.md`, `handoff/STATUS.md`, and `handoff/FILES.md` in sync, update `.cursor/rules` so later sessions refresh those notes in both Claude format and tool-agnostic notes, commit to `main`, then publish a public GitHub repo and Pages.
-- **Result:** `/agent/boxing-coach` and its git history were missing on this machine. The three app files were restored from the Project store copy. `HANDOFF.md` was written, the three handoff files were synced to it, and both rules were saved. GitHub Pages is not live. The public repo has not been pushed.
-- **Files:**
-  - `index.html` — restored coach app
-  - `manifest.webmanifest` — restored manifest
-  - `sw.js` — restored offline cache
-  - `HANDOFF.md` — tool-agnostic project handoff
-  - `handoff/LOG.md` — this log
-  - `handoff/STATUS.md` — current snapshot
-  - `handoff/FILES.md` — file tree
-  - `.cursor/rules/claude-handoff.mdc` — Claude log rule, restored
-  - `.cursor/rules/project-handoff.mdc` — rule to keep `HANDOFF.md` and the handoff files current, in tool-agnostic language
-- **Deviations from spec:** Git history could not be restored. Commits `00727be` and `5bfff5e` are gone. The app bytes match the Project store copies from 2026-11-21. No workout content was changed.
-- **Tests:** Extracted the workout builder and counted 92 segments and 3600 seconds. Block totals: warm-up 300, stretch 180, jump rope 180, shadowboxing 600, gloves-on 120, bag rounds 1200, finisher 240, core 600, cool-down 180. No browser run in this restore.
-- **Open questions / known issues:** Pages URL and the raw log URL are not live until GitHub login, push, and Pages enable succeed.
-- **Suggested next step:** Approve the GitHub device login for `jdoug826`, then create `jdoug826/boxing-coach`, push `main`, and enable Pages from the root.

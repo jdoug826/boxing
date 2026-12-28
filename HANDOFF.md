@@ -39,7 +39,9 @@ Target devices: **iPhone 16 and iPad in Safari**, **desktop Chrome**, and **Amaz
 - Settings use `hbcoach-settings`. An unfinished class uses `hbcoach-progress` version 2, which stores the full ordered plan. An old version 1 session is rejected without crashing. Saved sub-routines use `hbcoach-subroutines`. Combo rotation uses `hbcoach-rotation`.
 - Capture uses the punch-and-movement timing table when the paste gives no time. Review can change seconds and tier before save.
 - Opening Settings during a class pauses the clock. Closing Settings resumes the class if it was running.
-- The Done screen shows the class-clock time that actually ran. A full default class still reads 60:00.
+- **End class** stops the clock and asks before ending. Keep going returns to the class as it was. An ended class shows `Class ended.`, plays no speech, and is not offered by Resume.
+- The Done screen shows time trained, which grows only while the clock runs. Skip, Back, and Class plan jumps do not add to it. A full default class still reads 60:00.
+- Class history uses `hbcoach-history`, newest 50 classes, on this device only. Classes under a minute are not saved.
 
 ## Where the source of truth lives
 
@@ -82,6 +84,7 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 
 ## Current status
 
+- End class and class history are on branch `cursor/end-class-history-f1b4`, cache `heavy-bag-coach-v16`. They are not live until that pull request is merged.
 - The app icon set is on branch `cursor/app-icons-61bc`, cache `heavy-bag-coach-v15`. It is not live until its pull request is merged. It fixes the favicon 404 and does not change the class.
 - Pull request `#16` turns every bag routine on at load, keeps each included chapter’s combos together, plans by each combo’s own time, adds lead-ins, and keeps a default class at exactly 60:00.
 - Chapter checks: 40 all-on classes stayed 60:00 with 750 seconds of work, kept each chapter in one block and in source order, used 3 to 5 chapters, and never ran more than 180 seconds of combo work without cardio. Each routine alone, and all off, stayed 60:00. 30, 45, 75, and 90 minute classes landed within 45 seconds. Rotation used all 11 chapters and all 38 unique combos in 4 classes. Resume restored the same plan. An old empty selection still loaded with everything on.

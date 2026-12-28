@@ -3,9 +3,9 @@
 ```
 boxing-coach/
 ├── HANDOFF.md                         Tool-agnostic project handoff: product rules, deploy, status
-├── index.html                         The coach app: all-on combo picker, timed bag planner, lead-ins, saved Charon cues, Safari fallback, capture
+├── index.html                         The coach app: all-on combo picker, timed bag planner, lead-ins, saved Charon cues, Safari fallback, capture, End class, class history
 ├── manifest.webmanifest               Web app manifest for Add to Home Screen
-├── sw.js                              Service worker that caches the app files and saved cue audio; live cache is heavy-bag-coach-v11; the icon branch uses heavy-bag-coach-v15
+├── sw.js                              Service worker that caches the app files and saved cue audio; live cache is heavy-bag-coach-v11; the End class branch uses heavy-bag-coach-v16
 ├── favicon.ico                        Favicon, 16, 32, and 48 px
 ├── icons/
 │   ├── icon.svg                       App icon source, also the SVG favicon
@@ -329,7 +329,8 @@ boxing-coach/
 │   └── fed85ccbafea0cab.mp3         Saved Charon cue audio
 ├── handoff/
 │   ├── archive/
-│   │   └── LOG-2026-11.md               Older handoff log entries moved out of LOG.md
+│   │   ├── LOG-2026-11.md               Older handoff log entries moved out of LOG.md
+│   │   └── LOG-2026-12.md               Older handoff log entries moved out of LOG.md
 │   ├── LOG.md                         Claude-format task log, newest first
 │   ├── STATUS.md                      Current live snapshot
 │   └── FILES.md                       This file tree
