@@ -1,3 +1,18 @@
+## 2026-12-28 09:40 (EST) - Render the 39 missing Charon cues
+
+- **Request:** John approved one paid render of the 39 missing lines, 3,029 characters. Render each line once with `en-GB-Chirp3-HD-Charon`, add the clips, update the manifest and service worker, and open a pull request without merging it.
+- **Result:** All 39 lines were rendered in 39 calls with no retries. 3,029 characters were sent. The library now has 349 lines and 349 MP3 files, and no spoken line is missing. The 310 earlier files were not changed. Local transcription heard jab as a word in every clip that says it. It also found three misreads. One was repaired without another paid call. Two remain, and the class does not reach them. The pull request was not merged.
+- **Files:**
+  - `cues/*.mp3` — 39 new saved Charon cue files
+  - `cues/manifest.json` — 39 new lines and durations, now 349
+  - `sw.js` — the 39 new files precached; cache name `heavy-bag-coach-v17`
+  - `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md` — cue notes
+  - `handoff/archive/LOG-2026-12.md` — oldest log entry moved out of `LOG.md`
+- **Deviations from spec:** The render of `One, two. Roll. Three, two.` left out “One, two.” `cues/73c2163048ed8be5.mp3` is therefore the first 4.20 seconds of `cues/dfac026a5351892d.mp3`, which opens with the same words in the same voice. It was cut without re-encoding.
+- **Tests:** `node --check` on `sw.js`. Missing list 0. SHA-256 of the 310 earlier files unchanged. All new files decode as MP3, 24 kHz, mono, 32 kbps. Two local speech models transcribed the renders. Headless Chrome at 390×844: cache held 349 MP3 files, 400 default plans were all 60:00, all 39 new lines played from their own files, new lines played during a class, no Safari fallback, no requests to other sites, no JS exceptions. Punch numbers unchanged. The key is not in the repo.
+- **Open questions / known issues:** No person has listened to the clips. `cues/a5e65792811a732c.mp3` says “Lead body hook” instead of “Lead hook” at 16.0 seconds, and `cues/81bb67569bd15bc0.mp3` does the same at 34.4 seconds. The class cuts both clips off before those points, so the wrong words are not heard in class. 11 of the 39 new clips run longer than 10 seconds. The next coaching call, 10 seconds later, cuts them off, so some or all of the punch names are not heard. The numbers are repeated by later calls. The 3, 2, 1 countdown beeps cancel speech, so a lead-in stops about 3 seconds before it ends, even when the lead-in was lengthened to fit its clip. This was already so before the new clips. Not checked on a physical phone. The billing console was not checked.
+- **Suggested next step:** QC the pull request and listen to the new clips. Decide whether the long lines should be shortened or given more time.
+
 ## 2026-12-28 09:25 (EST) - Hide the extra voice names
 
 - **Request:** Remove the voice picker from Settings. Keep Preview and make it clear there is one coach voice. Keep device speech as the silent fallback with an automatic English voice, and do not let an old saved voice choice break anything. Do not merge.
@@ -376,16 +391,3 @@
 - **Tests:** Parser checks for the 8-combo example. Browser flow on localhost: empty paste error, 8×40s review, edit seconds, save, reload, picker still 60:00.
 - **Open questions / known issues:** Saved sub-routines are not playable yet.
 - **Suggested next step:** Use capture on a real combo list.
-
-## 2026-12-25 16:00 (EST) - Publish public repo and Pages
-
-- **Request:** After GitHub login, create public `jdoug826/boxing-coach`, push `main`, enable Pages from `main` / root, and report the live URL and the raw `handoff/LOG.md` URL.
-- **Result:** Login succeeded. The public repo was created and `main` was pushed. Pages was enabled from `main` / root and finished building. `https://jdoug826.github.io/boxing-coach/` returned HTTP 200 with the Heavy Bag Coach page. `https://raw.githubusercontent.com/jdoug826/boxing-coach/main/handoff/LOG.md` returned HTTP 200. Handoff notes were then updated to say the site is live.
-- **Files:**
-  - `HANDOFF.md` — status changed from unpublished to live
-  - `handoff/LOG.md` — this entry
-  - `handoff/STATUS.md` — live URL and raw log URL
-- **Deviations from spec:** `gh auth login` rejected the token because it lacked `read:org`. The same token, which has `repo` scope, was used through `GH_TOKEN` instead. No workout content was changed.
-- **Tests:** Pages API status `built`. Site HTTP 200, title `Heavy Bag Coach`. Raw log HTTP 200. Remote `main` contains `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, and `handoff/FILES.md`.
-- **Open questions / known issues:** The iPad has not yet been rechecked on the HTTPS Pages URL. Offline install still needs that HTTPS visit.
-- **Suggested next step:** Open the Pages URL on the iPad, tap Start, confirm speech, then Add to Home Screen and retry in airplane mode.
