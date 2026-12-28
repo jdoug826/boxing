@@ -1,11 +1,11 @@
-## 2026-12-28 09:32 (EST) - Add End class and class history
+## 2026-12-28 10:05 (EST) - Add End class and class history
 
 - **Request:** In one pull request, add an End class control with a confirm step and a workout history kept on the device. Stop the clock while the confirm is open. Skipped moves must not count as time trained. Do not record starts of under a minute. Survive missing, corrupt, or full storage. No new spoken lines. Do not merge.
 - **Result:** The class screen has an **End class** button. It stops the clock and asks `End this class?`, with **Keep going** and **End class**. Keep going returns to the running or paused class. Ending goes to a Done screen that says `Class ended.` and shows the time trained, and Resume no longer offers that class. Completed and ended classes of a minute or more are saved on the device. The start screen shows the last class under Start, and **Class history** opens the list, with **Clear history** behind a confirm. Ending a class plays no speech. The pull request was not merged.
 - **Files:**
   - `index.html` — End class, the shared confirm, trained-time tracking, class history, and Done wording
-  - `sw.js` — cache name `heavy-bag-coach-v17`, one past `main` after the voice menu pull request `#18` merged
-  - `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md` — End class and history notes
+  - `sw.js` — cache name `heavy-bag-coach-v18`, one past `main` after pull requests `#18` and `#21` merged
+  - `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md` — End class and history notes, and corrected lines that still called `v11` live or pull requests `#16`, `#17`, `#18`, and `#21` unmerged
   - `handoff/archive/LOG-2026-12.md` — oldest log entries moved out of `LOG.md`
 - **Deviations from spec:**
   - The Done screen now shows time trained for completed classes too. Before, it showed the class position, which counted skipped moves. A full class with no skips still reads 60:00.
@@ -13,9 +13,24 @@
   - A bag routine is listed once one of its combos has been worked for 10 seconds, or half the combo if that is shorter. Ending early also marks those combos as used in the rotation, so the next class moves on to others.
   - On short, wide screens, End class and Class plan share one row with the block buttons, so the clock keeps its room.
   - The list keeps the newest 50 classes.
-- **Tests:** `node --check` on the inline script and `sw.js`. A headless Chrome script passed all 200 checks. At 390×844, 844×390, 820×1180, and 960×540 it covered complete, end early, cancel from running and paused, skip, reload, resume, reload during the confirm, history, and clear. It checked 53:59 (skips), 54:00, and 54:01 (completed) of 60:00, and a class saved by the previous version. It also covered keyboard only, corrupt history, corrupt saved class, full storage, and blocked storage. The class screen stayed one window tall in every size, and Start stayed visible at 390×844. 40 default plans stayed 60:00 with chapters together. The page reloaded offline from the new cache. All checks were run again after merging `main` with `#18`.
+- **Tests:** `node --check` on the inline script and `sw.js`. A headless Chrome script passed all 200 checks. At 390×844, 844×390, 820×1180, and 960×540 it covered complete, end early, cancel from running and paused, skip, reload, resume, reload during the confirm, history, and clear. It checked 53:59 (skips), 54:00, and 54:01 (completed) of 60:00, and a class saved by the previous version. It also covered keyboard only, corrupt history, corrupt saved class, full storage, and blocked storage. The class screen stayed one window tall in every size, and Start stayed visible at 390×844. 40 default plans stayed 60:00 with chapters together. The page reloaded offline from the new cache. All checks were run again after merging `main` with `#18` and `#21`.
 - **Open questions / known issues:** Not checked on a physical iPhone, iPad, or Fire Stick. A class saved by the previous version has no trained time, so after an update it counts only from the moment it is resumed, and it can read `Finished with skips` even when nothing was skipped. A class that is left without ending it, then replaced with a new start, is not recorded. History stays on one browser and one device. With `?fast=`, history records class-clock time.
 - **Suggested next step:** QC the pull request. If another pull request that changes `sw.js` merges first, raise this cache name to one past `main`.
+
+## 2026-12-28 09:40 (EST) - Render the 39 missing Charon cues
+
+- **Request:** John approved one paid render of the 39 missing lines, 3,029 characters. Render each line once with `en-GB-Chirp3-HD-Charon`, add the clips, update the manifest and service worker, and open a pull request without merging it.
+- **Result:** All 39 lines were rendered in 39 calls with no retries. 3,029 characters were sent. The library now has 349 lines and 349 MP3 files, and no spoken line is missing. The 310 earlier files were not changed. Local transcription heard jab as a word in every clip that says it. It also found three misreads. One was repaired without another paid call. Two remain, and the class does not reach them. The pull request was not merged.
+- **Files:**
+  - `cues/*.mp3` — 39 new saved Charon cue files
+  - `cues/manifest.json` — 39 new lines and durations, now 349
+  - `sw.js` — the 39 new files precached; cache name `heavy-bag-coach-v17`
+  - `HANDOFF.md`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md` — cue notes
+  - `handoff/archive/LOG-2026-12.md` — oldest log entry moved out of `LOG.md`
+- **Deviations from spec:** The render of `One, two. Roll. Three, two.` left out “One, two.” `cues/73c2163048ed8be5.mp3` is therefore the first 4.20 seconds of `cues/dfac026a5351892d.mp3`, which opens with the same words in the same voice. It was cut without re-encoding.
+- **Tests:** `node --check` on `sw.js`. Missing list 0. SHA-256 of the 310 earlier files unchanged. All new files decode as MP3, 24 kHz, mono, 32 kbps. Two local speech models transcribed the renders. Headless Chrome at 390×844: cache held 349 MP3 files, 400 default plans were all 60:00, all 39 new lines played from their own files, new lines played during a class, no Safari fallback, no requests to other sites, no JS exceptions. Punch numbers unchanged. The key is not in the repo.
+- **Open questions / known issues:** No person has listened to the clips. `cues/a5e65792811a732c.mp3` says “Lead body hook” instead of “Lead hook” at 16.0 seconds, and `cues/81bb67569bd15bc0.mp3` does the same at 34.4 seconds. The class cuts both clips off before those points, so the wrong words are not heard in class. 11 of the 39 new clips run longer than 10 seconds. The next coaching call, 10 seconds later, cuts them off, so some or all of the punch names are not heard. The numbers are repeated by later calls. The 3, 2, 1 countdown beeps cancel speech, so a lead-in stops about 3 seconds before it ends, even when the lead-in was lengthened to fit its clip. This was already so before the new clips. Not checked on a physical phone. The billing console was not checked.
+- **Suggested next step:** QC the pull request and listen to the new clips. Decide whether the long lines should be shortened or given more time.
 
 ## 2026-12-28 09:25 (EST) - Hide the extra voice names
 
@@ -383,15 +398,3 @@
 - **Tests:** `node --check` on the inline script. Heavy Bag Class still 92 segments and 3600 seconds. Capture parser produced 4 bag steps at 40 seconds. Browser save of the video 3 list kept the start picker on Heavy Bag Class 60:00.
 - **Open questions / known issues:** John still needs to review combo 3’s hook and combo 4’s 8-punch length. Captions were auto-captions and noisy. The iPad HTTPS check is still open.
 - **Suggested next step:** John reviews the video 3 combos. Do not start video 2 until he says so.
-
-## 2026-12-26 11:24 (EST) - Add paste-first sub-routine capture
-
-- **Request:** Add paste-first capture: paste text, optional YouTube or website URL as metadata, parse combos into current segment fields, infer missing timing, review before save, store date/source/title/category. Leave Heavy Bag Class, 60:00, punch numbering, and the start picker unchanged. Do not build A–G slots.
-- **Result:** The start screen has Capture sub-routine. Paste is parsed into draft segments, missing clocks use 40 seconds (30 if light), one pass, and no rest unless the paste says otherwise. Review can edit title, category, date, source, order, labels, and seconds. Save writes `hbcoach-subroutines`. The picker still lists only Heavy Bag Class.
-- **Files:**
-  - `index.html` — capture screen and save path
-  - `sw.js` — cache bump so the new screen can replace the old cache
-- **Deviations from spec:** Capture does not fetch YouTube captions or web pages. A URL is metadata only.
-- **Tests:** Parser checks for the 8-combo example. Browser flow on localhost: empty paste error, 8×40s review, edit seconds, save, reload, picker still 60:00.
-- **Open questions / known issues:** Saved sub-routines are not playable yet.
-- **Suggested next step:** Use capture on a real combo list.
