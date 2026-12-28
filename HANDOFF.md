@@ -68,7 +68,7 @@ Live public site: `https://jdoug826.github.io/boxing/`
 - The old URL `https://jdoug826.github.io/boxing-coach/` returns HTTP 404
 - Raw log, once this branch is on `main`: `https://raw.githubusercontent.com/jdoug826/boxing/main/handoff/LOG.md`
 
-Pages is live and currently serves the previous app, cache `heavy-bag-coach-v11`. The all-on combo planner is on branch `cursor/combo-planner-db77` and is not live until that pull request is merged.
+Pages is live and currently serves the previous app, cache `heavy-bag-coach-v11`. The all-on combo planner is in pull request `#16` on branch `cursor/combo-planner-db77` and is not live until that pull request is merged.
 
 Local test, from the folder that contains `index.html`:
 
@@ -86,7 +86,7 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 - 39 spoken lines have no Charon clip. The speech-service secret was not available, so those lines keep the Safari fallback. No new audio was rendered.
 - Live site: `https://jdoug826.github.io/boxing/`
 - Live cache: `heavy-bag-coach-v11`. This branch: `heavy-bag-coach-v12`.
-- The planner pull request is not merged.
+- Pull request `#16` is open at `https://github.com/jdoug826/boxing/pull/16`. It is not merged.
 
 ## Known limitations
 
@@ -104,7 +104,7 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 
 ## Next steps, in order
 
-1. Review the planner pull request. Do not merge it unless asked. Do not publish it to Pages unless asked.
+1. Review pull request `#16`. Do not merge it unless asked. Do not publish it to Pages unless asked.
 2. If John wants the missing lines in the Charon voice, render the 39 listed lines after he approves that render. Do not put a speech-service key in the public page or repo.
 3. After a merge, reload `https://jdoug826.github.io/boxing/` once, leave every routine on, start a 60-minute class, and confirm a lead-in says the numbers, the screen shows Get ready, and a saved clip plays.
 4. On the iPhone and iPad, confirm Start is visible, routines can be turned off, Resume restores the same class, and airplane mode still works after one HTTPS load.

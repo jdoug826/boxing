@@ -1,3 +1,16 @@
+## 2026-12-27 23:31 (EST) - Open planner pull request 16
+
+- **Request:** Open the pull request for branch `cursor/combo-planner-db77` against `main` on `https://github.com/jdoug826/boxing`. Do not merge and do not publish to Pages.
+- **Result:** Pull request `#16` is open at `https://github.com/jdoug826/boxing/pull/16`. It was not merged. Live Pages was not updated and still serves `https://jdoug826.github.io/boxing/` with cache `heavy-bag-coach-v11`.
+- **Files:**
+  - `HANDOFF.md` — records pull request `#16` as open and unmerged
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — planner pull request URL and unmerged status
+- **Deviations from spec:** None. The app files were not changed in this step.
+- **Tests:** No new app tests. The pull request was created against `main`.
+- **Open questions / known issues:** 39 spoken lines still need Charon clips. Live Pages still serves the previous picker.
+- **Suggested next step:** Leave pull request `#16` unmerged unless asked.
+
 ## 2026-12-27 23:29 (EST) - Plan bag combos by time and difficulty
 
 - **Request:** Turn every bag routine on at load, let the only start choice be turning routines off, give each combo its own time, progress from easy to hard, keep a default class at 60:00, add lead-ins and coaching calls, run the section 9 tests, and show the results before anything goes live.
