@@ -1,3 +1,20 @@
+## 2026-12-28 09:25 (EST) - Hide the extra voice names
+
+- **Request:** Remove the voice picker from Settings. Keep Preview and make it clear there is one coach voice. Keep device speech as the silent fallback with an automatic English voice, and do not let an old saved voice choice break anything. Do not merge.
+- **Result:** Settings shows one **Preview coach voice** button and no voice list. If a recorded clip is missing or fails, the app picks the best installed English voice. A saved voice choice is ignored and is dropped the next time settings are saved. Speech rate, volume, and beeps are unchanged. The class, punch numbers, and 60:00 default are unchanged. No speech was rendered. The pull request was not merged.
+- **Files:**
+  - `index.html` — voice menu, its helper text, and its code removed; Preview relabeled
+  - `sw.js` — cache name `heavy-bag-coach-v15`
+  - `HANDOFF.md` — one status line for this change
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — one voice line and the updated time
+  - `handoff/FILES.md` — branch cache `v15`
+  - `handoff/archive/LOG-2026-11.md` — oldest log entry moved out of `LOG.md`
+- **Deviations from spec:** The automatic choice no longer gives extra points to a voice because Preview once heard it say “jab” as a word. Those points could keep a poor voice that someone had previewed ahead of a better one, with no menu left to change it. Voices that spell out “jab” are still avoided. The app also asks for the voice list at load, which the menu used to do, because Chrome returns an empty list the first time.
+- **Tests:** `node --check` on the inline script and `sw.js`. Headless Chrome at 390×844 and 960×540 with old saved settings: no voice list, Settings scrolled as the document, no sideways overflow, and Preview played the recorded clip at the saved rate and volume. With the Preview clip forced to fail as a 404 and as a corrupt file, and with five kinds of old saved voice, the line was spoken once by the best English voice. With every clip failing, the first class line also fell back. Beeps, sliders, class start, pause and resume from Settings, the 60:00 plan, cache `v15`, and an offline reload passed. No page errors. The device voices were simulated, because the test browser has none installed.
+- **Open questions / known issues:** Fallback speech was not heard on a real device. Not checked on a physical iPhone, iPad, or Fire Stick. Older lines in `HANDOFF.md` and `handoff/STATUS.md` still call pull request `#16` unmerged; they were left alone to keep this change separate.
+- **Suggested next step:** QC this pull request before any merge.
+
 ## 2026-12-28 00:49 (EST) - Offer the Advanced chain on a fresh load
 
 - **Request:** Re-QC of pull request `#16` at `338f9e4`. With only Advanced Combos on, a fresh load dropped that chapter and played built-in combos while the start screen still showed Advanced as on. Offer the chain unless it was actually used in the last two classes. Keep chapter blocks together. Do not render speech. Do not merge.
@@ -371,13 +388,3 @@
 - **Tests:** Extracted the workout builder and counted 92 segments and 3600 seconds. Block totals: warm-up 300, stretch 180, jump rope 180, shadowboxing 600, gloves-on 120, bag rounds 1200, finisher 240, core 600, cool-down 180. No browser run in this restore.
 - **Open questions / known issues:** Pages URL and the raw log URL are not live until GitHub login, push, and Pages enable succeed.
 - **Suggested next step:** Approve the GitHub device login for `jdoug826`, then create `jdoug826/boxing-coach`, push `main`, and enable Pages from the root.
-
-## 2026-11-20 23:39 (EST) - Publish boxing coach **INCOMPLETE**
-
-- **Request:** Push the boxing-coach repo to a public GitHub repo, create it if needed, enable GitHub Pages from `main` at the root, and confirm the handoff files are committed on `main`.
-- **Result:** Recorded from the earlier session. The handoff files were committed on local `main` at `5bfff5e`. The public repo was not created, nothing was pushed, and Pages was not enabled. That commit is no longer on this machine.
-- **Files:** `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md`
-- **Deviations from spec:** Publishing stopped because GitHub CLI was not authenticated.
-- **Tests:** Device login was still pending when that session ended.
-- **Open questions / known issues:** No live Pages URL at that time.
-- **Suggested next step:** Publish the repo.

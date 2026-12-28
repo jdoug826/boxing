@@ -824,12 +824,8 @@
       <button type="button" id="close-settings" class="ghost">Close</button>
     </div>
     <p id="settings-pause-note" class="fine" hidden>Class paused while Settings is open.</p>
-    <label class="field">Voice
-      <select id="voice"></select>
-    </label>
-    <button type="button" id="preview-voice" class="ghost">Preview</button>
-    <p id="voice-hint" class="fine"></p>
-    <p class="fine">Class cues play saved Charon audio. Safari speech is the fallback if a file is missing. The voice menu is for that fallback and for Preview when a saved line is missing.</p>
+    <button type="button" id="preview-voice" class="ghost">Preview coach voice</button>
+    <p id="voice-hint" class="fine">The class uses one recorded coach voice.</p>
     <label class="field">Speech rate <span id="rate-val">1.05</span>
       <input id="rate" type="range" min="0.8" max="1.3" step="0.05" value="1.05">
     </label>
@@ -4590,9 +4586,7 @@ var el = {
   drawer: document.getElementById("drawer"),
   closeSettings: document.getElementById("close-settings"),
   settingsPauseNote: document.getElementById("settings-pause-note"),
-  voice: document.getElementById("voice"),
   previewVoice: document.getElementById("preview-voice"),
-  voiceHint: document.getElementById("voice-hint"),
   rate: document.getElementById("rate"),
   rateVal: document.getElementById("rate-val"),
   vol: document.getElementById("vol"),
@@ -4620,7 +4614,6 @@ function clampVol(value) {
 
 function loadSettings() {
   var stored = {
-    voiceURI: "",
     rate: 1.05,
     volume: 1,
     beeps: true,
@@ -4634,7 +4627,6 @@ function loadSettings() {
     var raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return stored;
     var data = JSON.parse(raw);
-    stored.voiceURI = typeof data.voiceURI === "string" ? data.voiceURI : "";
     stored.rate = clampRate(data.rate);
     stored.volume = clampVol(data.volume);
     stored.beeps = data.beeps !== false;
@@ -5052,7 +5044,6 @@ function voiceScore(voice) {
   else if (lang.indexOf("en-us") === 0) score += 80;
   else if (lang.indexOf("en") === 0) score += 40;
   if (/enhanced|premium/i.test(name)) score += 20;
-  if (jabMark(voice.voiceURI) === "word") score += 50;
   if (jabMark(voice.voiceURI) === "spell") score -= 200;
   return score;
 }
@@ -5075,16 +5066,6 @@ function bestVoice(list) {
     }
   }
   return best;
-}
-
-function updateVoiceHint() {
-  if (!el.voiceHint) return;
-  var voice = chosenVoice();
-  if (voice && jabMark(voice.voiceURI) === "spell") {
-    el.voiceHint.textContent = "This voice spells jab. Pick another English voice, then tap Preview.";
-    return;
-  }
-  el.voiceHint.textContent = "Saved Charon cues play during class. Safari speech is the fallback. Preview uses the saved line when it is present.";
 }
 
 function classifyJabDuration(ms) {
@@ -5146,24 +5127,16 @@ function probeJabVoice(voice, done) {
 
 function previewVoice() {
   unlockAudio();
-  settings.voiceURI = el.voice.value;
   settings.rate = clampRate(el.rate.value);
   settings.volume = clampVol(el.vol.value);
   saveSettings();
-  var voice = chosenVoice();
-  probeJabVoice(voice, function () {
-    fillVoices();
+  probeJabVoice(chosenVoice(), function () {
     speak("Hands up. Jab, cross. Move your feet.");
   });
 }
 
 function chosenVoice() {
   var list = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-  if (settings.voiceURI) {
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].voiceURI === settings.voiceURI && isCoachVoice(list[i])) return list[i];
-    }
-  }
   return bestVoice(list);
 }
 
@@ -5788,32 +5761,6 @@ function renderResume() {
   el.startBtn.textContent = "Start from the top";
 }
 
-function fillVoices() {
-  var voices = coachVoices(window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
-  var current = settings.voiceURI;
-  el.voice.textContent = "";
-  var auto = document.createElement("option");
-  auto.value = "";
-  auto.textContent = "Auto · English";
-  el.voice.appendChild(auto);
-  var sorted = voices.slice().sort(function (a, b) { return voiceScore(b) - voiceScore(a); });
-  for (var i = 0; i < sorted.length; i++) {
-    var voice = sorted[i];
-    var option = document.createElement("option");
-    option.value = voice.voiceURI;
-    option.textContent = voice.name + " (" + voice.lang + ")" +
-      (jabMark(voice.voiceURI) === "spell" ? " · spells jab" : "");
-    el.voice.appendChild(option);
-  }
-  el.voice.value = current;
-  if (el.voice.value !== current) {
-    el.voice.value = "";
-    settings.voiceURI = "";
-    saveSettings();
-  }
-  updateVoiceHint();
-}
-
 function fillJumps() {
   el.jumps.textContent = "";
   var segments = session && state.screen === "session"
@@ -5848,7 +5795,6 @@ function syncSettingsForm() {
   el.volVal.textContent = Math.round(settings.volume * 100) + "%";
   el.beeps.checked = !!settings.beeps;
   el.shuffle.checked = !!settings.shuffle;
-  fillVoices();
   fillJumps();
 }
 
@@ -6264,10 +6210,6 @@ el.shuffle.addEventListener("change", function () {
   settings.shuffle = !!el.shuffle.checked;
   saveSettings();
 });
-el.voice.addEventListener("change", function () {
-  settings.voiceURI = el.voice.value;
-  saveSettings();
-});
 el.previewVoice.addEventListener("click", previewVoice);
 if (el.combosAllOn) {
   el.combosAllOn.addEventListener("click", function () {
@@ -6341,14 +6283,9 @@ window.addEventListener("resize", function () {
 });
 
 if (window.speechSynthesis) {
-  var onVoices = function () {
-    fillVoices();
-    updateVoiceHint();
-  };
-  if (window.speechSynthesis.addEventListener) {
-    window.speechSynthesis.addEventListener("voiceschanged", onVoices);
-  }
-  window.speechSynthesis.onvoiceschanged = onVoices;
+  // Chrome returns an empty list on the first call and loads voices afterwards.
+  // Ask now so the first fallback line already has a voice to choose from.
+  window.speechSynthesis.getVoices();
 }
 
 if (IS_IOS) {

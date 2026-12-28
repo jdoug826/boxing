@@ -13,6 +13,7 @@
 - Start screen: Start above the list, Resume beside Start when a class is saved, All on / All off, live summary.
 - Plank: 120 seconds. Shake-out is 140 minus lead-in seconds, minimum 30.
 - Speech: class plays saved `en-GB-Chirp3-HD-Charon` files when a line is in the 310-file library. 39 spoken lines have no clip and use Safari speech. No new audio was rendered.
+- Voice: one recorded coach voice. The voice menu is removed from Settings on branch `cursor/hide-voice-picker-87be`, cache `heavy-bag-coach-v15`, not live until merged. Live Pages served `heavy-bag-coach-v14` on 2026-12-28, with pull request `#16` merged.
 - Known issues: Offline install needs HTTPS or localhost. iOS sound starts only after a tap. Missing Charon lines use Safari speech. Not checked on a physical iPhone, iPad, or Fire Stick. The chain is available on a fresh load and is withheld only after it was actually used in the last two classes. A home-screen copy may need one HTTPS reload after a later merge. Live Pages still serves `v11`.
-- Last updated: 2026-12-28 00:49 (EST)
+- Last updated: 2026-12-28 09:25 (EST)
 - Full notes: `HANDOFF.md`
