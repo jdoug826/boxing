@@ -4252,6 +4252,14 @@ function bagSectionFromCycles(cycles) {
   return { segments: segments, leadTotal: leadTotal, shake: shake };
 }
 
+function chainAvailable(rotation) {
+  var usedAt = rotation && Number(rotation.chainClass);
+  if (!Number.isFinite(usedAt) || usedAt <= 0) return true;
+  var classNumber = rotation && Number(rotation.classNumber);
+  if (!Number.isFinite(classNumber) || classNumber < 0) classNumber = 0;
+  return classNumber - usedAt >= 2;
+}
+
 function planBagCycles(ids, rng, options) {
   options = options || {};
   var random = typeof rng === "function" ? rng : Math.random;
@@ -4261,7 +4269,7 @@ function planBagCycles(ids, rng, options) {
   var target = clampTargetMinutes(settings && settings.targetMinutes) * 60;
   var targetWork = options.targetWork || targetBagWork(target);
   var cycleCount = options.cycleCount || cycleCountForTarget(target);
-  var allowChain = rotation.classNumber - (rotation.chainClass || 0) > 2;
+  var allowChain = chainAvailable(rotation);
   if (options.forceChain === false) allowChain = false;
   if (options.forceChain === true) allowChain = true;
   var chosen = chooseChapterPlan(groups, targetWork, cycleCount, random, rotation, allowChain);

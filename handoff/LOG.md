@@ -1,3 +1,20 @@
+## 2026-12-28 00:49 (EST) - Offer the Advanced chain on a fresh load
+
+- **Request:** Re-QC of pull request `#16` at `338f9e4`. With only Advanced Combos on, a fresh load dropped that chapter and played built-in combos while the start screen still showed Advanced as on. Offer the chain unless it was actually used in the last two classes. Keep chapter blocks together. Do not render speech. Do not merge.
+- **Result:** A fresh Advanced-only class now plays the Advanced chapter in source order. The chain is available when it has never been used. It is withheld only for the two classes after it was actually played. Chapter blocks stay together. No speech was rendered. The pull request was not merged.
+- **Files:**
+  - `index.html` — chain availability treats a missing or zero use record as never used
+  - `sw.js` — cache name `heavy-bag-coach-v14`
+  - `HANDOFF.md` — fresh-load chain rule and branch cache
+  - `handoff/LOG.md` — this entry
+  - `handoff/STATUS.md` — Advanced-only fresh class and cache `v14`
+  - `handoff/FILES.md` — branch cache `v14` and the log archive
+  - `handoff/archive/LOG-2026-11.md` — oldest log entry moved out of `LOG.md`
+- **Deviations from spec:** When Advanced is the only routine on and the chain was used in the last two classes, the class uses built-in combos, because that chapter is withheld and no other library chapter is on.
+- **Tests:** `node --check` on the inline script and `sw.js`. Fresh Advanced-only plan stayed 60:00 and played the three Advanced combos in source order, repeated as whole chapter blocks, with no built-in combos. After that class was recorded, the next two Advanced-only plans withheld the chapter, and the following plan played it again. 30 all-on classes stayed 60:00 with chapter blocks intact. Chrome fresh load, All off, then Advanced on, started a 60:00 class whose bag groups were only `advanced`, in source order. No JS exceptions.
+- **Open questions / known issues:** 39 spoken lines still need Charon clips. Not checked on a physical phone. Live Pages still serves the previous picker.
+- **Suggested next step:** Leave pull request `#16` unmerged unless asked.
+
 ## 2026-12-28 00:39 (EST) - Keep chapter combos together
 
 - **Request:** Update pull request `#16` so shuffled bag work keeps each chapter’s combos together. A workout does not have to include every chapter. Keep all bag routines on by default, easy-to-hard order, per-combo times, lead-ins, default 60:00, and target-time changes that change combo count without changing combo lengths. Leave warm-up, stretch, and shadowboxing. Do not render speech. Do not merge.
@@ -362,15 +379,5 @@
 - **Files:** `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md`
 - **Deviations from spec:** Publishing stopped because GitHub CLI was not authenticated.
 - **Tests:** Device login was still pending when that session ended.
-- **Open questions / known issues:** No live Pages URL at that time.
-- **Suggested next step:** Publish the repo.
-
-## 2026-11-20 18:46 (EST) - Publish boxing coach **INCOMPLETE**
-
-- **Request:** Move the coach into a local `boxing-coach` git repo, create a public GitHub repo, push `main`, enable GitHub Pages from `main` at the root, and add the handoff rule plus handoff files.
-- **Result:** Recorded from the earlier session. The app files, the Claude handoff rule, and the handoff files were committed locally at `00727be`. The public repo was not created. That commit is no longer on this machine.
-- **Files:** `index.html`, `manifest.webmanifest`, `sw.js`, `.cursor/rules/claude-handoff.mdc`, `handoff/LOG.md`, `handoff/STATUS.md`, `handoff/FILES.md`
-- **Deviations from spec:** Publishing stopped before GitHub because `gh` was not authenticated.
-- **Tests:** `node --check` on the inline script passed in that session.
 - **Open questions / known issues:** No live Pages URL at that time.
 - **Suggested next step:** Publish the repo.

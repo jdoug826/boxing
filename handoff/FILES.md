@@ -5,7 +5,7 @@ boxing-coach/
 ├── HANDOFF.md                         Tool-agnostic project handoff: product rules, deploy, status
 ├── index.html                         The coach app: all-on combo picker, timed bag planner, lead-ins, saved Charon cues, Safari fallback, capture
 ├── manifest.webmanifest               Web app manifest for Add to Home Screen
-├── sw.js                              Service worker that caches the app files and saved cue audio; live cache is heavy-bag-coach-v11; this branch uses heavy-bag-coach-v13
+├── sw.js                              Service worker that caches the app files and saved cue audio; live cache is heavy-bag-coach-v11; this branch uses heavy-bag-coach-v14
 ├── tools/
 │   └── list-missing-cues.js           Lists spoken class lines that have no saved Charon clip
 ├── cues/
@@ -321,6 +321,8 @@ boxing-coach/
 │   ├── fdedcdb3b848b464.mp3         Saved Charon cue audio
 │   └── fed85ccbafea0cab.mp3         Saved Charon cue audio
 ├── handoff/
+│   ├── archive/
+│   │   └── LOG-2026-11.md               Older handoff log entries moved out of LOG.md
 │   ├── LOG.md                         Claude-format task log, newest first
 │   ├── STATUS.md                      Current live snapshot
 │   └── FILES.md                       This file tree

@@ -24,7 +24,7 @@ Target devices: **iPhone 16 and iPad in Safari**, **desktop Chrome**, and **Amaz
 
 - Class order: moving warm-up (5:00), stretch (3:00), jump rope (3:00), shadowboxing (10:00), gloves-on break (2:00), bag cycles, finisher (4:00), core, cool-down (3:00).
 - Default bag section: 5 cycles and 750 seconds of combo work, then 3 cardio moves of 25 seconds after each cycle. No cycle has more than 180 seconds of combo work. A chapter’s combos stay together. A long chapter may continue after a cardio break, and no other chapter is placed inside it.
-- Advanced combos 1, 2, and 3 stay together in that chapter’s order. The advanced chapter is offered only after two classes without it, and it is placed last when it is used.
+- Advanced combos 1, 2, and 3 stay together in that chapter’s order. A fresh load has not used the chain, so the advanced chapter is available, including when it is the only routine on. The chain is withheld only when it was actually used in the last two classes. When it is used, it is placed last.
 - Warm-up, stretch, jump rope, and shadowboxing stay at 5:00, 3:00, 3:00, and 10:00.
 - Core plank is **120 seconds**. “One minute left” and “thirty seconds” are timed from the end of that plank.
 - Shake-out is `140` minus the total lead-in seconds, and at least 30 seconds. If a mix would make the shake-out shorter, the planner chooses fewer combos.
@@ -35,7 +35,7 @@ Target devices: **iPhone 16 and iPad in Safari**, **desktop Chrome**, and **Amaz
 - Class speech plays saved MP3 files in `cues/`, voice `en-GB-Chirp3-HD-Charon`. The class looks up the exact spoken line. Missing lines use Safari speech.
 - The saved library still has 310 unique lines. `cues/manifest.json` now also stores each clip’s duration so a lead-in can grow when the clip is longer than 5 or 8 seconds.
 - `?fast=10` runs the clock 10 times faster. Omit it for a real class.
-- Offline: `manifest.webmanifest` plus `sw.js`. Live Pages currently serves cache `heavy-bag-coach-v11`. This planner branch uses cache `heavy-bag-coach-v13`.
+- Offline: `manifest.webmanifest` plus `sw.js`. Live Pages currently serves cache `heavy-bag-coach-v11`. This planner branch uses cache `heavy-bag-coach-v14`.
 - Settings use `hbcoach-settings`. An unfinished class uses `hbcoach-progress` version 2, which stores the full ordered plan. An old version 1 session is rejected without crashing. Saved sub-routines use `hbcoach-subroutines`. Combo rotation uses `hbcoach-rotation`.
 - Capture uses the punch-and-movement timing table when the paste gives no time. Review can change seconds and tier before save.
 - Opening Settings during a class pauses the clock. Closing Settings resumes the class if it was running.
@@ -83,10 +83,11 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 
 - Pull request `#16` turns every bag routine on at load, keeps each included chapter’s combos together, plans by each combo’s own time, adds lead-ins, and keeps a default class at exactly 60:00.
 - Chapter checks: 40 all-on classes stayed 60:00 with 750 seconds of work, kept each chapter in one block and in source order, used 3 to 5 chapters, and never ran more than 180 seconds of combo work without cardio. Each routine alone, and all off, stayed 60:00. 30, 45, 75, and 90 minute classes landed within 45 seconds. Rotation used all 11 chapters and all 38 unique combos in 4 classes. Resume restored the same plan. An old empty selection still loaded with everything on.
+- In Chrome, a fresh load with only Advanced Combos on started a 60:00 class that played that chapter in source order, with no built-in filler. After that class, the chain stayed withheld for the next two classes and returned on the class after that.
 - In Chrome, Start opened a 60:00 class whose bag chapters stayed together. Warm-up, stretch, jump rope, and shadowboxing stayed 300, 180, 180, and 600 seconds.
 - 39 spoken lines have no Charon clip. The speech-service secret was not available, so those lines keep the Safari fallback. No new audio was rendered.
 - Live site: `https://jdoug826.github.io/boxing/`
-- Live cache: `heavy-bag-coach-v11`. This branch: `heavy-bag-coach-v13`.
+- Live cache: `heavy-bag-coach-v11`. This branch: `heavy-bag-coach-v14`.
 - Pull request `#16` is open at `https://github.com/jdoug826/boxing/pull/16`. It is not merged.
 
 ## Known limitations
@@ -100,7 +101,7 @@ Open `http://127.0.0.1:8080/` on the same computer. Add `?fast=10` to skim the h
 - Saved sub-routines and rotation stay on one browser and one device.
 - After a Pages update, a home-screen copy may keep the old cache until the new service worker activates. Reload once on HTTPS.
 - Newly captured combo lines, and the 39 missing numbers-then-names lines, use Safari speech until Charon clips are rendered.
-- The chain is not offered in the first two classes, because it has not yet sat out two classes.
+- The chain is withheld for the two classes after it is actually played. A fresh load offers it.
 - Layout checks used Chrome at 390×844. They did not run on a physical iPhone or iPad.
 
 ## Next steps, in order
